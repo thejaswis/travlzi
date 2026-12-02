@@ -67,14 +67,13 @@ Do not change nameservers or existing A/CNAME records as part of this foundation
 After a reviewed apply, upload the static site assets to the private frontend bucket (excluding repository metadata, Terraform files and local secrets), then invalidate CloudFront:
 
 ```bash
-aws s3 sync ../../ ./site-upload \
+aws s3 sync ../../ s3://<frontend-bucket-name> \
   --exclude ".git/*" \
   --exclude "infrastructure/*" \
-  --exclude "site-upload/*" \
-  --delete
+  --exclude "site-upload/*"
 ```
 
-Use the actual output bucket name and CloudFront distribution ID from Terraform. Review the sync source/destination carefully before adding `--delete` to a production workflow. The CI/CD pipeline in a later phase will replace this manual process.
+Replace `<frontend-bucket-name>` with the `frontend_bucket_name` Terraform output. Run the command from this directory and review the source and destination before execution. Do not add `--delete` during initial validation. The CI/CD pipeline in a later phase will replace this manual process.
 
 ## Next phase
 
