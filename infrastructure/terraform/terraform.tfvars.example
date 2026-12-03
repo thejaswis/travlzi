@@ -1,0 +1,15 @@
+aws_region  = "ap-southeast-2"
+environment = "dev"
+
+# Keep empty for the first deployment. CloudFront will use its generated hostname.
+# The ACM certificate must be issued in us-east-1 and cover both names.
+acm_certificate_arn = ""
+
+domain_aliases = [
+  "travlzi.com",
+  "www.travlzi.com"
+]
+
+# Optional: set explicit globally unique bucket names if the generated names are unavailable.
+frontend_bucket_name_override = ""
+photos_bucket_name_override   = ""
