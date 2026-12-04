@@ -65,11 +65,24 @@ function isValidRequest(value: unknown): value is PlannerRequest {
 function userClaims(event: any) {
   const claims = event.requestContext?.authorizer?.jwt?.claims;
   if (!claims?.sub) return null;
-  return {
-    userId: String(claims.sub),
-    email: typeof claims.email === 'string' ? claims.email : '',
-    name: typeof claims.name === 'string' ? claims.name : '',
-  };
+  return { userId: String(claims.sub) };
+}
+
+async function verifiedCognitoAttributes(event: any): Promise<Record<string, string>> {
+  const authorization = event.headers?.authorization ?? event.headers?.Authorization ?? '';
+  const accessToken = String(authorization).replace(/^Bearer\\s+/i, '');
+  if (!accessToken) throw new Error('Missing access token');
+  const response = await fetch(`https://cognito-idp.${process.env.AWS_REGION}.amazonaws.com/`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/x-amz-json-1.1',
+      'x-amz-target': 'AWSCognitoIdentityProviderService.GetUser',
+    },
+    body: JSON.stringify({ AccessToken: accessToken }),
+  });
+  if (!response.ok) throw new Error('Could not retrieve verified account attributes');
+  const result = await response.json() as { UserAttributes?: Array<{ Name: string; Value: string }> };
+  return Object.fromEntries((result.UserAttributes ?? []).map(attribute => [attribute.Name, attribute.Value]));
 }
 
 export async function handler(event: any) {
@@ -101,11 +114,12 @@ export async function handler(event: any) {
       TableName: tableName,
       Key: { userId: user.userId, recordKey: 'PROFILE' },
     }));
+    const attributes = await verifiedCognitoAttributes(event);
     return json(200, {
-      profile: result.Item ?? {
-        userId: user.userId,
-        email: user.email,
-        displayName: user.name,
+      profile: {
+        ...(result.Item ?? { userId: user.userId }),
+        email: attributes.email ?? '',
+        displayName: result.Item?.displayName ?? attributes.name ?? '',
       },
     });
   }
@@ -117,14 +131,15 @@ export async function handler(event: any) {
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return json(400, { error: 'Invalid profile' });
     }
+    const attributes = await verifiedCognitoAttributes(event);
     const displayName = typeof body.displayName === 'string'
-      ? body.displayName.trim().slice(0, 80) : user.name;
+      ? body.displayName.trim().slice(0, 80) : attributes.name ?? '';
     const preferences = body.preferences && typeof body.preferences === 'object' &&
       !Array.isArray(body.preferences) ? body.preferences : {};
     const profile = {
       userId: user.userId,
       recordKey: 'PROFILE',
-      email: user.email,
+      email: attributes.email ?? '',
       displayName,
       preferences,
       updatedAt: new Date().toISOString(),
