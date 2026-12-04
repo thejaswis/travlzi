@@ -10,47 +10,61 @@ export class TravlziStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
 
+    // Small defaults and reserved concurrency help keep a low-traffic
+    // starter deployment predictable. They are not a hard spending cap.
     const plannerHandler = new lambda.Function(this, 'PlannerHandler', {
       functionName: 'travlzi-planner-api',
       runtime: lambda.Runtime.NODEJS_22_X,
       handler: 'planner.handler',
       code: lambda.Code.fromAsset(path.join(__dirname, '..', 'lambda')),
-      memorySize: 512,
-      timeout: cdk.Duration.seconds(25),
-      logRetention: logs.RetentionDays.ONE_MONTH,
-      environment: {
-        NODE_OPTIONS: '--enable-source-maps',
-        AI_PROVIDER: 'not-configured',
-      },
+      memorySize: 256,
+      timeout: cdk.Duration.seconds(10),
+      reservedConcurrentExecutions: 2,
+      logRetention: logs.RetentionDays.ONE_WEEK,
     });
 
     const api = new apigwv2.HttpApi(this, 'PlannerHttpApi', {
       apiName: 'travlzi-planner-api',
-      description: 'AI itinerary endpoint consumed by planner.js',
+      description: 'Starter serverless API for the Travlzi static website',
       corsPreflight: {
         allowOrigins: ['https://travlzi.com', 'https://www.travlzi.com'],
-        allowMethods: [apigwv2.CorsHttpMethod.POST],
+        allowMethods: [
+          apigwv2.CorsHttpMethod.GET,
+          apigwv2.CorsHttpMethod.POST,
+        ],
         allowHeaders: ['content-type'],
         maxAge: cdk.Duration.hours(1),
       },
       defaultRouteSettings: {
-        throttlingBurstLimit: 10,
-        throttlingRateLimit: 5,
+        throttlingBurstLimit: 4,
+        throttlingRateLimit: 2,
       },
+    });
+
+    const integration = new integrations.HttpLambdaIntegration(
+      'PlannerLambdaIntegration',
+      plannerHandler,
+    );
+
+    api.addRoutes({
+      path: '/health',
+      methods: [apigwv2.HttpMethod.GET],
+      integration,
     });
 
     api.addRoutes({
       path: '/api/itinerary',
       methods: [apigwv2.HttpMethod.POST],
-      integration: new integrations.HttpLambdaIntegration(
-        'PlannerLambdaIntegration',
-        plannerHandler,
-      ),
+      integration,
     });
 
     new cdk.CfnOutput(this, 'PlannerApiEndpoint', {
       value: api.apiEndpoint,
-      description: 'Set this as TRAVLZI_CONFIG.aiEndpoint in the website.',
+      description: 'Base URL for the Travlzi API; append /api/itinerary for planner requests.',
+    });
+
+    new cdk.CfnOutput(this, 'HealthCheckUrl', {
+      value: `${api.apiEndpoint}/health`,
     });
   }
 }
