@@ -87,10 +87,6 @@ export class TravlziStack extends cdk.Stack {
         allowHeaders: ['content-type', 'authorization'],
         maxAge: cdk.Duration.hours(1),
       },
-      defaultRouteSettings: {
-        throttlingBurstLimit: 4,
-        throttlingRateLimit: 2,
-      },
     });
 
     const integration = new integrations.HttpLambdaIntegration(
