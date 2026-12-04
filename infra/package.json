@@ -9,6 +9,8 @@
     "deploy": "cdk deploy"
   },
   "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.800.0",
+    "@aws-sdk/lib-dynamodb": "^3.800.0",
     "aws-cdk-lib": "^2.230.0",
     "constructs": "^10.4.2"
   },
