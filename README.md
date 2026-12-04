@@ -2,16 +2,17 @@
 
 A responsive travel inspiration website and browser-based trip planner.
 
-## Deploy with GitHub Pages
+## Hosting with AWS Amplify
 
-Travlzi remains a static website. No build step or package installation is required.
+This feature branch is prepared for AWS Amplify Hosting as a static website; it does not require a frontend framework or a build step. Connect the GitHub repository `thejaswis/travlzi` to Amplify and select `feature/aws-cdk-planner-api`. Keep the existing `main` branch and GitHub Pages site unchanged until the AWS-hosted version has been tested and approved.
 
-1. Merge the feature branch into `main`.
-2. Open repository **Settings → Pages**.
-3. Under **Build and deployment**, select **Deploy from a branch**.
-4. Select `main` and `/(root)`, then save.
+The planner is available at `/planner.html`. The account page is available at `/account.html`. Existing destination pages, travel essentials, privacy page, content JSON and homepage remain static assets.
 
-The planner is available at `/planner.html`. Existing destination pages, travel essentials, privacy page, content JSON and homepage remain static assets.
+## AWS account services
+
+The account page uses the deployed Amazon Cognito user pool for email/password sign-up, email verification, sign-in and password reset. Authenticated profile and saved-trip requests use the Travlzi API Gateway endpoint and are stored in the existing DynamoDB table. The browser contains only the public Cognito app-client ID and API endpoint; it contains no AWS credentials or client secret.
+
+After Amplify creates the hosting URL, add that exact HTTPS origin to the API's CORS `allowOrigins` in `infra/lib/travlzi-stack.ts`, then deploy the CDK stack update. Do not add a guessed or placeholder domain.
 
 ## Trip planner features
 
@@ -61,7 +62,7 @@ Without this endpoint, the planner creates a curated local starter itinerary. It
 - Leaflet is loaded from unpkg for map display.
 - Map tiles and geocoding use OpenStreetMap services.
 - Map/geocoding availability depends on third-party service availability and usage policies. No API key is embedded in the site.
-- The planner stores trips locally in the current browser. There is no account, cloud sync or multi-user collaboration yet. Activity costs and the trip budget are stored in INR; the selected currency is a display/input conversion. The exchange-rate service is refreshed no more than once per 20 hours per browser profile and cached locally. Rates are indicative reference rates, not payment quotes. The rate provider requires visible attribution, included in the budget panel. The language selector offers English, eight Indian languages and five international languages (Spanish, French, German, Italian and Japanese). Destination names and curated activity descriptions remain in their authored language. Actual expenses are saved in INR and displayed in the selected currency, separately from planned estimates.
+- The planner's itinerary editor currently stores its working draft locally in the current browser. Account profile details and manually saved trip notes are stored in the AWS-backed account service. Activity costs and the trip budget are stored in INR; the selected currency is a display/input conversion. The exchange-rate service is refreshed no more than once per 20 hours per browser profile and cached locally. Rates are indicative reference rates, not payment quotes. The rate provider requires visible attribution, included in the budget panel. The language selector offers English, eight Indian languages and five international languages (Spanish, French, German, Italian and Japanese). Destination names and curated activity descriptions remain in their authored language. Actual expenses are saved in INR and displayed in the selected currency, separately from planned estimates.
 
 ## Edit homepage content
 
