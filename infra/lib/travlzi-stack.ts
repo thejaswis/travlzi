@@ -49,14 +49,13 @@ export class TravlziStack extends cdk.Stack {
       refreshTokenValidity: cdk.Duration.days(30),
     });
 
-    const userData = new dynamodb.Table(this, 'TravlziUserData', {
-      tableName: 'travlzi-user-data',
-      partitionKey: { name: 'userId', type: dynamodb.AttributeType.STRING },
-      sortKey: { name: 'recordKey', type: dynamodb.AttributeType.STRING },
-      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
-      encryption: dynamodb.TableEncryption.AWS_MANAGED,
-      removalPolicy: cdk.RemovalPolicy.RETAIN,
-    });
+    // The table was retained from the initial deployment; import it rather
+    // than attempting to create a second table with the same physical name.
+    const userData = dynamodb.Table.fromTableName(
+      this,
+      'TravlziUserData',
+      'travlzi-user-data',
+    );
 
     const apiHandler = new lambda.Function(this, 'PlannerHandler', {
       functionName: 'travlzi-planner-api',
@@ -65,7 +64,6 @@ export class TravlziStack extends cdk.Stack {
       code: lambda.Code.fromAsset(path.join(__dirname, '..', 'lambda')),
       memorySize: 256,
       timeout: cdk.Duration.seconds(10),
-      reservedConcurrentExecutions: 2,
       logRetention: logs.RetentionDays.ONE_WEEK,
       environment: {
         USER_DATA_TABLE: userData.tableName,
