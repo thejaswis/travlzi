@@ -161,7 +161,7 @@ export class TravlziStack extends cdk.Stack {
           },
           {
             Notification: {
-              NotificationType: 'FORECASTED',
+              NotificationType: 'ACTUAL',
               ComparisonOperator: 'GREATER_THAN',
               Threshold: 100,
               ThresholdType: 'PERCENTAGE',
