@@ -138,10 +138,6 @@ export class TravlziStack extends cdk.Stack {
     });
 
     // Monthly cost notifications are alerts, not a hard AWS spending cap.
-    new cognito.CfnUserPool(this, 'UnusedPlaceholder', {
-      userPoolName: 'travlzi-placeholder-not-used',
-    }).overrideLogicalId('UnusedPlaceholderDisabled');
-
     new cdk.CfnResource(this, 'MonthlyBudget', {
       type: 'AWS::Budgets::Budget',
       properties: {
