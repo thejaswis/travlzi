@@ -75,7 +75,11 @@ export class TravlziStack extends cdk.Stack {
       apiName: 'travlzi-planner-api',
       description: 'Travlzi planner and authenticated account API',
       corsPreflight: {
-        allowOrigins: ['https://travlzi.com', 'https://www.travlzi.com'],
+        allowOrigins: [
+          'https://travlzi.com',
+          'https://www.travlzi.com',
+          'https://travlzi.amplify.app',
+        ],
         allowMethods: [
           apigwv2.CorsHttpMethod.GET,
           apigwv2.CorsHttpMethod.POST,
