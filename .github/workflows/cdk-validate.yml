@@ -1,0 +1,39 @@
+name: Validate Travlzi CDK
+
+on:
+  pull_request:
+    paths:
+      - "infra/**"
+      - ".github/workflows/cdk-validate.yml"
+  push:
+    branches:
+      - main
+      - "feature/aws-cdk-planner-api"
+    paths:
+      - "infra/**"
+      - ".github/workflows/cdk-validate.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  synth:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: infra/package-lock.json
+      - name: Install dependencies
+        run: npm install
+      - name: Type-check
+        run: npm run build
+      - name: Synthesize CloudFormation
+        run: npm run synth
