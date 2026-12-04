@@ -2,8 +2,8 @@
   "use strict";
   // Fill these two values from the CDK outputs after the AWS stack is deployed.
   const REGION = "ap-south-1";
-  const USER_POOL_CLIENT_ID = "";
-  const API_BASE_URL = "";
+  const USER_POOL_CLIENT_ID = "5i1rvojid2f46e2ck8rci8cpp1";
+  const API_BASE_URL = "https://fpaaenz7i5.execute-api.ap-south-1.amazonaws.com";
   const $ = id => document.getElementById(id);
   const storage = window.sessionStorage;
   const forms = ["signup-form","signin-form","verify-form","forgot-form","reset-form"];
