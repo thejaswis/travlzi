@@ -1,3 +1,13 @@
+import { randomUUID } from 'node:crypto';
+import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
+import {
+  DynamoDBDocumentClient,
+  GetCommand,
+  PutCommand,
+  QueryCommand,
+  DeleteCommand,
+} from '@aws-sdk/lib-dynamodb';
+
 type PlannerRequest = {
   destination: string;
   origin: string;
@@ -8,6 +18,8 @@ type PlannerRequest = {
   budgetPerPerson: number;
 };
 
+const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
+const tableName = process.env.USER_DATA_TABLE!;
 const json = (statusCode: number, body: unknown) => ({
   statusCode,
   headers: { 'content-type': 'application/json; charset=utf-8' },
@@ -24,7 +36,6 @@ function isRealDate(value: string): boolean {
 function isValidRequest(value: unknown): value is PlannerRequest {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const input = value as Record<string, unknown>;
-
   if (
     typeof input.destination !== 'string' ||
     input.destination.trim().length === 0 ||
@@ -45,52 +56,131 @@ function isValidRequest(value: unknown): value is PlannerRequest {
     !Number.isFinite(input.budgetPerPerson) ||
     input.budgetPerPerson < 0
   ) return false;
-
   const start = Date.parse(`${input.startDate}T00:00:00.000Z`);
   const end = Date.parse(`${input.endDate}T00:00:00.000Z`);
   const days = (end - start) / 86_400_000;
   return days >= 0 && days <= 30;
 }
 
-export async function handler(event: {
-  body?: string | null;
-  requestContext?: { http?: { method?: string } };
-}) {
-  const method = event.requestContext?.http?.method;
+function userClaims(event: any) {
+  const claims = event.requestContext?.authorizer?.jwt?.claims;
+  if (!claims?.sub) return null;
+  return {
+    userId: String(claims.sub),
+    email: typeof claims.email === 'string' ? claims.email : '',
+    name: typeof claims.name === 'string' ? claims.name : '',
+  };
+}
 
-  if (method === 'GET') {
-    return json(200, {
-      service: 'travlzi-api',
-      status: 'ok',
-      ai: 'not-configured',
+export async function handler(event: any) {
+  const method = event.requestContext?.http?.method;
+  const route = event.routeKey ?? `${method} ${event.rawPath ?? ''}`;
+
+  if (method === 'GET' && event.rawPath === '/health') {
+    return json(200, { service: 'travlzi-api', status: 'ok', accounts: 'enabled' });
+  }
+
+  if (route === 'POST /api/itinerary') {
+    const body = event.body ?? '';
+    if (body.length > 10_000) return json(413, { error: 'Request body is too large' });
+    let payload: unknown;
+    try { payload = JSON.parse(body); }
+    catch { return json(400, { error: 'Request body must be valid JSON' }); }
+    if (!isValidRequest(payload)) return json(400, { error: 'Invalid itinerary request' });
+    return json(503, {
+      error: 'AI itinerary generation is not enabled yet.',
+      code: 'AI_NOT_CONFIGURED',
     });
   }
 
-  if (method !== 'POST') {
-    return json(405, { error: 'Method not allowed' });
+  const user = userClaims(event);
+  if (!user) return json(401, { error: 'Authentication required' });
+
+  if (route === 'GET /api/profile') {
+    const result = await ddb.send(new GetCommand({
+      TableName: tableName,
+      Key: { userId: user.userId, recordKey: 'PROFILE' },
+    }));
+    return json(200, {
+      profile: result.Item ?? {
+        userId: user.userId,
+        email: user.email,
+        displayName: user.name,
+      },
+    });
   }
 
-  const body = event.body ?? '';
-  if (body.length > 10_000) {
-    return json(413, { error: 'Request body is too large' });
+  if (route === 'PUT /api/profile') {
+    let body: any;
+    try { body = JSON.parse(event.body ?? '{}'); }
+    catch { return json(400, { error: 'Invalid JSON' }); }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return json(400, { error: 'Invalid profile' });
+    }
+    const displayName = typeof body.displayName === 'string'
+      ? body.displayName.trim().slice(0, 80) : user.name;
+    const preferences = body.preferences && typeof body.preferences === 'object' &&
+      !Array.isArray(body.preferences) ? body.preferences : {};
+    const profile = {
+      userId: user.userId,
+      recordKey: 'PROFILE',
+      email: user.email,
+      displayName,
+      preferences,
+      updatedAt: new Date().toISOString(),
+    };
+    await ddb.send(new PutCommand({ TableName: tableName, Item: profile }));
+    return json(200, { profile });
   }
 
-  let payload: unknown;
-  try {
-    payload = JSON.parse(body);
-  } catch {
-    return json(400, { error: 'Request body must be valid JSON' });
+  if (route === 'GET /api/trips') {
+    const result = await ddb.send(new QueryCommand({
+      TableName: tableName,
+      KeyConditionExpression: 'userId = :userId AND begins_with(recordKey, :prefix)',
+      ExpressionAttributeValues: {
+        ':userId': user.userId,
+        ':prefix': 'TRIP#',
+      },
+      ScanIndexForward: false,
+      Limit: 100,
+    }));
+    return json(200, { trips: result.Items ?? [] });
   }
 
-  if (!isValidRequest(payload)) {
-    return json(400, { error: 'Invalid itinerary request' });
+  if (route === 'POST /api/trips') {
+    if ((event.body ?? '').length > 25_000) {
+      return json(413, { error: 'Trip is too large' });
+    }
+    let body: any;
+    try { body = JSON.parse(event.body ?? '{}'); }
+    catch { return json(400, { error: 'Invalid JSON' }); }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return json(400, { error: 'Invalid trip' });
+    }
+    const tripId = randomUUID();
+    const trip = {
+      userId: user.userId,
+      recordKey: `TRIP#${tripId}`,
+      tripId,
+      title: typeof body.title === 'string' ? body.title.slice(0, 120) : 'Saved trip',
+      data: body.data ?? {},
+      createdAt: new Date().toISOString(),
+    };
+    await ddb.send(new PutCommand({ TableName: tableName, Item: trip }));
+    return json(201, { trip });
   }
 
-  // AI is deliberately disabled in this free-first starter.
-  // The current website planner catches this response and uses its
-  // built-in local itinerary templates instead.
-  return json(503, {
-    error: 'AI itinerary generation is not enabled yet.',
-    code: 'AI_NOT_CONFIGURED',
-  });
+  if (route === 'DELETE /api/trips/{tripId}') {
+    const tripId = event.pathParameters?.tripId;
+    if (typeof tripId !== 'string' || !/^[0-9a-f-]{36}$/i.test(tripId)) {
+      return json(400, { error: 'Invalid trip ID' });
+    }
+    await ddb.send(new DeleteCommand({
+      TableName: tableName,
+      Key: { userId: user.userId, recordKey: `TRIP#${tripId}` },
+    }));
+    return json(200, { deleted: true });
+  }
+
+  return json(404, { error: 'Not found' });
 }
