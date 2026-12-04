@@ -70,7 +70,7 @@ function userClaims(event: any) {
 
 async function verifiedCognitoAttributes(event: any): Promise<Record<string, string>> {
   const authorization = event.headers?.authorization ?? event.headers?.Authorization ?? '';
-  const accessToken = String(authorization).replace(/^Bearer\\s+/i, '');
+  const accessToken = String(authorization).replace(/^Bearer\s+/i, '');
   if (!accessToken) throw new Error('Missing access token');
   const response = await fetch(`https://cognito-idp.${process.env.AWS_REGION}.amazonaws.com/`, {
     method: 'POST',
