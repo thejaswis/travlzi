@@ -64,7 +64,7 @@ export class TravlziStack extends cdk.Stack {
       handler: 'planner.handler',
       code: lambda.Code.fromAsset(path.join(__dirname, '..', 'lambda')),
       memorySize: 512,
-      timeout: cdk.Duration.seconds(45),
+      timeout: cdk.Duration.seconds(28),
       logRetention: logs.RetentionDays.ONE_WEEK,
       environment: {
         USER_DATA_TABLE: userData.tableName,
