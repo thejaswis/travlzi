@@ -87,7 +87,6 @@ export class TravlziStack extends cdk.Stack {
     const api = new apigwv2.HttpApi(this, 'PlannerHttpApi', {
       apiName: 'travlzi-planner-api',
       description: 'Travlzi planner and authenticated account API',
-      defaultRouteSettings: { throttlingBurstLimit: 5, throttlingRateLimit: 2 },
       corsPreflight: {
         allowOrigins: [
           'https://travlzi.com',
@@ -105,6 +104,11 @@ export class TravlziStack extends cdk.Stack {
         maxAge: cdk.Duration.hours(1),
       },
     });
+
+    const defaultStage = api.defaultStage?.node.defaultChild as apigwv2.CfnStage | undefined;
+    if (defaultStage) {
+      defaultStage.defaultRouteSettings = { throttlingBurstLimit: 5, throttlingRateLimit: 2 };
+    }
 
     const integration = new integrations.HttpLambdaIntegration(
       'PlannerLambdaIntegration',
