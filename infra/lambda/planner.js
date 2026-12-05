@@ -112,7 +112,7 @@ async function generateItinerary(input) {
   const userPrompt = "Create a day-by-day trip plan for this request: " + JSON.stringify(request) +
     ". Return a JSON object with exactly these top-level keys: summary (string), days (array), recommendations (array of 3 to 5 short strings), budgetNotes (string). " +
     "The days array must contain exactly " + dayCount + " items, one for each date from " + input.startDate + " through " + input.endDate + ". " +
-    "Each day must have date (YYYY-MM-DD) and activities (array of 2 to 4 objects). " +
+    "Each day must have date (YYYY-MM-DD) and activities (array of 2 to 3 objects). " +
     "Each activity must have name, note, category, time (24-hour HH:MM), durationMinutes (integer), cost (number in INR per person), and location (place or neighbourhood name). " +
     "Use category only from Attraction, Food, Nature, Culture, Stay, Transport, Free time. " +
     "Respect the per-person total budget of INR " + Math.round(input.budgetPerPerson) + ". If it is tight, prioritise free and low-cost activities and explain the trade-offs. " +
@@ -121,7 +121,7 @@ async function generateItinerary(input) {
     modelId,
     system,
     messages: [{ role: "user", content: [{ text: userPrompt }] }],
-    inferenceConfig: { maxTokens: 1800, temperature: 0.35, topP: 0.85 }
+    inferenceConfig: { maxTokens: 2600, temperature: 0.35, topP: 0.85 }
   }));
   const output = response.output || {};
   const message = output.message || {};
