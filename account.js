@@ -38,7 +38,20 @@
       body: JSON.stringify({ ClientId: USER_POOL_CLIENT_ID, ...payload })
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.message || data.__type || "Account request failed.");
+    if (!response.ok) {
+      const code=String(data.__type||"").split("#").pop();
+      const friendly={
+        UsernameExistsException:"An account with this email already exists. Try signing in instead.",
+        UserNotConfirmedException:"Please verify your email before signing in. You can request a new code.",
+        NotAuthorizedException:"The email or password is incorrect, or the session has expired.",
+        CodeMismatchException:"That verification code doesn't match. Check it and try again.",
+        ExpiredCodeException:"That code has expired. Request a fresh code and try again.",
+        InvalidPasswordException:"Use at least 10 characters with uppercase, lowercase and a number.",
+        LimitExceededException:"Too many attempts. Please wait a little before trying again.",
+        TooManyRequestsException:"A few too many requests were made. Please wait and try again."
+      };
+      throw new Error(friendly[code]||data.message||"Account request failed. Please try again.");
+    }
     return data;
   }
   function formValues(form) {
@@ -124,6 +137,7 @@
     if (!configured) return status("Account setup is being prepared. Please try again after Travlzi's AWS deployment.", true);
     const values = formValues(event.currentTarget);
     try {
+      if(values.password!==values.confirmPassword)throw new Error("Your passwords don't match. Please check them.");
       await cognito("SignUp", {
         Username: values.email.trim().toLowerCase(),
         Password: values.password,
