@@ -322,7 +322,11 @@
     if(idea){
       const match=bestDayForPlace([activity.name,activity.note,activity.category,activity.time,activity.cost,activity.lat,activity.lon]);
       if(match){const add=document.createElement("button");add.type="button";add.className="idea-add";add.textContent=t("addToDay")+" · "+t("day")+" "+(match.index+1);add.addEventListener("click",()=>moveIdeaToDay(activity.id,match.index));meta.append(add);}
-      card.append(time,info,meta);return card;
+      const move=document.createElement("select");move.className="activity-move";move.setAttribute("aria-label","Move "+activity.name);move.title="Move this idea to a day";
+      const prompt=document.createElement("option");prompt.value="";prompt.textContent="Move to day…";move.append(prompt);
+      state.trip.days.forEach((day,index)=>{const option=document.createElement("option");option.value="day:"+index;option.textContent="Day "+(index+1);move.append(option);});
+      move.addEventListener("change",()=>{if(move.value.startsWith("day:"))moveActivityToContainer(activity.id,true,"day",Number(move.value.slice(4)));move.value="";});
+      meta.append(move);card.append(time,info,meta);return card;
     }
     const edit=document.createElement("button");edit.type="button";edit.className="activity-edit";edit.textContent=t("edit");edit.addEventListener("click",()=>openEditDialog(activity));
     const remove=document.createElement("button");remove.type="button";remove.className="activity-remove";remove.textContent="×";remove.setAttribute("aria-label",t("remove")+" "+activity.name);remove.addEventListener("click",()=>removeActivity(activity.id));
@@ -597,7 +601,7 @@
   function render(){
     renderDays();renderIdeas();renderLibrary();renderStats();renderExpenses();renderMap();
   }
-  function moveActivityToContainer(id,sourceIsIdea,targetKind,targetDay){
+  function moveActivityToContainer(id,sourceIsIdea,targetKind,targetDay,beforeId=null){
     let activity=null;
     if(sourceIsIdea){
       const index=(state.trip.ideas||[]).findIndex(item=>item.id===id);
@@ -610,14 +614,16 @@
       }
       if(!activity)return;
     }
+    let destination;
     if(targetKind==="ideas"){
-      activity.day=-1;state.trip.ideas=state.trip.ideas||[];state.trip.ideas.push(activity);
-      toast("Moved to unscheduled ideas.");
+      activity.day=-1;state.trip.ideas=state.trip.ideas||[];destination=state.trip.ideas;
     }else{
       const index=Math.max(0,Math.min(state.trip.days.length-1,Number(targetDay)||0));
-      activity.day=index;state.trip.days[index].activities.push(activity);
-      toast("Moved to Day "+(index+1)+".");
+      activity.day=index;destination=state.trip.days[index].activities;
     }
+    const insertAt=beforeId?destination.findIndex(item=>item.id===beforeId):-1;
+    if(insertAt>=0)destination.splice(insertAt,0,activity);else destination.push(activity);
+    toast(targetKind==="ideas"?"Moved to unscheduled ideas.":"Moved to Day "+(Number(targetDay)+1)+".");
     render();save(true);
   }
   function moveIdeaToDay(id,targetDay){
@@ -760,8 +766,18 @@
         if(!list||!container.contains(list))return;
         event.preventDefault();const payload=readDraggedActivity(event);
         if(!payload?.id)return;
-        if(list.id==="unscheduled-list")moveActivityToContainer(payload.id,payload.idea,"ideas");
-        else moveActivityToContainer(payload.id,payload.idea,"day",Number(list.dataset.day));
+        const target=event.target.closest(".activity-card,.idea-card");
+        const cards=Array.from(list.querySelectorAll(".activity-card,.idea-card")).filter(card=>card.dataset.id!==payload.id);
+        let beforeId=null;
+        if(target&&target.dataset.id!==payload.id){
+          const targetIndex=cards.indexOf(target);
+          const rect=target.getBoundingClientRect();
+          const insertAfter=event.clientY>rect.top+rect.height/2;
+          const next=cards[targetIndex+(insertAfter?1:0)];
+          beforeId=next?.dataset.id||null;
+        }
+        if(list.id==="unscheduled-list")moveActivityToContainer(payload.id,payload.idea,"ideas",undefined,beforeId);
+        else moveActivityToContainer(payload.id,payload.idea,"day",Number(list.dataset.day),beforeId);
         clearDropStyles();
       });
       container.addEventListener("dragend",clearDropStyles);
