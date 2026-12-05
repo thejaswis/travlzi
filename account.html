@@ -33,7 +33,8 @@
         <form id="signup-form" class="account-form">
           <label>Full name<input name="name" autocomplete="name" maxlength="80" required></label>
           <label>Email address<input name="email" type="email" autocomplete="email" required></label>
-          <label>Password<input name="password" type="password" autocomplete="new-password" minlength="10" required><small>At least 10 characters, including uppercase, lowercase and a number.</small></label>
+          <label>Password<input name="password" type="password" autocomplete="new-password" minlength="10" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{10,}" title="At least 10 characters, including uppercase, lowercase and a number." required><small>At least 10 characters, including uppercase, lowercase and a number.</small></label>
+          <label>Confirm password<input name="confirmPassword" type="password" autocomplete="new-password" minlength="10" required></label>
           <button class="button button-primary" type="submit">Create my account</button>
         </form>
         <form id="signin-form" class="account-form" hidden>
