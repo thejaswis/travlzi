@@ -2,6 +2,7 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const STORE_KEY = "travlzi.trip.v1";
+  const API_BASE = "https://fpaaenz7i5.execute-api.ap-south-1.amazonaws.com";
   let sponsoredPartners = [];
   const today = new Date();
   const iso = date => { const d=new Date(date); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
@@ -721,7 +722,30 @@
     }
     state.trip.days=buildDays(state.trip);state.trip.ideas=[];state.customCenter=null;
     render();save(true);await resolveDestinationMapCenter();
-    toast("A starter itinerary is ready. Add, remove and personalise your stops.");
+    try {
+      const estimateResponse = await fetch(API_BASE + "/api/pricing/estimate", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          destination: state.trip.destination, origin: state.trip.origin || "",
+          startDate: state.trip.startDate, endDate: state.trip.endDate,
+          travellers: Number(state.trip.travellers), style: state.trip.travelStyle,
+          budgetPerPerson: Number(state.trip.budget) || 0
+        })
+      });
+      if (!estimateResponse.ok) throw new Error("Estimate service returned " + estimateResponse.status);
+      const estimateData = await estimateResponse.json();
+      const allocation = estimateData.estimate?.suggestedAllocationPerPerson;
+      if (allocation && $("budget-note")) {
+        $("budget-note").textContent = "Backend planning estimate per person: stay " +
+          money(allocation.stay) + ", transport " + money(allocation.transport) +
+          ", food " + money(allocation.food) + ", activities " + money(allocation.activities) +
+          ", buffer " + money(allocation.buffer) +
+          ". Estimates only — live flight and hotel quotes are not included.";
+      }
+    } catch (error) {
+      console.warn("Backend budget estimate unavailable; retaining the local budget snapshot.", error);
+    }
+    toast("Your starter itinerary is ready. Add, remove and personalise your stops.");
   }
   function suggestTweak(){
     const ideas=[
