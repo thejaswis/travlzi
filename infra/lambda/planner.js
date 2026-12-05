@@ -121,7 +121,7 @@ async function generateItinerary(input) {
     modelId,
     system,
     messages: [{ role: "user", content: [{ text: userPrompt }] }],
-    inferenceConfig: { maxTokens: 2600, temperature: 0.35, topP: 0.85 }
+    inferenceConfig: { maxTokens: 2600, temperature: 0.35 }
   }));
   const output = response.output || {};
   const message = output.message || {};
