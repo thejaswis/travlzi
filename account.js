@@ -36,6 +36,7 @@
     forms.forEach(formId => { $(formId).hidden = formId !== id; });
     $("auth-view").hidden = false;
     $("profile-view").hidden = true;
+    $("verify-start").hidden = id === "verify-form" || id === "reset-form";
     document.querySelectorAll(".account-tabs button").forEach(button => {
       const active = (id === "signup-form" && button.dataset.mode === "signup") ||
         (id === "signin-form" && button.dataset.mode === "signin");
@@ -182,6 +183,14 @@
       $("signin-form").elements.email.value = pendingEmail;
       status("Email verified! You can now sign in.");
     } catch (error) { status(error.message, true); }
+  });
+  $("verify-start").addEventListener("click", () => {
+    const email = $("signin-form").elements.email.value.trim() ||
+      $("signup-form").elements.email.value.trim() ||
+      $("forgot-form").elements.email.value.trim();
+    showForm("verify-form");
+    $("verify-form").elements.email.value = email;
+    status("Enter the sign-up confirmation code. If you need another, select Send a new code.");
   });
   $("resend-code").addEventListener("click", async () => {
     const email = $("verify-form").elements.email.value.trim().toLowerCase();
