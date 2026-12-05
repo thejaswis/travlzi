@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#087f8c">
+  <meta name="description" content="Create your Travlzi account and keep your travel plans together.">
+  <title>Your account — Travlzi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="account.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Travlzi home"><img class="brand-logo" src="images/travlzi-logo.svg" alt="Travlzi"></a>
+    <nav class="nav-links account-nav"><a href="index.html">Home</a><a href="planner.html">Trip planner</a><a href="account.html" aria-current="page">My account</a></nav>
+  </header>
+  <main class="account-shell">
+    <section class="account-intro">
+      <p class="eyebrow">YOUR TRAVEL SPACE</p>
+      <h1>Your trips.<br><em>All in one place.</em></h1>
+      <p>Create a Travlzi account to keep your profile and saved trips available when you return.</p>
+    </section>
+    <section class="account-panel" aria-labelledby="account-heading">
+      <div class="account-panel-heading"><span class="account-mark">t.</span><div><p class="eyebrow">WELCOME TO TRAVLZI</p><h2 id="account-heading">Your account</h2></div></div>
+      <div id="auth-view">
+        <div class="account-tabs" role="tablist" aria-label="Account actions">
+          <button type="button" class="active" data-mode="signup" role="tab" aria-selected="true">Create account</button>
+          <button type="button" data-mode="signin" role="tab" aria-selected="false">Sign in</button>
+        </div>
+        <form id="signup-form" class="account-form">
+          <label>Full name<input name="name" autocomplete="name" maxlength="80" required></label>
+          <label>Email address<input name="email" type="email" autocomplete="email" required></label>
+          <label>Password<input name="password" type="password" autocomplete="new-password" minlength="10" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{10,}" title="At least 10 characters, including uppercase, lowercase and a number." required><small>At least 10 characters, including uppercase, lowercase and a number.</small></label>
+          <label>Confirm password<input name="confirmPassword" type="password" autocomplete="new-password" minlength="10" required></label>
+          <button class="button button-primary" type="submit">Create my account</button>
+        </form>
+        <form id="signin-form" class="account-form" hidden>
+          <label>Email address<input name="email" type="email" autocomplete="username" required></label>
+          <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+          <button class="button button-primary" type="submit">Sign in</button>
+          <button class="text-button" type="button" id="forgot-start">Forgot password?</button>
+        </form>
+        <form id="verify-form" class="account-form" hidden>
+          <p>Enter the verification code sent to your email address.</p>
+          <label>Email address<input name="email" type="email" autocomplete="email" required></label>
+          <label>Verification code<input name="code" inputmode="numeric" autocomplete="one-time-code" required></label>
+          <button class="button button-primary" type="submit">Verify email</button>
+          <button class="text-button" type="button" id="resend-code">Send a new code</button>
+        </form>
+        <form id="forgot-form" class="account-form" hidden>
+          <label>Email address<input name="email" type="email" autocomplete="email" required></label>
+          <button class="button button-primary" type="submit">Send reset code</button>
+        </form>
+        <form id="reset-form" class="account-form" hidden>
+          <label>Email address<input name="email" type="email" autocomplete="email" required></label>
+          <label>Reset code<input name="code" inputmode="numeric" required></label>
+          <label>New password<input name="password" type="password" minlength="10" autocomplete="new-password" required></label>
+          <button class="button button-primary" type="submit">Update password</button>
+        </form>
+      </div>
+      <div id="profile-view" hidden>
+        <p class="signed-in-note">You're signed in. Your saved trips are linked to this account.</p>
+        <form id="profile-form" class="account-form">
+          <label>Display name<input name="displayName" maxlength="80"></label>
+          <button class="button button-primary" type="submit">Save profile</button>
+        </form>
+        <div class="saved-trips">
+          <div class="saved-trips-heading"><h3>Saved trips</h3><button type="button" class="text-button" id="refresh-trips">Refresh</button></div>
+          <form id="save-trip-form" class="account-form compact-form">
+            <label>Trip name<input name="title" maxlength="120" placeholder="e.g. Summer in Kyoto" required></label>
+            <label>Short note<textarea name="note" rows="2" maxlength="1500" placeholder="Dates, ideas or details to remember"></textarea></label>
+            <button class="button button-primary" type="submit">Save a trip</button>
+          </form>
+          <div id="trip-list" class="trip-list" aria-live="polite"><p class="muted">Your saved trips will appear here.</p></div>
+        </div>
+        <button type="button" class="button button-outline signout-button" id="signout-button">Sign out</button>
+      </div>
+      <p id="account-status" class="account-status" role="status" aria-live="polite"></p>
+      <p class="account-privacy">Email and password accounts are managed securely by Amazon Cognito. Travlzi does not store your password.</p>
+    </section>
+  </main>
+  <footer class="site-footer"><a class="brand footer-brand" href="index.html"><img class="brand-logo" src="images/travlzi-logo.svg" alt="Travlzi"></a><p>Thoughtful trips. Personal touches. Better stories.</p><a href="privacy-policy.html">Privacy Policy</a><span class="copyright">© <span id="year"></span> Travlzi</span></footer>
+  <script src="account.js" defer></script>
+</body>
+</html>

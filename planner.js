@@ -308,7 +308,7 @@
     return best;
   }
   function renderActivity(activity,idea=false){
-    const card=document.createElement("article");card.className=idea?"idea-card":"activity-card";card.dataset.id=activity.id;card.dataset.idea=String(idea);
+    const card=document.createElement("article");card.className=idea?"idea-card":"activity-card";card.dataset.id=activity.id;card.dataset.idea=String(idea);card.draggable=true;card.setAttribute("aria-grabbed","false");
     const time=document.createElement("span");time.className="activity-time";time.textContent=activity.time||"Anytime";
     const info=document.createElement("div");info.className="activity-info";
     const title=document.createElement("strong");title.textContent=activity.name;
@@ -322,11 +322,20 @@
     if(idea){
       const match=bestDayForPlace([activity.name,activity.note,activity.category,activity.time,activity.cost,activity.lat,activity.lon]);
       if(match){const add=document.createElement("button");add.type="button";add.className="idea-add";add.textContent=t("addToDay")+" · "+t("day")+" "+(match.index+1);add.addEventListener("click",()=>moveIdeaToDay(activity.id,match.index));meta.append(add);}
-      card.append(time,info,meta);return card;
+      const move=document.createElement("select");move.className="activity-move";move.setAttribute("aria-label","Move "+activity.name);move.title="Move this idea to a day";
+      const prompt=document.createElement("option");prompt.value="";prompt.textContent="Move to day…";move.append(prompt);
+      state.trip.days.forEach((day,index)=>{const option=document.createElement("option");option.value="day:"+index;option.textContent="Day "+(index+1);move.append(option);});
+      move.addEventListener("change",()=>{if(move.value.startsWith("day:"))moveActivityToContainer(activity.id,true,"day",Number(move.value.slice(4)));move.value="";});
+      meta.append(move);card.append(time,info,meta);return card;
     }
     const edit=document.createElement("button");edit.type="button";edit.className="activity-edit";edit.textContent=t("edit");edit.addEventListener("click",()=>openEditDialog(activity));
     const remove=document.createElement("button");remove.type="button";remove.className="activity-remove";remove.textContent="×";remove.setAttribute("aria-label",t("remove")+" "+activity.name);remove.addEventListener("click",()=>removeActivity(activity.id));
-    meta.append(edit,remove);card.append(time,info,meta);return card;
+    const move=document.createElement("select");move.className="activity-move";move.setAttribute("aria-label","Move "+activity.name);move.title="Move this activity";
+    const prompt=document.createElement("option");prompt.value="";prompt.textContent="Move to…";move.append(prompt);
+    const ideasOption=document.createElement("option");ideasOption.value="ideas";ideasOption.textContent="Unscheduled ideas";move.append(ideasOption);
+    state.trip.days.forEach((day,index)=>{const option=document.createElement("option");option.value="day:"+index;option.textContent="Day "+(index+1);move.append(option);});
+    move.addEventListener("change",()=>{const value=move.value;if(value==="ideas")moveActivityToContainer(activity.id,false,"ideas");else if(value.startsWith("day:"))moveActivityToContainer(activity.id,false,"day",Number(value.slice(4)));move.value="";});
+    meta.append(move,edit,remove);card.append(time,info,meta);return card;
   }
   function updateDayOptions(select,selected=0){
     select.replaceChildren();
@@ -592,11 +601,36 @@
   function render(){
     renderDays();renderIdeas();renderLibrary();renderStats();renderExpenses();renderMap();
   }
+  function moveActivityToContainer(id,sourceIsIdea,targetKind,targetDay,beforeId=null){
+    let activity=null;
+    if(sourceIsIdea){
+      const index=(state.trip.ideas||[]).findIndex(item=>item.id===id);
+      if(index<0)return;
+      activity=state.trip.ideas.splice(index,1)[0];
+    }else{
+      for(const day of state.trip.days){
+        const index=day.activities.findIndex(item=>item.id===id);
+        if(index>=0){activity=day.activities.splice(index,1)[0];break;}
+      }
+      if(!activity)return;
+    }
+    let destination;
+    if(targetKind==="ideas"){
+      activity.day=-1;state.trip.ideas=state.trip.ideas||[];destination=state.trip.ideas;
+    }else{
+      const index=Math.max(0,Math.min(state.trip.days.length-1,Number(targetDay)||0));
+      activity.day=index;destination=state.trip.days[index].activities;
+    }
+    const insertAt=beforeId?destination.findIndex(item=>item.id===beforeId):-1;
+    if(insertAt>=0)destination.splice(insertAt,0,activity);else destination.push(activity);
+    toast(targetKind==="ideas"?"Moved to unscheduled ideas.":"Moved to Day "+(Number(targetDay)+1)+".");
+    render();save(true);
+  }
   function moveIdeaToDay(id,targetDay){
     const i=(state.trip.ideas||[]).findIndex(a=>a.id===id);if(i<0)return;
     const activity=state.trip.ideas[i],place=[activity.name,activity.note,activity.category,activity.time,activity.cost,activity.lat,activity.lon],match=bestDayForPlace(place);
     if(!match||match.index!==targetDay)return;
-    state.trip.ideas.splice(i,1);activity.day=targetDay;state.trip.days[targetDay].activities.push(activity);render();save(true);
+    moveActivityToContainer(id,true,"day",targetDay);
   }
   function swapDayPlan(dayIndex,direction){
     const other=dayIndex+direction;if(other<0||other>=state.trip.days.length)return;
@@ -699,6 +733,57 @@
     ];
     const suggestion=ideas[Math.floor(Math.random()*ideas.length)];toast(suggestion);
   }
+  function readDraggedActivity(event){
+    try{return JSON.parse(event.dataTransfer.getData("text/plain"));}catch{return null;}
+  }
+  function clearDropStyles(){
+    document.querySelectorAll(".drop-active,.drop-target").forEach(node=>node.classList.remove("drop-active","drop-target"));
+    document.querySelectorAll("[aria-grabbed=true]").forEach(node=>node.setAttribute("aria-grabbed","false"));
+  }
+  function enableActivityDragDrop(){
+    const days=$("days-container"),ideas=$("unscheduled-list");
+    [days,ideas].forEach(container=>{
+      container.addEventListener("dragstart",event=>{
+        const card=event.target.closest(".activity-card,.idea-card");
+        if(!card||!container.contains(card))return;
+        event.dataTransfer.effectAllowed="move";
+        event.dataTransfer.setData("text/plain",JSON.stringify({id:card.dataset.id,idea:card.dataset.idea==="true"}));
+        card.classList.add("dragging");card.setAttribute("aria-grabbed","true");
+      });
+      container.addEventListener("dragover",event=>{
+        const list=event.target.closest(".activity-list")||event.target.closest("#unscheduled-list");
+        if(!list||!container.contains(list))return;
+        event.preventDefault();event.dataTransfer.dropEffect="move";list.classList.add("drop-active");
+        const target=event.target.closest(".activity-card,.idea-card");
+        container.querySelectorAll(".drop-target").forEach(node=>node.classList.remove("drop-target"));
+        if(target)target.classList.add("drop-target");
+      });
+      container.addEventListener("dragleave",event=>{
+        if(!container.contains(event.relatedTarget))container.querySelectorAll(".drop-active,.drop-target").forEach(node=>node.classList.remove("drop-active","drop-target"));
+      });
+      container.addEventListener("drop",event=>{
+        const list=event.target.closest(".activity-list")||event.target.closest("#unscheduled-list");
+        if(!list||!container.contains(list))return;
+        event.preventDefault();const payload=readDraggedActivity(event);
+        if(!payload?.id)return;
+        const target=event.target.closest(".activity-card,.idea-card");
+        const cards=Array.from(list.querySelectorAll(".activity-card,.idea-card")).filter(card=>card.dataset.id!==payload.id);
+        let beforeId=null;
+        if(target&&target.dataset.id!==payload.id){
+          const targetIndex=cards.indexOf(target);
+          const rect=target.getBoundingClientRect();
+          const insertAfter=event.clientY>rect.top+rect.height/2;
+          const next=cards[targetIndex+(insertAfter?1:0)];
+          beforeId=next?.dataset.id||null;
+        }
+        if(list.id==="unscheduled-list")moveActivityToContainer(payload.id,payload.idea,"ideas",undefined,beforeId);
+        else moveActivityToContainer(payload.id,payload.idea,"day",Number(list.dataset.day),beforeId);
+        clearDropStyles();
+      });
+      container.addEventListener("dragend",clearDropStyles);
+    });
+  }
+  enableActivityDragDrop();
   $("trip-form").addEventListener("submit",event=>{event.preventDefault();smartBuild();});
   $("expense-form").addEventListener("submit",addExpense);
   $("add-activity-button").addEventListener("click",openDialog);
