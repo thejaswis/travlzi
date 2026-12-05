@@ -1,0 +1,52 @@
+name: Validate Travlzi frontend
+
+on:
+  pull_request:
+    paths:
+      - "*.html"
+      - "*.css"
+      - "*.js"
+      - "images/**"
+      - "content.json"
+      - "destinations.json"
+      - "partners.json"
+      - ".github/workflows/frontend-validate.yml"
+  push:
+    branches:
+      - main
+      - "feature/aws-cdk-planner-api"
+    paths:
+      - "*.html"
+      - "*.css"
+      - "*.js"
+      - "images/**"
+      - "content.json"
+      - "destinations.json"
+      - "partners.json"
+      - ".github/workflows/frontend-validate.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          find . -type f -name '*.js' -not -path './infra/node_modules/*' -print0 | xargs -0 -r -n1 node --check
+      - name: Validate JSON content files
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for path in Path('.').glob('*.json'):
+              json.loads(path.read_text(encoding='utf-8'))
+              print(f'OK: {path}')
+          PY
