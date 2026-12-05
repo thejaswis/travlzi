@@ -33,6 +33,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Verify AWS CLI v2 is available
+        run: aws --version
+
       - name: Configure AWS credentials through GitHub OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
