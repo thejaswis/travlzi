@@ -79,6 +79,7 @@ export class TravlziStack extends cdk.Stack {
           'https://travlzi.com',
           'https://www.travlzi.com',
           'https://travlzi.amplify.app',
+          'https://travlzi.amplify.app',
         ],
         allowMethods: [
           apigwv2.CorsHttpMethod.GET,
@@ -106,6 +107,32 @@ export class TravlziStack extends cdk.Stack {
       path: '/health',
       methods: [apigwv2.HttpMethod.GET],
       integration,
+    });
+
+    // Deterministic planning estimates are calculated by the backend.
+    // Stable construct IDs let this route be managed without replacing the existing API.
+    const pricingIntegration = new apigwv2.CfnIntegration(this, 'PricingEstimateIntegration', {
+      apiId: api.apiId,
+      integrationType: 'AWS_PROXY',
+      integrationUri: cdk.Fn.join('', [
+        'arn:', cdk.Aws.PARTITION, ':apigateway:', cdk.Aws.REGION,
+        ':lambda:path/2015-03-31/functions/', apiHandler.functionArn, '/invocations',
+      ]),
+      payloadFormatVersion: '2.0',
+    });
+    new apigwv2.CfnRoute(this, 'PricingEstimateRoute', {
+      apiId: api.apiId,
+      routeKey: 'POST /api/pricing/estimate',
+      target: cdk.Fn.join('', ['integrations/', pricingIntegration.ref]),
+    });
+    new lambda.CfnPermission(this, 'PricingEstimatePermission', {
+      action: 'lambda:InvokeFunction',
+      functionName: apiHandler.functionArn,
+      principal: 'apigateway.amazonaws.com',
+      sourceArn: cdk.Fn.join('', [
+        'arn:', cdk.Aws.PARTITION, ':execute-api:', cdk.Aws.REGION, ':',
+        cdk.Aws.ACCOUNT_ID, ':', api.apiId, '/*/POST/api/pricing/estimate',
+      ]),
     });
 
     // Existing planner remains available without an account.

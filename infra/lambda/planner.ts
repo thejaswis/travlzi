@@ -4,6 +4,7 @@ import {
   DynamoDBDocumentClient,
   GetCommand,
   PutCommand,
+  UpdateCommand,
   QueryCommand,
   DeleteCommand,
 } from '@aws-sdk/lib-dynamodb';
@@ -132,20 +133,34 @@ export async function handler(event: any) {
       return json(400, { error: 'Invalid profile' });
     }
     const attributes = await verifiedCognitoAttributes(event);
-    const displayName = typeof body.displayName === 'string'
-      ? body.displayName.trim().slice(0, 80) : attributes.name ?? '';
-    const preferences = body.preferences && typeof body.preferences === 'object' &&
-      !Array.isArray(body.preferences) ? body.preferences : {};
-    const profile = {
-      userId: user.userId,
-      recordKey: 'PROFILE',
-      email: attributes.email ?? '',
-      displayName,
-      preferences,
-      updatedAt: new Date().toISOString(),
+    if (typeof body.displayName !== 'string' || !body.displayName.trim()) {
+      return json(400, { error: 'Display name is required.' });
+    }
+    const displayName = body.displayName.trim().slice(0, 80);
+    const hasPreferences = body.preferences && typeof body.preferences === 'object' &&
+      !Array.isArray(body.preferences);
+    const updatedAt = new Date().toISOString();
+    const names: Record<string, string> = { '#displayName': 'displayName', '#email': 'email', '#updatedAt': 'updatedAt' };
+    const values: Record<string, unknown> = {
+      ':displayName': displayName,
+      ':email': attributes.email ?? '',
+      ':updatedAt': updatedAt,
     };
-    await ddb.send(new PutCommand({ TableName: tableName, Item: profile }));
-    return json(200, { profile });
+    let updateExpression = 'SET #displayName = :displayName, #email = :email, #updatedAt = :updatedAt';
+    if (hasPreferences) {
+      names['#preferences'] = 'preferences';
+      values[':preferences'] = body.preferences;
+      updateExpression += ', #preferences = :preferences';
+    }
+    const saved = await ddb.send(new UpdateCommand({
+      TableName: tableName,
+      Key: { userId: user.userId, recordKey: 'PROFILE' },
+      UpdateExpression: updateExpression,
+      ExpressionAttributeNames: names,
+      ExpressionAttributeValues: values,
+      ReturnValues: 'ALL_NEW',
+    }));
+    return json(200, { profile: saved.Attributes });
   }
 
   if (route === 'GET /api/trips') {
