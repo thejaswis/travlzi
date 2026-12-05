@@ -17,6 +17,21 @@
     node.textContent = message;
     node.classList.toggle("error", error);
   }
+  function bindSubmit(formId, handler) {
+    $(formId).addEventListener("submit", event => {
+      event.preventDefault();
+      const form=event.currentTarget;
+      if(form.dataset.busy==="true")return;
+      const button=form.querySelector('button[type="submit"]');
+      const original=button?.textContent||"Continue";
+      form.dataset.busy="true";
+      if(button){button.disabled=true;button.textContent="Please wait…";}
+      Promise.resolve(handler(event)).catch(error=>status(error.message||"Please try again.",true)).finally(()=>{
+        form.dataset.busy="false";
+        if(button){button.disabled=false;button.textContent=original;}
+      });
+    });
+  }
   function showForm(id) {
     forms.forEach(formId => { $(formId).hidden = formId !== id; });
     $("auth-view").hidden = false;
@@ -50,7 +65,9 @@
         LimitExceededException:"Too many attempts. Please wait a little before trying again.",
         TooManyRequestsException:"A few too many requests were made. Please wait and try again."
       };
-      throw new Error(friendly[code]||data.message||"Account request failed. Please try again.");
+      const error=new Error(friendly[code]||data.message||"Account request failed. Please try again.");
+      error.code=code;
+      throw error;
     }
     return data;
   }
@@ -132,7 +149,7 @@
       status("");
     });
   });
-  $("signup-form").addEventListener("submit", async event => {
+  bindSubmit("signup-form", async event => {
     event.preventDefault();
     if (!configured) return status("Account setup is being prepared. Please try again after Travlzi's AWS deployment.", true);
     const values = formValues(event.currentTarget);
@@ -152,7 +169,7 @@
       status("Account created. Check your inbox for the verification code.");
     } catch (error) { status(error.message, true); }
   });
-  $("verify-form").addEventListener("submit", async event => {
+  bindSubmit("verify-form", async event => {
     event.preventDefault();
     const values = formValues(event.currentTarget);
     try {
@@ -173,7 +190,7 @@
       status("A new verification code has been sent.");
     } catch (error) { status(error.message, true); }
   });
-  $("signin-form").addEventListener("submit", async event => {
+  bindSubmit("signin-form", async event => {
     event.preventDefault();
     if (!configured) return status("Account setup is being prepared. Please try again after Travlzi's AWS deployment.", true);
     const values = formValues(event.currentTarget);
@@ -188,14 +205,21 @@
       if (result.ChallengeName) throw new Error("This account needs an additional verification step. Contact Travlzi support.");
       saveSession(result);
       showProfile();
-    } catch (error) { status(error.message, true); }
+    } catch (error) {
+      if(error.code==="UserNotConfirmedException"){
+        pendingEmail=values.email.trim().toLowerCase();
+        showForm("verify-form");
+        $("verify-form").elements.email.value=pendingEmail;
+        status("Please verify your email. You can enter the code or request a new one.",true);
+      }else status(error.message, true);
+    }
   });
   $("forgot-start").addEventListener("click", () => {
     showForm("forgot-form");
     $("forgot-form").elements.email.value = $("signin-form").elements.email.value;
     status("");
   });
-  $("forgot-form").addEventListener("submit", async event => {
+  bindSubmit("forgot-form", async event => {
     event.preventDefault();
     const email = event.currentTarget.elements.email.value.trim().toLowerCase();
     try {
@@ -206,7 +230,7 @@
       status("Password reset code sent. Check your email.");
     } catch (error) { status(error.message, true); }
   });
-  $("reset-form").addEventListener("submit", async event => {
+  bindSubmit("reset-form", async event => {
     event.preventDefault();
     const values = formValues(event.currentTarget);
     try {
@@ -220,14 +244,14 @@
       status("Password updated. Sign in with your new password.");
     } catch (error) { status(error.message, true); }
   });
-  $("profile-form").addEventListener("submit", async event => {
+  bindSubmit("profile-form", async event => {
     event.preventDefault();
     try {
       await api("/api/profile", "PUT", { displayName: event.currentTarget.elements.displayName.value });
       status("Profile saved.");
     } catch (error) { status(error.message, true); }
   });
-  $("save-trip-form").addEventListener("submit", async event => {
+  bindSubmit("save-trip-form", async event => {
     event.preventDefault();
     const values = formValues(event.currentTarget);
     try {
