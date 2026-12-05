@@ -253,13 +253,14 @@
   });
   bindSubmit("save-trip-form", async event => {
     event.preventDefault();
-    const values = formValues(event.currentTarget);
+    const form=event.currentTarget;
+    const values = formValues(form);
     try {
       await api("/api/trips", "POST", {
         title: values.title.trim(),
         data: { note: values.note.trim() }
       });
-      event.currentTarget.reset();
+      form.reset();
       status("Trip saved to your account.");
       loadTrips();
     } catch (error) { status(error.message, true); }
