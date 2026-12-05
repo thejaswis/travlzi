@@ -108,7 +108,9 @@
   async function loadProfile() {
     try {
       const result = await api("/api/profile");
-      $("profile-form").elements.displayName.value = result.profile?.displayName || "";
+      const displayName = result.profile?.displayName || "";
+      $("profile-form").elements.displayName.value = displayName;
+      $("profile-greeting").textContent = displayName ? "Welcome back, " + displayName + ". Your saved trips are linked to this account." : "You are signed in. Add a display name to personalise your account.";
     } catch (error) { status(error.message, true); }
   }
   async function loadTrips() {
@@ -247,8 +249,11 @@
   bindSubmit("profile-form", async event => {
     event.preventDefault();
     try {
-      await api("/api/profile", "PUT", { displayName: event.currentTarget.elements.displayName.value });
-      status("Profile saved.");
+      const result = await api("/api/profile", "PUT", { displayName: event.currentTarget.elements.displayName.value });
+      const savedName = result.profile?.displayName || "";
+      $("profile-form").elements.displayName.value = savedName;
+      $("profile-greeting").textContent = savedName ? "Welcome back, " + savedName + ". Your saved trips are linked to this account." : "You are signed in. Add a display name to personalise your account.";
+      status("Profile saved successfully.");
     } catch (error) { status(error.message, true); }
   });
   bindSubmit("save-trip-form", async event => {
