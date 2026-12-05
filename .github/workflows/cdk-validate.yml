@@ -31,6 +31,10 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Package and syntax-check Lambda runtime
+        run: |
+          npm install --prefix lambda --omit=dev
+          node --check lambda/planner.js
       - name: Type-check
         run: npm run build
       - name: Synthesize CloudFormation
