@@ -32,8 +32,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: infra/package-lock.json
 
       - name: Configure AWS credentials through GitHub OIDC
         uses: aws-actions/configure-aws-credentials@v4
@@ -47,7 +45,7 @@ jobs:
           test "$(aws sts get-caller-identity --query Account --output text)" = "692436514937"
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install
 
       - name: Type-check and synthesize
         run: |
