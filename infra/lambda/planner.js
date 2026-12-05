@@ -195,7 +195,7 @@ exports.handler = async function handler(event) {
     try {
       return json(200, await generateItinerary(payload));
     } catch (error) {
-      console.error("Bedrock itinerary generation failed:", (error && error.name) || "UnknownError");
+      console.error("Bedrock itinerary generation failed:", (error && error.name) || "UnknownError", String((error && error.message) || "No error message").slice(0, 1000));
       return json(503, { error: "AI itinerary generation is temporarily unavailable. Please try again shortly.", code: "AI_GENERATION_FAILED" });
     }
   }
