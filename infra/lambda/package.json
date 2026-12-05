@@ -1,0 +1,9 @@
+{
+  "name": "travlzi-planner-lambda",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.800.0",
+    "@aws-sdk/client-bedrock-runtime": "^3.800.0"
+  }
+}

@@ -189,7 +189,7 @@
   }
   function defaultTrip(){
     const start=addDays(iso(today),14),end=addDays(start,2);
-    return {destination:"Goa",origin:"Bengaluru",startDate:start,endDate:end,travellers:2,travelStyle:"balanced",budget:25000,currency:"INR",language:"en",days:[],ideas:[],expenses:[],updatedAt:null};
+    return {destination:"Goa",origin:"Bengaluru",startDate:start,endDate:end,travellers:2,travelStyle:"balanced",budget:25000,interests:"",currency:"INR",language:"en",days:[],ideas:[],expenses:[],updatedAt:null};
   }
   function tripKey(destination){
     const key=String(destination||"").trim().toLowerCase();
@@ -268,6 +268,7 @@
     $("destination").value=t.destination;$("origin").value=t.origin;$("start-date").value=t.startDate;$("end-date").value=t.endDate;
     $("travellers").value=String(t.travellers);$("travel-style").value=t.travelStyle;
     $("budget").value=Math.round(fromINR(t.budget));
+    if($("interests"))$("interests").value=t.interests||"";
     if($("currency-select"))$("currency-select").value=t.currency||"INR";
     if($("language-select"))$("language-select").value=t.language||"en";
     syncCurrencyLabels();
@@ -275,7 +276,7 @@
   function updateTripFromForm(){
     const start=$("start-date").value,end=$("end-date").value;
     if(!start||!end||end<start){toast("Please choose a valid trip date range.");return false;}
-    const next={destination:$("destination").value.trim(),origin:$("origin").value.trim(),startDate:start,endDate:end,travellers:Number($("travellers").value),travelStyle:$("travel-style").value,budget:toINR(Number($("budget").value)||0),currency:state.trip.currency||"INR",language:state.trip.language||"en",days:state.trip.days,ideas:state.trip.ideas||[],expenses:state.trip.expenses||[],updatedAt:null};
+    const next={destination:$("destination").value.trim(),origin:$("origin").value.trim(),startDate:start,endDate:end,travellers:Number($("travellers").value),travelStyle:$("travel-style").value,budget:toINR(Number($("budget").value)||0),interests:$("interests")?$("interests").value.trim().slice(0,500):"",currency:state.trip.currency||"INR",language:state.trip.language||"en",days:state.trip.days,ideas:state.trip.ideas||[],expenses:state.trip.expenses||[],updatedAt:null};
     if(!next.destination){toast("Add a destination to build your trip.");return false;}
     const oldCount=state.trip.days.length,newCount=Math.min(14,Math.round((new Date(end+"T12:00:00")-new Date(start+"T12:00:00"))/86400000)+1);
     const destinationChanged=next.destination.toLowerCase()!==String(state.trip.destination||"").toLowerCase();
@@ -709,43 +710,62 @@
     const blob=new Blob([JSON.stringify({product:"Travlzi",exportedAt:new Date().toISOString(),trip:state.trip},null,2)],{type:"application/json"});
     const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="travlzi-"+state.trip.destination.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-trip.json";a.click();URL.revokeObjectURL(url);toast("Trip exported as JSON.");
   }
+  function renderAiInsights(data){
+    const panel=$("ai-insights");
+    if(!panel)return;
+    $("ai-summary").textContent=data.summary||"Your personalised itinerary is ready.";
+    const list=$("ai-recommendations-list");
+    list.replaceChildren();
+    (Array.isArray(data.recommendations)?data.recommendations:[]).forEach(item=>{
+      const li=document.createElement("li");li.textContent=String(item);list.append(li);
+    });
+    const allocation=data.budget&&data.budget.suggestedAllocationPerPerson;
+    const budgetText=allocation
+      ? "Suggested per-person split: stay "+money(allocation.stay)+", transport "+money(allocation.transport)+", food "+money(allocation.food)+", activities "+money(allocation.activities)+", buffer "+money(allocation.buffer)+". "
+      : "";
+    $("ai-budget-note").textContent=budgetText+(data.budgetNotes||"Activity costs are planning estimates only.")+" Live fares, availability and opening hours are not included.";
+    panel.hidden=false;
+  }
   async function smartBuild(){
     if(!updateTripFromForm())return;
-    const endpoint=window.TRAVLZI_CONFIG&&window.TRAVLZI_CONFIG.aiEndpoint;
-    if(endpoint){
-      try{
-        const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({destination:state.trip.destination,origin:state.trip.origin,startDate:state.trip.startDate,endDate:state.trip.endDate,travellers:state.trip.travellers,style:state.trip.travelStyle,budgetPerPerson:state.trip.budget})});
-        if(!response.ok)throw new Error("Planner service returned "+response.status);
-        const data=await response.json();
-        if(Array.isArray(data.days)&&data.days.length){state.trip.days=data.days;dayTools.normalise(state.trip);render();save(true);toast("Your personalised itinerary is ready.");return;}
-      }catch(error){console.warn("AI itinerary endpoint unavailable; using local starter plan.",error);}
-    }
-    state.trip.days=buildDays(state.trip);state.trip.ideas=[];state.customCenter=null;
-    render();save(true);await resolveDestinationMapCenter();
-    try {
-      const estimateResponse = await fetch(API_BASE + "/api/pricing/estimate", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          destination: state.trip.destination, origin: state.trip.origin || "",
-          startDate: state.trip.startDate, endDate: state.trip.endDate,
-          travellers: Number(state.trip.travellers), style: state.trip.travelStyle,
-          budgetPerPerson: Number(state.trip.budget) || 0
+    const button=$("trip-form").querySelector('button[type="submit"]');
+    const originalButton=button?button.innerHTML:"";
+    if(button){button.disabled=true;button.textContent="✳ Generating your AI itinerary…";}
+    try{
+      const response=await fetch(API_BASE+"/api/itinerary",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          destination:state.trip.destination,
+          origin:state.trip.origin,
+          startDate:state.trip.startDate,
+          endDate:state.trip.endDate,
+          travellers:Number(state.trip.travellers),
+          style:state.trip.travelStyle,
+          budgetPerPerson:Number(state.trip.budget)||0,
+          interests:state.trip.interests||""
         })
       });
-      if (!estimateResponse.ok) throw new Error("Estimate service returned " + estimateResponse.status);
-      const estimateData = await estimateResponse.json();
-      const allocation = estimateData.estimate?.suggestedAllocationPerPerson;
-      if (allocation && $("budget-note")) {
-        $("budget-note").textContent = "Backend planning estimate per person: stay " +
-          money(allocation.stay) + ", transport " + money(allocation.transport) +
-          ", food " + money(allocation.food) + ", activities " + money(allocation.activities) +
-          ", buffer " + money(allocation.buffer) +
-          ". Estimates only — live flight and hotel quotes are not included.";
-      }
-    } catch (error) {
-      console.warn("Backend budget estimate unavailable; retaining the local budget snapshot.", error);
+      let data={};
+      try{data=await response.json();}catch(error){}
+      if(!response.ok)throw new Error(data.error||"The AI planner is temporarily unavailable.");
+      if(!Array.isArray(data.days)||!data.days.length)throw new Error("The AI planner returned an incomplete itinerary.");
+      state.trip.days=data.days;
+      state.trip.ideas=[];
+      state.customCenter=null;
+      dayTools.normalise(state.trip);
+      render();
+      renderAiInsights(data);
+      save(true);
+      await resolveDestinationMapCenter();
+      toast("Your AI-powered itinerary is ready.");
+    }catch(error){
+      console.warn("AI itinerary generation failed.",error);
+      render();
+      toast(error.message||"AI planning is temporarily unavailable. Your trip draft is still here.");
+    }finally{
+      if(button){button.disabled=false;button.innerHTML=originalButton;}
     }
-    toast("Your starter itinerary is ready. Add, remove and personalise your stops.");
   }
   function suggestTweak(){
     const ideas=[

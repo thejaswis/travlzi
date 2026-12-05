@@ -8,6 +8,7 @@ import * as cognito from 'aws-cdk-lib/aws-cognito';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as logs from 'aws-cdk-lib/aws-logs';
+import * as iam from 'aws-cdk-lib/aws-iam';
 
 export class TravlziStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
@@ -62,14 +63,26 @@ export class TravlziStack extends cdk.Stack {
       runtime: lambda.Runtime.NODEJS_22_X,
       handler: 'planner.handler',
       code: lambda.Code.fromAsset(path.join(__dirname, '..', 'lambda')),
-      memorySize: 256,
-      timeout: cdk.Duration.seconds(10),
+      memorySize: 512,
+      timeout: cdk.Duration.seconds(28),
       logRetention: logs.RetentionDays.ONE_WEEK,
       environment: {
         USER_DATA_TABLE: userData.tableName,
+        BEDROCK_MODEL_ID: 'global.amazon.nova-2-lite-v1:0',
       },
     });
     userData.grantReadWriteData(apiHandler);
+    const bedrockProfileArn = cdk.Fn.join('', [
+      'arn:', cdk.Aws.PARTITION, ':bedrock:', cdk.Aws.REGION, ':',
+      cdk.Aws.ACCOUNT_ID, ':inference-profile/global.amazon.nova-2-lite-v1:0',
+    ]);
+    const bedrockFoundationModelArn = cdk.Fn.join('', [
+      'arn:', cdk.Aws.PARTITION, ':bedrock:*::foundation-model/amazon.nova-2-lite-v1:0',
+    ]);
+    apiHandler.addToRolePolicy(new iam.PolicyStatement({
+      actions: ['bedrock:InvokeModel'],
+      resources: [bedrockProfileArn, bedrockFoundationModelArn],
+    }));
 
     const api = new apigwv2.HttpApi(this, 'PlannerHttpApi', {
       apiName: 'travlzi-planner-api',
@@ -90,6 +103,11 @@ export class TravlziStack extends cdk.Stack {
         maxAge: cdk.Duration.hours(1),
       },
     });
+
+    const defaultStage = api.defaultStage?.node.defaultChild as apigwv2.CfnStage | undefined;
+    if (defaultStage) {
+      defaultStage.defaultRouteSettings = { throttlingBurstLimit: 5, throttlingRateLimit: 2 };
+    }
 
     const integration = new integrations.HttpLambdaIntegration(
       'PlannerLambdaIntegration',
