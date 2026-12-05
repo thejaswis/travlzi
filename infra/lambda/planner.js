@@ -2,9 +2,12 @@ const {
   DynamoDBClient, GetItemCommand, UpdateItemCommand, QueryCommand,
   PutItemCommand, DeleteItemCommand
 } = require("@aws-sdk/client-dynamodb");
+const { BedrockRuntimeClient, ConverseCommand } = require("@aws-sdk/client-bedrock-runtime");
 const { randomUUID } = require("node:crypto");
 
 const ddb = new DynamoDBClient({});
+const bedrock = new BedrockRuntimeClient({ region: process.env.AWS_REGION, maxAttempts: 3, retryMode: "adaptive" });
+const modelId = process.env.BEDROCK_MODEL_ID || "global.amazon.nova-2-lite-v1:0";
 const tableName = process.env.USER_DATA_TABLE;
 const json = (statusCode, body) => ({
   statusCode,
@@ -44,6 +47,7 @@ function validRequest(input) {
   if (!isRealDate(input.startDate) || !isRealDate(input.endDate)) return false;
   if (!Number.isInteger(input.travellers) || input.travellers < 1 || input.travellers > 20) return false;
   if (typeof input.style !== "string" || input.style.length > 40) return false;
+  if (input.interests !== undefined && (typeof input.interests !== "string" || input.interests.length > 500)) return false;
   if (!Number.isFinite(input.budgetPerPerson) || input.budgetPerPerson < 0 || input.budgetPerPerson > 100000000) return false;
   const days = (Date.parse(input.endDate + "T00:00:00Z") - Date.parse(input.startDate + "T00:00:00Z")) / 86400000;
   return days >= 0 && days <= 30;
@@ -83,6 +87,93 @@ async function cognitoAttributes(event) {
   return Object.fromEntries((result.UserAttributes || []).map(a => [a.Name, a.Value]));
 }
 
+
+function dateAt(startDate, offset) {
+  return new Date(Date.parse(startDate + "T00:00:00.000Z") + offset * 86400000).toISOString().slice(0, 10);
+}
+function boundedText(value, maxLength, fallback = "") {
+  return typeof value === "string" ? value.trim().slice(0, maxLength) : fallback;
+}
+async function generateItinerary(input) {
+  const dayCount = Math.max(1, Math.round((Date.parse(input.endDate + "T00:00:00Z") - Date.parse(input.startDate + "T00:00:00Z")) / 86400000) + 1);
+  const request = {
+    destination: input.destination.trim(),
+    origin: input.origin.trim(),
+    startDate: input.startDate,
+    endDate: input.endDate,
+    travellers: input.travellers,
+    budgetPerPersonINR: Math.round(input.budgetPerPerson),
+    travelStyle: input.style,
+    interests: boundedText(input.interests, 500, "A balanced mix of local highlights")
+  };
+  const system = [{
+    text: "You are Travlzi, a careful and practical travel-planning assistant. Create useful itineraries for destinations anywhere in the world. Return ONLY valid JSON, with no markdown or surrounding explanation. Do not claim to know live prices, live availability, current opening hours, current closures, flight fares, hotel rates, visa rules, weather or booking status. Never invent booking links. Activity costs must be approximate per-person INR estimates, not quotes. Keep the plan realistic for the supplied dates, group size, interests and budget. Prefer grouping nearby places on the same day, leave sensible meal and rest breaks, and avoid unsafe or age-inappropriate activities. If a detail may change, say to verify it before travel."
+  }];
+  const userPrompt = "Create a day-by-day trip plan for this request: " + JSON.stringify(request) +
+    ". Return a JSON object with exactly these top-level keys: summary (string), days (array), recommendations (array of 3 to 5 short strings), budgetNotes (string). " +
+    "The days array must contain exactly " + dayCount + " items, one for each date from " + input.startDate + " through " + input.endDate + ". " +
+    "Each day must have date (YYYY-MM-DD) and activities (array of 2 to 4 objects). " +
+    "Each activity must have name, note, category, time (24-hour HH:MM), durationMinutes (integer), cost (number in INR per person), and location (place or neighbourhood name). " +
+    "Use category only from Attraction, Food, Nature, Culture, Stay, Transport, Free time. " +
+    "Respect the per-person total budget of INR " + Math.round(input.budgetPerPerson) + ". If it is tight, prioritise free and low-cost activities and explain the trade-offs. " +
+    "Keep the sum of activity costs modest; accommodation and inter-city transport are separate budget categories. Do not include a made-up hotel or transport fare.";
+  const response = await bedrock.send(new ConverseCommand({
+    modelId,
+    system,
+    messages: [{ role: "user", content: [{ text: userPrompt }] }],
+    inferenceConfig: { maxTokens: 1800, temperature: 0.35, topP: 0.85 }
+  }));
+  const output = response.output || {};
+  const message = output.message || {};
+  const content = message.content || [];
+  const text = content.map(block => block.text || "").join("").trim();
+  const fence = String.fromCharCode(96).repeat(3);
+  const cleaned = text.startsWith(fence) ? text.slice(text.indexOf("\n") + 1).replace(new RegExp("\\n" + fence + "$"), "") : text;
+  const first = cleaned.indexOf("{");
+  const last = cleaned.lastIndexOf("}");
+  if (first < 0 || last <= first) throw new Error("Model response was not valid JSON");
+  const plan = JSON.parse(cleaned.slice(first, last + 1));
+  if (!Array.isArray(plan.days) || plan.days.length !== dayCount) throw new Error("Model returned an incomplete itinerary");
+  const allowedCategories = new Set(["Attraction", "Food", "Nature", "Culture", "Stay", "Transport", "Free time"]);
+  const days = plan.days.map((day, index) => {
+    const activities = Array.isArray(day.activities) ? day.activities.slice(0, 4) : [];
+    if (!activities.length) throw new Error("Model returned a day without activities");
+    return {
+      date: dateAt(input.startDate, index),
+      activities: activities.map((activity, activityIndex) => {
+        const category = allowedCategories.has(activity.category) ? activity.category : "Attraction";
+        const rawCost = Number(activity.cost);
+        const cost = Number.isFinite(rawCost) ? Math.max(0, Math.min(rawCost, input.budgetPerPerson * 0.4)) : 0;
+        const rawDuration = Number(activity.durationMinutes);
+        return {
+          id: randomUUID(),
+          name: boundedText(activity.name, 90, "Local highlight"),
+          note: boundedText(activity.note, 220, "Explore this area at a relaxed pace."),
+          category,
+          time: typeof activity.time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(activity.time) ? activity.time : ["09:00", "11:00", "13:30", "16:00"][activityIndex],
+          durationMinutes: Number.isFinite(rawDuration) ? Math.max(15, Math.min(360, Math.round(rawDuration / 15) * 15)) : 90,
+          cost: Math.round(cost),
+          location: boundedText(activity.location, 120, input.destination)
+        };
+      })
+    };
+  });
+  const totalActivityCost = days.reduce((sum, day) => sum + day.activities.reduce((daySum, activity) => daySum + activity.cost, 0), 0);
+  const activityCap = Math.max(0, input.budgetPerPerson * 0.4);
+  if (totalActivityCost > activityCap && totalActivityCost > 0) {
+    const factor = activityCap / totalActivityCost;
+    days.forEach(day => day.activities.forEach(activity => { activity.cost = Math.floor(activity.cost * factor); }));
+  }
+  return {
+    summary: boundedText(plan.summary, 500, "A personalised trip plan for " + input.destination + "."),
+    days,
+    recommendations: Array.isArray(plan.recommendations) ? plan.recommendations.slice(0, 5).map(item => boundedText(item, 180)).filter(Boolean) : [],
+    budgetNotes: boundedText(plan.budgetNotes, 500, "Activity costs are estimates per person in INR. Confirm prices and availability before booking."),
+    budget: estimateBudget(input),
+    generation: { provider: "Amazon Bedrock", model: modelId, type: "AI-generated planning guidance" }
+  };
+}
+
 exports.handler = async function handler(event) {
   const method = event.requestContext?.http?.method;
   const route = event.routeKey || method + " " + (event.rawPath || "");
@@ -101,7 +192,12 @@ exports.handler = async function handler(event) {
     let payload;
     try { payload = JSON.parse(event.body || ""); } catch { return json(400, { error: "Request body must be valid JSON" }); }
     if (!validRequest(payload)) return json(400, { error: "Invalid itinerary request" });
-    return json(503, { error: "AI itinerary generation is not enabled yet.", code: "AI_NOT_CONFIGURED" });
+    try {
+      return json(200, await generateItinerary(payload));
+    } catch (error) {
+      console.error("Bedrock itinerary generation failed:", (error && error.name) || "UnknownError");
+      return json(503, { error: "AI itinerary generation is temporarily unavailable. Please try again shortly.", code: "AI_GENERATION_FAILED" });
+    }
   }
 
   const user = userClaims(event);
