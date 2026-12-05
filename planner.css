@@ -137,3 +137,12 @@
 .sponsored-inline-card .sponsored-partner-link{margin-top:3px}
 @media(max-width:1050px){.sponsored-inline-card{margin-left:56px}}
 @media(max-width:560px){.sponsored-inline-card{margin-left:52px;padding:9px 10px}}
+
+/* Activity drag-and-drop feedback and a touch-friendly move selector. */
+.activity-card[draggable="true"],.idea-card[draggable="true"]{cursor:grab;transition:opacity .15s,outline-color .15s,transform .15s}
+.activity-card.dragging,.idea-card.dragging{opacity:.42;cursor:grabbing}
+.activity-list.drop-active,#unscheduled-list.drop-active{outline:2px dashed #087f8c;outline-offset:4px;border-radius:12px;background:rgba(8,127,140,.045)}
+.activity-card.drop-target,.idea-card.drop-target{outline:2px solid #087f8c;outline-offset:2px}
+.activity-move{max-width:112px;border:1px solid #dce8e4;border-radius:7px;background:#fff;color:#31575b;padding:6px 7px;font:600 .68rem "DM Sans",sans-serif}
+.activity-move:focus-visible{outline:2px solid #087f8c;outline-offset:2px}
+@media(hover:none){.activity-card[draggable="true"],.idea-card[draggable="true"]{cursor:default}}
