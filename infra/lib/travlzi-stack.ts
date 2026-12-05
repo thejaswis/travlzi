@@ -79,6 +79,7 @@ export class TravlziStack extends cdk.Stack {
           'https://travlzi.com',
           'https://www.travlzi.com',
           'https://travlzi.amplify.app',
+          'https://travlzi.amplify.app',
         ],
         allowMethods: [
           apigwv2.CorsHttpMethod.GET,
@@ -105,6 +106,13 @@ export class TravlziStack extends cdk.Stack {
     api.addRoutes({
       path: '/health',
       methods: [apigwv2.HttpMethod.GET],
+      integration,
+    });
+
+    // Deterministic planning estimates are calculated by the backend.
+    api.addRoutes({
+      path: '/api/pricing/estimate',
+      methods: [apigwv2.HttpMethod.POST],
       integration,
     });
 
