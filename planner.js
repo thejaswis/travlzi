@@ -1617,19 +1617,6 @@
     if(!dictionaries[code])return;
     state.trip.language=code;applyLanguage();render();save(true);
   }
-  function populateDestinationOptions(){
-    const list=$("destination-options");
-    if(!list)return;
-    const existing=new Set(Array.from(list.options).map(option=>String(option.value||"").trim().toLowerCase()));
-    Object.values(destinations).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""))).forEach(destination=>{
-      const name=String(destination.name||"").trim();
-      if(!name||existing.has(name.toLowerCase()))return;
-      const option=document.createElement("option");
-      option.value=name;
-      list.append(option);
-      existing.add(name.toLowerCase());
-    });
-  }
   function defaultTrip(){
     const start=addDays(iso(today),14),end=addDays(start,2);
     return {destination:"Goa",origin:"Bengaluru",startDate:start,endDate:end,travellers:2,travelStyle:"balanced",budget:25000,currency:"INR",language:"en",days:[],ideas:[],expenses:[],updatedAt:null};
@@ -1794,8 +1781,8 @@
     }
     const edit=document.createElement("button");edit.type="button";edit.className="activity-edit";edit.textContent=t("edit");edit.addEventListener("click",()=>openEditDialog(activity));
     const remove=document.createElement("button");remove.type="button";remove.className="activity-remove";remove.textContent="×";remove.setAttribute("aria-label",t("remove")+" "+activity.name);remove.addEventListener("click",()=>removeActivity(activity.id));
-    const move=document.createElement("select");move.className="activity-move";move.setAttribute("aria-label","Move complete activity "+activity.name+" to another day");move.title="Move this complete activity, including its details, to another day";
-    const prompt=document.createElement("option");prompt.value="";prompt.textContent="Move complete activity to…";move.append(prompt);
+    const move=document.createElement("select");move.className="activity-move";move.setAttribute("aria-label","Move "+activity.name);move.title="Move this activity";
+    const prompt=document.createElement("option");prompt.value="";prompt.textContent="Move to…";move.append(prompt);
     const ideasOption=document.createElement("option");ideasOption.value="ideas";ideasOption.textContent="Unscheduled ideas";move.append(ideasOption);
     state.trip.days.forEach((day,index)=>{const option=document.createElement("option");option.value="day:"+index;option.textContent="Day "+(index+1);move.append(option);});
     move.addEventListener("change",()=>{const value=move.value;if(value==="ideas")moveActivityToContainer(activity.id,false,"ideas");else if(value.startsWith("day:"))moveActivityToContainer(activity.id,false,"day",Number(value.slice(4)));move.value="";});
@@ -2066,42 +2053,29 @@
     renderDays();renderIdeas();renderLibrary();renderStats();renderExpenses();renderMap();
   }
   function moveActivityToContainer(id,sourceIsIdea,targetKind,targetDay,beforeId=null){
-    // Move the original activity object, not a reduced copy: notes, time, duration,
-    // cost, location, map coordinates and any future activity fields travel with it.
     let activity=null;
     if(sourceIsIdea){
-      const ideas=state.trip.ideas||[];
-      const index=ideas.findIndex(item=>item.id===id);
-      if(index<0)return false;
-      activity=ideas.splice(index,1)[0];
+      const index=(state.trip.ideas||[]).findIndex(item=>item.id===id);
+      if(index<0)return;
+      activity=state.trip.ideas.splice(index,1)[0];
     }else{
       for(const day of state.trip.days){
         const index=day.activities.findIndex(item=>item.id===id);
         if(index>=0){activity=day.activities.splice(index,1)[0];break;}
       }
-      if(!activity)return false;
+      if(!activity)return;
     }
-    let destination, destinationDay=-1;
+    let destination;
     if(targetKind==="ideas"){
-      state.trip.ideas=state.trip.ideas||[];
-      destination=state.trip.ideas;
-      activity.day=-1;
+      activity.day=-1;state.trip.ideas=state.trip.ideas||[];destination=state.trip.ideas;
     }else{
-      destinationDay=Number(targetDay);
-      if(!Number.isInteger(destinationDay)||destinationDay<0||destinationDay>=state.trip.days.length){
-        // Restore the activity rather than losing it if an invalid day is requested.
-        if(sourceIsIdea){state.trip.ideas=state.trip.ideas||[];state.trip.ideas.push(activity);}
-        else state.trip.days[Math.max(0,Math.min(state.trip.days.length-1,Number(activity.day)||0))].activities.push(activity);
-        return false;
-      }
-      destination=state.trip.days[destinationDay].activities;
-      activity.day=destinationDay;
+      const index=Math.max(0,Math.min(state.trip.days.length-1,Number(targetDay)||0));
+      activity.day=index;destination=state.trip.days[index].activities;
     }
     const insertAt=beforeId?destination.findIndex(item=>item.id===beforeId):-1;
     if(insertAt>=0)destination.splice(insertAt,0,activity);else destination.push(activity);
-    toast(targetKind==="ideas"?"Moved to unscheduled ideas.":"Moved complete activity to Day "+(destinationDay+1)+".");
+    toast(targetKind==="ideas"?"Moved to unscheduled ideas.":"Moved to Day "+(Number(targetDay)+1)+".");
     render();save(true);
-    return true;
   }
   function moveIdeaToDay(id,targetDay){
     const i=(state.trip.ideas||[]).findIndex(a=>a.id===id);if(i<0)return;
@@ -2312,6 +2286,5 @@
     const number="918147728538";const text="Hi Travlzi! I'd like help planning a "+state.trip.days.length+"-day trip to "+state.trip.destination+" from "+state.trip.origin+".";
     event.currentTarget.href="https://wa.me/"+number+"?text="+encodeURIComponent(text);
   });
-  populateDestinationOptions();
   state.trip=load();setFormFromTrip();$("expense-date").value=iso(today);applyLanguage();renderStats();initMap();render();save(true);resolveDestinationMapCenter();loadCurrencyRates();loadSponsoredPartners();
 })();
