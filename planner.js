@@ -115,6 +115,1436 @@
       ["Lagoon sunset","Keep the evening open for the water and changing light.","Nature","17:30",0,10.8510,72.1850]
     ]}
   };
+  Object.assign(destinations, {
+  "mysore": {
+    "name": "Mysuru",
+    "lat": 12.3051,
+    "lon": 76.6551,
+    "places": [
+      [
+        "Mysore Palace",
+        "Explore Mysore Palace; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        150,
+        12.3052,
+        76.6552
+      ],
+      [
+        "Chamundi Hill",
+        "Explore Chamundi Hill; check local visitor information before your visit.",
+        "Nature",
+        "11:00",
+        0,
+        12.272,
+        76.67
+      ],
+      [
+        "Devaraja Market",
+        "Explore Devaraja Market; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        0,
+        12.316,
+        76.655
+      ]
+    ]
+  },
+  "bengaluru": {
+    "name": "Bengaluru",
+    "lat": 12.9716,
+    "lon": 77.5946,
+    "places": [
+      [
+        "Lalbagh Botanical Garden",
+        "Explore Lalbagh Botanical Garden; check local visitor information before your visit.",
+        "Nature",
+        "09:00",
+        50,
+        12.9507,
+        77.5848
+      ],
+      [
+        "Cubbon Park",
+        "Explore Cubbon Park; check local visitor information before your visit.",
+        "Nature",
+        "11:00",
+        0,
+        12.9763,
+        77.5929
+      ],
+      [
+        "Bengaluru Palace",
+        "Explore Bengaluru Palace; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        250,
+        12.9987,
+        77.592
+      ]
+    ]
+  },
+  "mumbai": {
+    "name": "Mumbai",
+    "lat": 19.076,
+    "lon": 72.8777,
+    "places": [
+      [
+        "Gateway of India",
+        "Explore Gateway of India; check local visitor information before your visit.",
+        "Attraction",
+        "09:00",
+        0,
+        18.9219,
+        72.8347
+      ],
+      [
+        "CSMVS Museum",
+        "Explore CSMVS Museum; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        500,
+        18.9269,
+        72.8326
+      ],
+      [
+        "Marine Drive",
+        "Explore Marine Drive; check local visitor information before your visit.",
+        "Nature",
+        "14:00",
+        0,
+        18.9432,
+        72.8235
+      ]
+    ]
+  },
+  "delhi": {
+    "name": "Delhi",
+    "lat": 28.6139,
+    "lon": 77.209,
+    "places": [
+      [
+        "Red Fort",
+        "Explore Red Fort; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        100,
+        28.6562,
+        77.241
+      ],
+      [
+        "Qutub Minar",
+        "Explore Qutub Minar; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        100,
+        28.5245,
+        77.1855
+      ],
+      [
+        "Humayun Tomb",
+        "Explore Humayun Tomb; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        100,
+        28.5933,
+        77.2507
+      ]
+    ]
+  },
+  "agra": {
+    "name": "Agra",
+    "lat": 27.1767,
+    "lon": 78.0081,
+    "places": [
+      [
+        "Taj Mahal",
+        "Explore Taj Mahal; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        1100,
+        27.1751,
+        78.0421
+      ],
+      [
+        "Agra Fort",
+        "Explore Agra Fort; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        650,
+        27.1795,
+        78.0211
+      ],
+      [
+        "Mehtab Bagh",
+        "Explore Mehtab Bagh; check local visitor information before your visit.",
+        "Nature",
+        "14:00",
+        30,
+        27.1798,
+        78.0417
+      ]
+    ]
+  },
+  "jaipur": {
+    "name": "Jaipur",
+    "lat": 26.9124,
+    "lon": 75.7873,
+    "places": [
+      [
+        "Amber Fort",
+        "Explore Amber Fort; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        200,
+        26.9855,
+        75.8513
+      ],
+      [
+        "Hawa Mahal",
+        "Explore Hawa Mahal; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        200,
+        26.9239,
+        75.8267
+      ],
+      [
+        "City Palace",
+        "Explore City Palace; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        300,
+        26.9258,
+        75.8237
+      ]
+    ]
+  },
+  "udaipur": {
+    "name": "Udaipur",
+    "lat": 24.5854,
+    "lon": 73.7125,
+    "places": [
+      [
+        "City Palace",
+        "Explore City Palace; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        400,
+        24.5764,
+        73.6835
+      ],
+      [
+        "Lake Pichola",
+        "Explore Lake Pichola; check local visitor information before your visit.",
+        "Nature",
+        "11:00",
+        0,
+        24.5726,
+        73.6805
+      ],
+      [
+        "Saheliyon ki Bari",
+        "Explore Saheliyon ki Bari; check local visitor information before your visit.",
+        "Nature",
+        "14:00",
+        30,
+        24.6,
+        73.685
+      ]
+    ]
+  },
+  "jodhpur": {
+    "name": "Jodhpur",
+    "lat": 26.2389,
+    "lon": 73.0243,
+    "places": [
+      [
+        "Mehrangarh Fort",
+        "Explore Mehrangarh Fort; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        200,
+        26.2978,
+        73.0186
+      ],
+      [
+        "Jaswant Thada",
+        "Explore Jaswant Thada; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        30,
+        26.303,
+        73.0194
+      ],
+      [
+        "Clock Tower Market",
+        "Explore Clock Tower Market; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        0,
+        26.296,
+        73.024
+      ]
+    ]
+  },
+  "jaisalmer": {
+    "name": "Jaisalmer",
+    "lat": 26.9157,
+    "lon": 70.9083,
+    "places": [
+      [
+        "Jaisalmer Fort",
+        "Explore Jaisalmer Fort; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        0,
+        26.9124,
+        70.912
+      ],
+      [
+        "Patwon Ki Haveli",
+        "Explore Patwon Ki Haveli; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        100,
+        26.9158,
+        70.914
+      ],
+      [
+        "Gadisar Lake",
+        "Explore Gadisar Lake; check local visitor information before your visit.",
+        "Nature",
+        "14:00",
+        0,
+        26.908,
+        70.916
+      ]
+    ]
+  },
+  "varanasi": {
+    "name": "Varanasi",
+    "lat": 25.3176,
+    "lon": 82.9739,
+    "places": [
+      [
+        "Dashashwamedh Ghat",
+        "Explore Dashashwamedh Ghat; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        0,
+        25.3068,
+        83.0107
+      ],
+      [
+        "Kashi Vishwanath Temple",
+        "Explore Kashi Vishwanath Temple; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        25.3109,
+        83.0107
+      ],
+      [
+        "Sarnath",
+        "Explore Sarnath; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        20,
+        25.381,
+        83.021
+      ]
+    ]
+  },
+  "amritsar": {
+    "name": "Amritsar",
+    "lat": 31.634,
+    "lon": 74.8723,
+    "places": [
+      [
+        "Golden Temple",
+        "Explore Golden Temple; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        0,
+        31.62,
+        74.8765
+      ],
+      [
+        "Jallianwala Bagh",
+        "Explore Jallianwala Bagh; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        31.6206,
+        74.88
+      ],
+      [
+        "Partition Museum",
+        "Explore Partition Museum; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        10,
+        31.624,
+        74.878
+      ]
+    ]
+  },
+  "shimla": {
+    "name": "Shimla",
+    "lat": 31.1048,
+    "lon": 77.1734,
+    "places": [
+      [
+        "The Ridge",
+        "Explore The Ridge; check local visitor information before your visit.",
+        "Nature",
+        "09:00",
+        0,
+        31.1048,
+        77.1734
+      ],
+      [
+        "Mall Road",
+        "Explore Mall Road; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        31.103,
+        77.171
+      ],
+      [
+        "Jakhu Temple",
+        "Explore Jakhu Temple; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        0,
+        31.096,
+        77.18
+      ]
+    ]
+  },
+  "manali": {
+    "name": "Manali",
+    "lat": 32.2432,
+    "lon": 77.1892,
+    "places": [
+      [
+        "Hadimba Temple",
+        "Explore Hadimba Temple; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        0,
+        32.248,
+        77.177
+      ],
+      [
+        "Old Manali",
+        "Explore Old Manali; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        32.257,
+        77.185
+      ],
+      [
+        "Solang Valley",
+        "Explore Solang Valley; check local visitor information before your visit.",
+        "Nature",
+        "14:00",
+        0,
+        32.316,
+        77.161
+      ]
+    ]
+  },
+  "srinagar": {
+    "name": "Srinagar",
+    "lat": 34.0837,
+    "lon": 74.7973,
+    "places": [
+      [
+        "Dal Lake",
+        "Explore Dal Lake; check local visitor information before your visit.",
+        "Nature",
+        "09:00",
+        0,
+        34.0837,
+        74.8723
+      ],
+      [
+        "Mughal Gardens",
+        "Explore Mughal Gardens; check local visitor information before your visit.",
+        "Nature",
+        "11:00",
+        30,
+        34.09,
+        74.883
+      ],
+      [
+        "Shankaracharya Temple",
+        "Explore Shankaracharya Temple; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        0,
+        34.079,
+        74.885
+      ]
+    ]
+  },
+  "leh": {
+    "name": "Leh",
+    "lat": 34.1526,
+    "lon": 77.5771,
+    "places": [
+      [
+        "Leh Palace",
+        "Explore Leh Palace; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        100,
+        34.165,
+        77.584
+      ],
+      [
+        "Shanti Stupa",
+        "Explore Shanti Stupa; check local visitor information before your visit.",
+        "Attraction",
+        "11:00",
+        0,
+        34.164,
+        77.573
+      ],
+      [
+        "Hall of Fame",
+        "Explore Hall of Fame; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        100,
+        34.135,
+        77.546
+      ]
+    ]
+  },
+  "rishikesh": {
+    "name": "Rishikesh",
+    "lat": 30.0869,
+    "lon": 78.2676,
+    "places": [
+      [
+        "Ram Jhula",
+        "Explore Ram Jhula; check local visitor information before your visit.",
+        "Attraction",
+        "09:00",
+        0,
+        30.12,
+        78.316
+      ],
+      [
+        "Triveni Ghat",
+        "Explore Triveni Ghat; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        30.103,
+        78.293
+      ],
+      [
+        "Beatles Ashram",
+        "Explore Beatles Ashram; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        150,
+        30.108,
+        78.318
+      ]
+    ]
+  },
+  "kolkata": {
+    "name": "Kolkata",
+    "lat": 22.5726,
+    "lon": 88.3639,
+    "places": [
+      [
+        "Victoria Memorial",
+        "Explore Victoria Memorial; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        30,
+        22.5448,
+        88.3426
+      ],
+      [
+        "Howrah Bridge",
+        "Explore Howrah Bridge; check local visitor information before your visit.",
+        "Attraction",
+        "11:00",
+        0,
+        22.5851,
+        88.3468
+      ],
+      [
+        "Indian Museum",
+        "Explore Indian Museum; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        50,
+        22.5576,
+        88.351
+      ]
+    ]
+  },
+  "darjeeling": {
+    "name": "Darjeeling",
+    "lat": 27.041,
+    "lon": 88.2663,
+    "places": [
+      [
+        "Tiger Hill",
+        "Explore Tiger Hill; check local visitor information before your visit.",
+        "Nature",
+        "09:00",
+        0,
+        27.012,
+        88.263
+      ],
+      [
+        "Batasia Loop",
+        "Explore Batasia Loop; check local visitor information before your visit.",
+        "Attraction",
+        "11:00",
+        30,
+        27.041,
+        88.243
+      ],
+      [
+        "Himalayan Mountaineering Institute",
+        "Explore Himalayan Mountaineering Institute; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        60,
+        27.05,
+        88.267
+      ]
+    ]
+  },
+  "gangtok": {
+    "name": "Gangtok",
+    "lat": 27.3389,
+    "lon": 88.6065,
+    "places": [
+      [
+        "MG Marg",
+        "Explore MG Marg; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        0,
+        27.3314,
+        88.6138
+      ],
+      [
+        "Rumtek Monastery",
+        "Explore Rumtek Monastery; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        27.286,
+        88.561
+      ],
+      [
+        "Tashi Viewpoint",
+        "Explore Tashi Viewpoint; check local visitor information before your visit.",
+        "Nature",
+        "14:00",
+        0,
+        27.37,
+        88.614
+      ]
+    ]
+  },
+  "hyderabad": {
+    "name": "Hyderabad",
+    "lat": 17.385,
+    "lon": 78.4867,
+    "places": [
+      [
+        "Charminar",
+        "Explore Charminar; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        25,
+        17.3616,
+        78.4747
+      ],
+      [
+        "Golconda Fort",
+        "Explore Golconda Fort; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        25,
+        17.3833,
+        78.4011
+      ],
+      [
+        "Chowmahalla Palace",
+        "Explore Chowmahalla Palace; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        100,
+        17.3578,
+        78.4717
+      ]
+    ]
+  },
+  "chennai": {
+    "name": "Chennai",
+    "lat": 13.0827,
+    "lon": 80.2707,
+    "places": [
+      [
+        "Marina Beach",
+        "Explore Marina Beach; check local visitor information before your visit.",
+        "Nature",
+        "09:00",
+        0,
+        13.05,
+        80.2824
+      ],
+      [
+        "Kapaleeshwarar Temple",
+        "Explore Kapaleeshwarar Temple; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        13.0336,
+        80.2697
+      ],
+      [
+        "Fort St George",
+        "Explore Fort St George; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        15,
+        13.0795,
+        80.287
+      ]
+    ]
+  },
+  "paris": {
+    "name": "Paris",
+    "lat": 48.8566,
+    "lon": 2.3522,
+    "places": [
+      [
+        "Eiffel Tower",
+        "Explore Eiffel Tower; check local visitor information before your visit.",
+        "Attraction",
+        "09:00",
+        2500,
+        48.8584,
+        2.2945
+      ],
+      [
+        "Louvre Museum",
+        "Explore Louvre Museum; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        2500,
+        48.8606,
+        2.3376
+      ],
+      [
+        "Notre Dame",
+        "Explore Notre Dame; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        0,
+        48.853,
+        2.3499
+      ]
+    ]
+  },
+  "london": {
+    "name": "London",
+    "lat": 51.5072,
+    "lon": -0.1276,
+    "places": [
+      [
+        "Tower of London",
+        "Explore Tower of London; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        3500,
+        51.5081,
+        -0.0759
+      ],
+      [
+        "British Museum",
+        "Explore British Museum; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        51.5194,
+        -0.127
+      ],
+      [
+        "Buckingham Palace",
+        "Explore Buckingham Palace; check local visitor information before your visit.",
+        "Attraction",
+        "14:00",
+        0,
+        51.5014,
+        -0.1419
+      ]
+    ]
+  },
+  "rome": {
+    "name": "Rome",
+    "lat": 41.9028,
+    "lon": 12.4964,
+    "places": [
+      [
+        "Colosseum",
+        "Explore Colosseum; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        1800,
+        41.8902,
+        12.4922
+      ],
+      [
+        "Trevi Fountain",
+        "Explore Trevi Fountain; check local visitor information before your visit.",
+        "Attraction",
+        "11:00",
+        0,
+        41.9009,
+        12.4833
+      ],
+      [
+        "Pantheon",
+        "Explore Pantheon; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        500,
+        41.8986,
+        12.4769
+      ]
+    ]
+  },
+  "barcelona": {
+    "name": "Barcelona",
+    "lat": 41.3874,
+    "lon": 2.1686,
+    "places": [
+      [
+        "Sagrada Familia",
+        "Explore Sagrada Familia; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        2500,
+        41.4036,
+        2.1744
+      ],
+      [
+        "Park Guell",
+        "Explore Park Guell; check local visitor information before your visit.",
+        "Nature",
+        "11:00",
+        1200,
+        41.4145,
+        2.1527
+      ],
+      [
+        "Gothic Quarter",
+        "Explore Gothic Quarter; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        0,
+        41.3833,
+        2.1761
+      ]
+    ]
+  },
+  "amsterdam": {
+    "name": "Amsterdam",
+    "lat": 52.3676,
+    "lon": 4.9041,
+    "places": [
+      [
+        "Rijksmuseum",
+        "Explore Rijksmuseum; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        2500,
+        52.36,
+        4.8852
+      ],
+      [
+        "Anne Frank House",
+        "Explore Anne Frank House; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        1800,
+        52.3752,
+        4.884
+      ],
+      [
+        "Canal Ring",
+        "Explore Canal Ring; check local visitor information before your visit.",
+        "Attraction",
+        "14:00",
+        0,
+        52.3702,
+        4.8952
+      ]
+    ]
+  },
+  "prague": {
+    "name": "Prague",
+    "lat": 50.0755,
+    "lon": 14.4378,
+    "places": [
+      [
+        "Prague Castle",
+        "Explore Prague Castle; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        1500,
+        50.0909,
+        14.4005
+      ],
+      [
+        "Charles Bridge",
+        "Explore Charles Bridge; check local visitor information before your visit.",
+        "Attraction",
+        "11:00",
+        0,
+        50.0865,
+        14.4114
+      ],
+      [
+        "Old Town Square",
+        "Explore Old Town Square; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        0,
+        50.087,
+        14.4213
+      ]
+    ]
+  },
+  "vienna": {
+    "name": "Vienna",
+    "lat": 48.2082,
+    "lon": 16.3738,
+    "places": [
+      [
+        "Schonbrunn Palace",
+        "Explore Schonbrunn Palace; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        1800,
+        48.1845,
+        16.3122
+      ],
+      [
+        "St Stephens Cathedral",
+        "Explore St Stephens Cathedral; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        48.2085,
+        16.3731
+      ],
+      [
+        "Belvedere Palace",
+        "Explore Belvedere Palace; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        1800,
+        48.1915,
+        16.3808
+      ]
+    ]
+  },
+  "istanbul": {
+    "name": "Istanbul",
+    "lat": 41.0082,
+    "lon": 28.9784,
+    "places": [
+      [
+        "Hagia Sophia",
+        "Explore Hagia Sophia; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        0,
+        41.0086,
+        28.9802
+      ],
+      [
+        "Blue Mosque",
+        "Explore Blue Mosque; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        41.0054,
+        28.9768
+      ],
+      [
+        "Topkapi Palace",
+        "Explore Topkapi Palace; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        1800,
+        41.0115,
+        28.9833
+      ]
+    ]
+  },
+  "dubai": {
+    "name": "Dubai",
+    "lat": 25.2048,
+    "lon": 55.2708,
+    "places": [
+      [
+        "Burj Khalifa",
+        "Explore Burj Khalifa; check local visitor information before your visit.",
+        "Attraction",
+        "09:00",
+        3500,
+        25.1972,
+        55.2744
+      ],
+      [
+        "Dubai Mall",
+        "Explore Dubai Mall; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        25.1985,
+        55.2796
+      ],
+      [
+        "Dubai Creek",
+        "Explore Dubai Creek; check local visitor information before your visit.",
+        "Nature",
+        "14:00",
+        0,
+        25.257,
+        55.307
+      ]
+    ]
+  },
+  "singapore": {
+    "name": "Singapore",
+    "lat": 1.3521,
+    "lon": 103.8198,
+    "places": [
+      [
+        "Gardens by the Bay",
+        "Explore Gardens by the Bay; check local visitor information before your visit.",
+        "Nature",
+        "09:00",
+        2500,
+        1.2816,
+        103.8636
+      ],
+      [
+        "Marina Bay Sands SkyPark",
+        "Explore Marina Bay Sands SkyPark; check local visitor information before your visit.",
+        "Attraction",
+        "11:00",
+        3500,
+        1.2834,
+        103.8607
+      ],
+      [
+        "Merlion Park",
+        "Explore Merlion Park; check local visitor information before your visit.",
+        "Attraction",
+        "14:00",
+        0,
+        1.2868,
+        103.8545
+      ]
+    ]
+  },
+  "bangkok": {
+    "name": "Bangkok",
+    "lat": 13.7563,
+    "lon": 100.5018,
+    "places": [
+      [
+        "Grand Palace",
+        "Explore Grand Palace; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        1500,
+        13.75,
+        100.4913
+      ],
+      [
+        "Wat Pho",
+        "Explore Wat Pho; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        600,
+        13.7465,
+        100.4927
+      ],
+      [
+        "Wat Arun",
+        "Explore Wat Arun; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        300,
+        13.7437,
+        100.4889
+      ]
+    ]
+  },
+  "kuala-lumpur": {
+    "name": "Kuala Lumpur",
+    "lat": 3.139,
+    "lon": 101.6869,
+    "places": [
+      [
+        "Petronas Towers",
+        "Explore Petronas Towers; check local visitor information before your visit.",
+        "Attraction",
+        "09:00",
+        1800,
+        3.1579,
+        101.7116
+      ],
+      [
+        "Batu Caves",
+        "Explore Batu Caves; check local visitor information before your visit.",
+        "Nature",
+        "11:00",
+        0,
+        3.2379,
+        101.684
+      ],
+      [
+        "Merdeka Square",
+        "Explore Merdeka Square; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        0,
+        3.1478,
+        101.6933
+      ]
+    ]
+  },
+  "tokyo": {
+    "name": "Tokyo",
+    "lat": 35.6762,
+    "lon": 139.6503,
+    "places": [
+      [
+        "Sensoji Temple",
+        "Explore Sensoji Temple; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        0,
+        35.7148,
+        139.7967
+      ],
+      [
+        "Meiji Jingu",
+        "Explore Meiji Jingu; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        35.6764,
+        139.6993
+      ],
+      [
+        "Shibuya Crossing",
+        "Explore Shibuya Crossing; check local visitor information before your visit.",
+        "Attraction",
+        "14:00",
+        0,
+        35.6595,
+        139.7005
+      ]
+    ]
+  },
+  "seoul": {
+    "name": "Seoul",
+    "lat": 37.5665,
+    "lon": 126.978,
+    "places": [
+      [
+        "Gyeongbokgung Palace",
+        "Explore Gyeongbokgung Palace; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        250,
+        37.5796,
+        126.977
+      ],
+      [
+        "Bukchon Hanok Village",
+        "Explore Bukchon Hanok Village; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        37.5826,
+        126.983
+      ],
+      [
+        "N Seoul Tower",
+        "Explore N Seoul Tower; check local visitor information before your visit.",
+        "Attraction",
+        "14:00",
+        1500,
+        37.5512,
+        126.9882
+      ]
+    ]
+  },
+  "hong-kong": {
+    "name": "Hong Kong",
+    "lat": 22.3193,
+    "lon": 114.1694,
+    "places": [
+      [
+        "Victoria Peak",
+        "Explore Victoria Peak; check local visitor information before your visit.",
+        "Nature",
+        "09:00",
+        1000,
+        22.2759,
+        114.1455
+      ],
+      [
+        "Tsim Sha Tsui Promenade",
+        "Explore Tsim Sha Tsui Promenade; check local visitor information before your visit.",
+        "Nature",
+        "11:00",
+        0,
+        22.293,
+        114.1722
+      ],
+      [
+        "Tian Tan Buddha",
+        "Explore Tian Tan Buddha; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        0,
+        22.254,
+        113.905
+      ]
+    ]
+  },
+  "new-york": {
+    "name": "New York",
+    "lat": 40.7128,
+    "lon": -74.006,
+    "places": [
+      [
+        "Central Park",
+        "Explore Central Park; check local visitor information before your visit.",
+        "Nature",
+        "09:00",
+        0,
+        40.7829,
+        -73.9654
+      ],
+      [
+        "Statue of Liberty",
+        "Explore Statue of Liberty; check local visitor information before your visit.",
+        "Attraction",
+        "11:00",
+        2500,
+        40.6892,
+        -74.0445
+      ],
+      [
+        "Metropolitan Museum",
+        "Explore Metropolitan Museum; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        2500,
+        40.7794,
+        -73.9632
+      ]
+    ]
+  },
+  "san-francisco": {
+    "name": "San Francisco",
+    "lat": 37.7749,
+    "lon": -122.4194,
+    "places": [
+      [
+        "Golden Gate Bridge",
+        "Explore Golden Gate Bridge; check local visitor information before your visit.",
+        "Attraction",
+        "09:00",
+        0,
+        37.8199,
+        -122.4783
+      ],
+      [
+        "Fishermans Wharf",
+        "Explore Fishermans Wharf; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        37.808,
+        -122.4177
+      ],
+      [
+        "Alcatraz Island",
+        "Explore Alcatraz Island; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        4000,
+        37.8267,
+        -122.423
+      ]
+    ]
+  },
+  "los-angeles": {
+    "name": "Los Angeles",
+    "lat": 34.0522,
+    "lon": -118.2437,
+    "places": [
+      [
+        "Griffith Observatory",
+        "Explore Griffith Observatory; check local visitor information before your visit.",
+        "Attraction",
+        "09:00",
+        0,
+        34.1184,
+        -118.3004
+      ],
+      [
+        "Getty Center",
+        "Explore Getty Center; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        34.078,
+        -118.4741
+      ],
+      [
+        "Santa Monica Pier",
+        "Explore Santa Monica Pier; check local visitor information before your visit.",
+        "Attraction",
+        "14:00",
+        0,
+        34.0094,
+        -118.4973
+      ]
+    ]
+  },
+  "cape-town": {
+    "name": "Cape Town",
+    "lat": -33.9249,
+    "lon": 18.4241,
+    "places": [
+      [
+        "Table Mountain",
+        "Explore Table Mountain; check local visitor information before your visit.",
+        "Nature",
+        "09:00",
+        2500,
+        -33.9628,
+        18.4098
+      ],
+      [
+        "V&A Waterfront",
+        "Explore V&A Waterfront; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        -33.9036,
+        18.4208
+      ],
+      [
+        "Kirstenbosch Garden",
+        "Explore Kirstenbosch Garden; check local visitor information before your visit.",
+        "Nature",
+        "14:00",
+        800,
+        -33.9881,
+        18.432
+      ]
+    ]
+  },
+  "cairo": {
+    "name": "Cairo",
+    "lat": 30.0444,
+    "lon": 31.2357,
+    "places": [
+      [
+        "Pyramids of Giza",
+        "Explore Pyramids of Giza; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        1500,
+        29.9792,
+        31.1342
+      ],
+      [
+        "Egyptian Museum",
+        "Explore Egyptian Museum; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        1200,
+        30.0478,
+        31.2336
+      ],
+      [
+        "Khan el-Khalili",
+        "Explore Khan el-Khalili; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        0,
+        30.0478,
+        31.262
+      ]
+    ]
+  },
+  "sydney": {
+    "name": "Sydney",
+    "lat": -33.8688,
+    "lon": 151.2093,
+    "places": [
+      [
+        "Sydney Opera House",
+        "Explore Sydney Opera House; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        0,
+        -33.8568,
+        151.2153
+      ],
+      [
+        "Harbour Bridge",
+        "Explore Harbour Bridge; check local visitor information before your visit.",
+        "Attraction",
+        "11:00",
+        0,
+        -33.8523,
+        151.2108
+      ],
+      [
+        "Bondi Beach",
+        "Explore Bondi Beach; check local visitor information before your visit.",
+        "Nature",
+        "14:00",
+        0,
+        -33.8915,
+        151.2767
+      ]
+    ]
+  }
+});
   const state = {trip:null,map:null,markers:[],route:null,dragId:null,toastTimer:null,customCenter:null,currencyRates:{INR:1},currencyRateDate:null,geoLookupFor:null,lastGeocodeAt:0};
   const RATE_CACHE_KEY="travlzi.currencyRates.v1";
   const supportedCurrencies=["INR","USD","EUR","GBP","AED","SGD","AUD","CAD","JPY","THB","LKR","MYR"];
