@@ -36,6 +36,7 @@
     forms.forEach(formId => { $(formId).hidden = formId !== id; });
     $("auth-view").hidden = false;
     $("profile-view").hidden = true;
+    $("verify-start").hidden = id === "verify-form" || id === "reset-form";
     document.querySelectorAll(".account-tabs button").forEach(button => {
       const active = (id === "signup-form" && button.dataset.mode === "signup") ||
         (id === "signin-form" && button.dataset.mode === "signin");
@@ -108,9 +109,7 @@
   async function loadProfile() {
     try {
       const result = await api("/api/profile");
-      const displayName = result.profile?.displayName || "";
-      $("profile-form").elements.displayName.value = displayName;
-      $("profile-greeting").textContent = displayName ? "Welcome back, " + displayName + ". Your saved trips are linked to this account." : "You are signed in. Add a display name to personalise your account.";
+      $("profile-form").elements.displayName.value = result.profile?.displayName || "";
     } catch (error) { status(error.message, true); }
   }
   async function loadTrips() {
@@ -185,6 +184,14 @@
       status("Email verified! You can now sign in.");
     } catch (error) { status(error.message, true); }
   });
+  $("verify-start").addEventListener("click", () => {
+    const email = $("signin-form").elements.email.value.trim() ||
+      $("signup-form").elements.email.value.trim() ||
+      $("forgot-form").elements.email.value.trim();
+    showForm("verify-form");
+    $("verify-form").elements.email.value = email;
+    status("Enter the sign-up confirmation code. If you need another, select Send a new code.");
+  });
   $("resend-code").addEventListener("click", async () => {
     const email = $("verify-form").elements.email.value.trim().toLowerCase();
     try {
@@ -249,11 +256,8 @@
   bindSubmit("profile-form", async event => {
     event.preventDefault();
     try {
-      const result = await api("/api/profile", "PUT", { displayName: event.currentTarget.elements.displayName.value });
-      const savedName = result.profile?.displayName || "";
-      $("profile-form").elements.displayName.value = savedName;
-      $("profile-greeting").textContent = savedName ? "Welcome back, " + savedName + ". Your saved trips are linked to this account." : "You are signed in. Add a display name to personalise your account.";
-      status("Profile saved successfully.");
+      await api("/api/profile", "PUT", { displayName: event.currentTarget.elements.displayName.value });
+      status("Profile saved.");
     } catch (error) { status(error.message, true); }
   });
   bindSubmit("save-trip-form", async event => {

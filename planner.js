@@ -2,7 +2,6 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const STORE_KEY = "travlzi.trip.v1";
-  const API_BASE = "https://fpaaenz7i5.execute-api.ap-south-1.amazonaws.com";
   let sponsoredPartners = [];
   const today = new Date();
   const iso = date => { const d=new Date(date); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
@@ -116,6 +115,1437 @@
       ["Lagoon sunset","Keep the evening open for the water and changing light.","Nature","17:30",0,10.8510,72.1850]
     ]}
   };
+  Object.assign(destinations, {
+  "mysore": {
+    "name": "Mysuru",
+    "lat": 12.3051,
+    "lon": 76.6551,
+    "places": [
+      [
+        "Mysore Palace",
+        "Explore Mysore Palace; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        150,
+        12.3052,
+        76.6552
+      ],
+      [
+        "Chamundi Hill",
+        "Explore Chamundi Hill; check local visitor information before your visit.",
+        "Nature",
+        "11:00",
+        0,
+        12.272,
+        76.67
+      ],
+      [
+        "Devaraja Market",
+        "Explore Devaraja Market; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        0,
+        12.316,
+        76.655
+      ]
+    ]
+  },
+  "bengaluru": {
+    "name": "Bengaluru",
+    "lat": 12.9716,
+    "lon": 77.5946,
+    "places": [
+      [
+        "Lalbagh Botanical Garden",
+        "Explore Lalbagh Botanical Garden; check local visitor information before your visit.",
+        "Nature",
+        "09:00",
+        50,
+        12.9507,
+        77.5848
+      ],
+      [
+        "Cubbon Park",
+        "Explore Cubbon Park; check local visitor information before your visit.",
+        "Nature",
+        "11:00",
+        0,
+        12.9763,
+        77.5929
+      ],
+      [
+        "Bengaluru Palace",
+        "Explore Bengaluru Palace; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        250,
+        12.9987,
+        77.592
+      ]
+    ]
+  },
+  "mumbai": {
+    "name": "Mumbai",
+    "lat": 19.076,
+    "lon": 72.8777,
+    "places": [
+      [
+        "Gateway of India",
+        "Explore Gateway of India; check local visitor information before your visit.",
+        "Attraction",
+        "09:00",
+        0,
+        18.9219,
+        72.8347
+      ],
+      [
+        "CSMVS Museum",
+        "Explore CSMVS Museum; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        500,
+        18.9269,
+        72.8326
+      ],
+      [
+        "Marine Drive",
+        "Explore Marine Drive; check local visitor information before your visit.",
+        "Nature",
+        "14:00",
+        0,
+        18.9432,
+        72.8235
+      ]
+    ]
+  },
+  "delhi": {
+    "name": "Delhi",
+    "lat": 28.6139,
+    "lon": 77.209,
+    "places": [
+      [
+        "Red Fort",
+        "Explore Red Fort; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        100,
+        28.6562,
+        77.241
+      ],
+      [
+        "Qutub Minar",
+        "Explore Qutub Minar; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        100,
+        28.5245,
+        77.1855
+      ],
+      [
+        "Humayun Tomb",
+        "Explore Humayun Tomb; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        100,
+        28.5933,
+        77.2507
+      ]
+    ]
+  },
+  "agra": {
+    "name": "Agra",
+    "lat": 27.1767,
+    "lon": 78.0081,
+    "places": [
+      [
+        "Taj Mahal",
+        "Explore Taj Mahal; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        1100,
+        27.1751,
+        78.0421
+      ],
+      [
+        "Agra Fort",
+        "Explore Agra Fort; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        650,
+        27.1795,
+        78.0211
+      ],
+      [
+        "Mehtab Bagh",
+        "Explore Mehtab Bagh; check local visitor information before your visit.",
+        "Nature",
+        "14:00",
+        30,
+        27.1798,
+        78.0417
+      ]
+    ]
+  },
+  "jaipur": {
+    "name": "Jaipur",
+    "lat": 26.9124,
+    "lon": 75.7873,
+    "places": [
+      [
+        "Amber Fort",
+        "Explore Amber Fort; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        200,
+        26.9855,
+        75.8513
+      ],
+      [
+        "Hawa Mahal",
+        "Explore Hawa Mahal; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        200,
+        26.9239,
+        75.8267
+      ],
+      [
+        "City Palace",
+        "Explore City Palace; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        300,
+        26.9258,
+        75.8237
+      ]
+    ]
+  },
+  "udaipur": {
+    "name": "Udaipur",
+    "lat": 24.5854,
+    "lon": 73.7125,
+    "places": [
+      [
+        "City Palace",
+        "Explore City Palace; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        400,
+        24.5764,
+        73.6835
+      ],
+      [
+        "Lake Pichola",
+        "Explore Lake Pichola; check local visitor information before your visit.",
+        "Nature",
+        "11:00",
+        0,
+        24.5726,
+        73.6805
+      ],
+      [
+        "Saheliyon ki Bari",
+        "Explore Saheliyon ki Bari; check local visitor information before your visit.",
+        "Nature",
+        "14:00",
+        30,
+        24.6,
+        73.685
+      ]
+    ]
+  },
+  "jodhpur": {
+    "name": "Jodhpur",
+    "lat": 26.2389,
+    "lon": 73.0243,
+    "places": [
+      [
+        "Mehrangarh Fort",
+        "Explore Mehrangarh Fort; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        200,
+        26.2978,
+        73.0186
+      ],
+      [
+        "Jaswant Thada",
+        "Explore Jaswant Thada; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        30,
+        26.303,
+        73.0194
+      ],
+      [
+        "Clock Tower Market",
+        "Explore Clock Tower Market; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        0,
+        26.296,
+        73.024
+      ]
+    ]
+  },
+  "jaisalmer": {
+    "name": "Jaisalmer",
+    "lat": 26.9157,
+    "lon": 70.9083,
+    "places": [
+      [
+        "Jaisalmer Fort",
+        "Explore Jaisalmer Fort; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        0,
+        26.9124,
+        70.912
+      ],
+      [
+        "Patwon Ki Haveli",
+        "Explore Patwon Ki Haveli; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        100,
+        26.9158,
+        70.914
+      ],
+      [
+        "Gadisar Lake",
+        "Explore Gadisar Lake; check local visitor information before your visit.",
+        "Nature",
+        "14:00",
+        0,
+        26.908,
+        70.916
+      ]
+    ]
+  },
+  "varanasi": {
+    "name": "Varanasi",
+    "lat": 25.3176,
+    "lon": 82.9739,
+    "places": [
+      [
+        "Dashashwamedh Ghat",
+        "Explore Dashashwamedh Ghat; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        0,
+        25.3068,
+        83.0107
+      ],
+      [
+        "Kashi Vishwanath Temple",
+        "Explore Kashi Vishwanath Temple; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        25.3109,
+        83.0107
+      ],
+      [
+        "Sarnath",
+        "Explore Sarnath; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        20,
+        25.381,
+        83.021
+      ]
+    ]
+  },
+  "amritsar": {
+    "name": "Amritsar",
+    "lat": 31.634,
+    "lon": 74.8723,
+    "places": [
+      [
+        "Golden Temple",
+        "Explore Golden Temple; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        0,
+        31.62,
+        74.8765
+      ],
+      [
+        "Jallianwala Bagh",
+        "Explore Jallianwala Bagh; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        31.6206,
+        74.88
+      ],
+      [
+        "Partition Museum",
+        "Explore Partition Museum; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        10,
+        31.624,
+        74.878
+      ]
+    ]
+  },
+  "shimla": {
+    "name": "Shimla",
+    "lat": 31.1048,
+    "lon": 77.1734,
+    "places": [
+      [
+        "The Ridge",
+        "Explore The Ridge; check local visitor information before your visit.",
+        "Nature",
+        "09:00",
+        0,
+        31.1048,
+        77.1734
+      ],
+      [
+        "Mall Road",
+        "Explore Mall Road; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        31.103,
+        77.171
+      ],
+      [
+        "Jakhu Temple",
+        "Explore Jakhu Temple; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        0,
+        31.096,
+        77.18
+      ]
+    ]
+  },
+  "manali": {
+    "name": "Manali",
+    "lat": 32.2432,
+    "lon": 77.1892,
+    "places": [
+      [
+        "Hadimba Temple",
+        "Explore Hadimba Temple; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        0,
+        32.248,
+        77.177
+      ],
+      [
+        "Old Manali",
+        "Explore Old Manali; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        32.257,
+        77.185
+      ],
+      [
+        "Solang Valley",
+        "Explore Solang Valley; check local visitor information before your visit.",
+        "Nature",
+        "14:00",
+        0,
+        32.316,
+        77.161
+      ]
+    ]
+  },
+  "srinagar": {
+    "name": "Srinagar",
+    "lat": 34.0837,
+    "lon": 74.7973,
+    "places": [
+      [
+        "Dal Lake",
+        "Explore Dal Lake; check local visitor information before your visit.",
+        "Nature",
+        "09:00",
+        0,
+        34.0837,
+        74.8723
+      ],
+      [
+        "Mughal Gardens",
+        "Explore Mughal Gardens; check local visitor information before your visit.",
+        "Nature",
+        "11:00",
+        30,
+        34.09,
+        74.883
+      ],
+      [
+        "Shankaracharya Temple",
+        "Explore Shankaracharya Temple; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        0,
+        34.079,
+        74.885
+      ]
+    ]
+  },
+  "leh": {
+    "name": "Leh",
+    "lat": 34.1526,
+    "lon": 77.5771,
+    "places": [
+      [
+        "Leh Palace",
+        "Explore Leh Palace; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        100,
+        34.165,
+        77.584
+      ],
+      [
+        "Shanti Stupa",
+        "Explore Shanti Stupa; check local visitor information before your visit.",
+        "Attraction",
+        "11:00",
+        0,
+        34.164,
+        77.573
+      ],
+      [
+        "Hall of Fame",
+        "Explore Hall of Fame; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        100,
+        34.135,
+        77.546
+      ]
+    ]
+  },
+  "rishikesh": {
+    "name": "Rishikesh",
+    "lat": 30.0869,
+    "lon": 78.2676,
+    "places": [
+      [
+        "Ram Jhula",
+        "Explore Ram Jhula; check local visitor information before your visit.",
+        "Attraction",
+        "09:00",
+        0,
+        30.12,
+        78.316
+      ],
+      [
+        "Triveni Ghat",
+        "Explore Triveni Ghat; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        30.103,
+        78.293
+      ],
+      [
+        "Beatles Ashram",
+        "Explore Beatles Ashram; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        150,
+        30.108,
+        78.318
+      ]
+    ]
+  },
+  "kolkata": {
+    "name": "Kolkata",
+    "lat": 22.5726,
+    "lon": 88.3639,
+    "places": [
+      [
+        "Victoria Memorial",
+        "Explore Victoria Memorial; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        30,
+        22.5448,
+        88.3426
+      ],
+      [
+        "Howrah Bridge",
+        "Explore Howrah Bridge; check local visitor information before your visit.",
+        "Attraction",
+        "11:00",
+        0,
+        22.5851,
+        88.3468
+      ],
+      [
+        "Indian Museum",
+        "Explore Indian Museum; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        50,
+        22.5576,
+        88.351
+      ]
+    ]
+  },
+  "darjeeling": {
+    "name": "Darjeeling",
+    "lat": 27.041,
+    "lon": 88.2663,
+    "places": [
+      [
+        "Tiger Hill",
+        "Explore Tiger Hill; check local visitor information before your visit.",
+        "Nature",
+        "09:00",
+        0,
+        27.012,
+        88.263
+      ],
+      [
+        "Batasia Loop",
+        "Explore Batasia Loop; check local visitor information before your visit.",
+        "Attraction",
+        "11:00",
+        30,
+        27.041,
+        88.243
+      ],
+      [
+        "Himalayan Mountaineering Institute",
+        "Explore Himalayan Mountaineering Institute; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        60,
+        27.05,
+        88.267
+      ]
+    ]
+  },
+  "gangtok": {
+    "name": "Gangtok",
+    "lat": 27.3389,
+    "lon": 88.6065,
+    "places": [
+      [
+        "MG Marg",
+        "Explore MG Marg; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        0,
+        27.3314,
+        88.6138
+      ],
+      [
+        "Rumtek Monastery",
+        "Explore Rumtek Monastery; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        27.286,
+        88.561
+      ],
+      [
+        "Tashi Viewpoint",
+        "Explore Tashi Viewpoint; check local visitor information before your visit.",
+        "Nature",
+        "14:00",
+        0,
+        27.37,
+        88.614
+      ]
+    ]
+  },
+  "hyderabad": {
+    "name": "Hyderabad",
+    "lat": 17.385,
+    "lon": 78.4867,
+    "places": [
+      [
+        "Charminar",
+        "Explore Charminar; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        25,
+        17.3616,
+        78.4747
+      ],
+      [
+        "Golconda Fort",
+        "Explore Golconda Fort; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        25,
+        17.3833,
+        78.4011
+      ],
+      [
+        "Chowmahalla Palace",
+        "Explore Chowmahalla Palace; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        100,
+        17.3578,
+        78.4717
+      ]
+    ]
+  },
+  "chennai": {
+    "name": "Chennai",
+    "lat": 13.0827,
+    "lon": 80.2707,
+    "places": [
+      [
+        "Marina Beach",
+        "Explore Marina Beach; check local visitor information before your visit.",
+        "Nature",
+        "09:00",
+        0,
+        13.05,
+        80.2824
+      ],
+      [
+        "Kapaleeshwarar Temple",
+        "Explore Kapaleeshwarar Temple; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        13.0336,
+        80.2697
+      ],
+      [
+        "Fort St George",
+        "Explore Fort St George; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        15,
+        13.0795,
+        80.287
+      ]
+    ]
+  },
+  "paris": {
+    "name": "Paris",
+    "lat": 48.8566,
+    "lon": 2.3522,
+    "places": [
+      [
+        "Eiffel Tower",
+        "Explore Eiffel Tower; check local visitor information before your visit.",
+        "Attraction",
+        "09:00",
+        2500,
+        48.8584,
+        2.2945
+      ],
+      [
+        "Louvre Museum",
+        "Explore Louvre Museum; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        2500,
+        48.8606,
+        2.3376
+      ],
+      [
+        "Notre Dame",
+        "Explore Notre Dame; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        0,
+        48.853,
+        2.3499
+      ]
+    ]
+  },
+  "london": {
+    "name": "London",
+    "lat": 51.5072,
+    "lon": -0.1276,
+    "places": [
+      [
+        "Tower of London",
+        "Explore Tower of London; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        3500,
+        51.5081,
+        -0.0759
+      ],
+      [
+        "British Museum",
+        "Explore British Museum; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        51.5194,
+        -0.127
+      ],
+      [
+        "Buckingham Palace",
+        "Explore Buckingham Palace; check local visitor information before your visit.",
+        "Attraction",
+        "14:00",
+        0,
+        51.5014,
+        -0.1419
+      ]
+    ]
+  },
+  "rome": {
+    "name": "Rome",
+    "lat": 41.9028,
+    "lon": 12.4964,
+    "places": [
+      [
+        "Colosseum",
+        "Explore Colosseum; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        1800,
+        41.8902,
+        12.4922
+      ],
+      [
+        "Trevi Fountain",
+        "Explore Trevi Fountain; check local visitor information before your visit.",
+        "Attraction",
+        "11:00",
+        0,
+        41.9009,
+        12.4833
+      ],
+      [
+        "Pantheon",
+        "Explore Pantheon; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        500,
+        41.8986,
+        12.4769
+      ]
+    ]
+  },
+  "barcelona": {
+    "name": "Barcelona",
+    "lat": 41.3874,
+    "lon": 2.1686,
+    "places": [
+      [
+        "Sagrada Familia",
+        "Explore Sagrada Familia; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        2500,
+        41.4036,
+        2.1744
+      ],
+      [
+        "Park Guell",
+        "Explore Park Guell; check local visitor information before your visit.",
+        "Nature",
+        "11:00",
+        1200,
+        41.4145,
+        2.1527
+      ],
+      [
+        "Gothic Quarter",
+        "Explore Gothic Quarter; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        0,
+        41.3833,
+        2.1761
+      ]
+    ]
+  },
+  "amsterdam": {
+    "name": "Amsterdam",
+    "lat": 52.3676,
+    "lon": 4.9041,
+    "places": [
+      [
+        "Rijksmuseum",
+        "Explore Rijksmuseum; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        2500,
+        52.36,
+        4.8852
+      ],
+      [
+        "Anne Frank House",
+        "Explore Anne Frank House; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        1800,
+        52.3752,
+        4.884
+      ],
+      [
+        "Canal Ring",
+        "Explore Canal Ring; check local visitor information before your visit.",
+        "Attraction",
+        "14:00",
+        0,
+        52.3702,
+        4.8952
+      ]
+    ]
+  },
+  "prague": {
+    "name": "Prague",
+    "lat": 50.0755,
+    "lon": 14.4378,
+    "places": [
+      [
+        "Prague Castle",
+        "Explore Prague Castle; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        1500,
+        50.0909,
+        14.4005
+      ],
+      [
+        "Charles Bridge",
+        "Explore Charles Bridge; check local visitor information before your visit.",
+        "Attraction",
+        "11:00",
+        0,
+        50.0865,
+        14.4114
+      ],
+      [
+        "Old Town Square",
+        "Explore Old Town Square; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        0,
+        50.087,
+        14.4213
+      ]
+    ]
+  },
+  "vienna": {
+    "name": "Vienna",
+    "lat": 48.2082,
+    "lon": 16.3738,
+    "places": [
+      [
+        "Schonbrunn Palace",
+        "Explore Schonbrunn Palace; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        1800,
+        48.1845,
+        16.3122
+      ],
+      [
+        "St Stephens Cathedral",
+        "Explore St Stephens Cathedral; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        48.2085,
+        16.3731
+      ],
+      [
+        "Belvedere Palace",
+        "Explore Belvedere Palace; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        1800,
+        48.1915,
+        16.3808
+      ]
+    ]
+  },
+  "istanbul": {
+    "name": "Istanbul",
+    "lat": 41.0082,
+    "lon": 28.9784,
+    "places": [
+      [
+        "Hagia Sophia",
+        "Explore Hagia Sophia; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        0,
+        41.0086,
+        28.9802
+      ],
+      [
+        "Blue Mosque",
+        "Explore Blue Mosque; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        41.0054,
+        28.9768
+      ],
+      [
+        "Topkapi Palace",
+        "Explore Topkapi Palace; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        1800,
+        41.0115,
+        28.9833
+      ]
+    ]
+  },
+  "dubai": {
+    "name": "Dubai",
+    "lat": 25.2048,
+    "lon": 55.2708,
+    "places": [
+      [
+        "Burj Khalifa",
+        "Explore Burj Khalifa; check local visitor information before your visit.",
+        "Attraction",
+        "09:00",
+        3500,
+        25.1972,
+        55.2744
+      ],
+      [
+        "Dubai Mall",
+        "Explore Dubai Mall; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        25.1985,
+        55.2796
+      ],
+      [
+        "Dubai Creek",
+        "Explore Dubai Creek; check local visitor information before your visit.",
+        "Nature",
+        "14:00",
+        0,
+        25.257,
+        55.307
+      ]
+    ]
+  },
+  "singapore": {
+    "name": "Singapore",
+    "lat": 1.3521,
+    "lon": 103.8198,
+    "places": [
+      [
+        "Gardens by the Bay",
+        "Explore Gardens by the Bay; check local visitor information before your visit.",
+        "Nature",
+        "09:00",
+        2500,
+        1.2816,
+        103.8636
+      ],
+      [
+        "Marina Bay Sands SkyPark",
+        "Explore Marina Bay Sands SkyPark; check local visitor information before your visit.",
+        "Attraction",
+        "11:00",
+        3500,
+        1.2834,
+        103.8607
+      ],
+      [
+        "Merlion Park",
+        "Explore Merlion Park; check local visitor information before your visit.",
+        "Attraction",
+        "14:00",
+        0,
+        1.2868,
+        103.8545
+      ]
+    ]
+  },
+  "bangkok": {
+    "name": "Bangkok",
+    "lat": 13.7563,
+    "lon": 100.5018,
+    "places": [
+      [
+        "Grand Palace",
+        "Explore Grand Palace; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        1500,
+        13.75,
+        100.4913
+      ],
+      [
+        "Wat Pho",
+        "Explore Wat Pho; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        600,
+        13.7465,
+        100.4927
+      ],
+      [
+        "Wat Arun",
+        "Explore Wat Arun; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        300,
+        13.7437,
+        100.4889
+      ]
+    ]
+  },
+  "kuala-lumpur": {
+    "name": "Kuala Lumpur",
+    "lat": 3.139,
+    "lon": 101.6869,
+    "places": [
+      [
+        "Petronas Towers",
+        "Explore Petronas Towers; check local visitor information before your visit.",
+        "Attraction",
+        "09:00",
+        1800,
+        3.1579,
+        101.7116
+      ],
+      [
+        "Batu Caves",
+        "Explore Batu Caves; check local visitor information before your visit.",
+        "Nature",
+        "11:00",
+        0,
+        3.2379,
+        101.684
+      ],
+      [
+        "Merdeka Square",
+        "Explore Merdeka Square; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        0,
+        3.1478,
+        101.6933
+      ]
+    ]
+  },
+  "tokyo": {
+    "name": "Tokyo",
+    "lat": 35.6762,
+    "lon": 139.6503,
+    "places": [
+      [
+        "Sensoji Temple",
+        "Explore Sensoji Temple; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        0,
+        35.7148,
+        139.7967
+      ],
+      [
+        "Meiji Jingu",
+        "Explore Meiji Jingu; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        35.6764,
+        139.6993
+      ],
+      [
+        "Shibuya Crossing",
+        "Explore Shibuya Crossing; check local visitor information before your visit.",
+        "Attraction",
+        "14:00",
+        0,
+        35.6595,
+        139.7005
+      ]
+    ]
+  },
+  "seoul": {
+    "name": "Seoul",
+    "lat": 37.5665,
+    "lon": 126.978,
+    "places": [
+      [
+        "Gyeongbokgung Palace",
+        "Explore Gyeongbokgung Palace; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        250,
+        37.5796,
+        126.977
+      ],
+      [
+        "Bukchon Hanok Village",
+        "Explore Bukchon Hanok Village; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        37.5826,
+        126.983
+      ],
+      [
+        "N Seoul Tower",
+        "Explore N Seoul Tower; check local visitor information before your visit.",
+        "Attraction",
+        "14:00",
+        1500,
+        37.5512,
+        126.9882
+      ]
+    ]
+  },
+  "hong-kong": {
+    "name": "Hong Kong",
+    "lat": 22.3193,
+    "lon": 114.1694,
+    "places": [
+      [
+        "Victoria Peak",
+        "Explore Victoria Peak; check local visitor information before your visit.",
+        "Nature",
+        "09:00",
+        1000,
+        22.2759,
+        114.1455
+      ],
+      [
+        "Tsim Sha Tsui Promenade",
+        "Explore Tsim Sha Tsui Promenade; check local visitor information before your visit.",
+        "Nature",
+        "11:00",
+        0,
+        22.293,
+        114.1722
+      ],
+      [
+        "Tian Tan Buddha",
+        "Explore Tian Tan Buddha; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        0,
+        22.254,
+        113.905
+      ]
+    ]
+  },
+  "new-york": {
+    "name": "New York",
+    "lat": 40.7128,
+    "lon": -74.006,
+    "places": [
+      [
+        "Central Park",
+        "Explore Central Park; check local visitor information before your visit.",
+        "Nature",
+        "09:00",
+        0,
+        40.7829,
+        -73.9654
+      ],
+      [
+        "Statue of Liberty",
+        "Explore Statue of Liberty; check local visitor information before your visit.",
+        "Attraction",
+        "11:00",
+        2500,
+        40.6892,
+        -74.0445
+      ],
+      [
+        "Metropolitan Museum",
+        "Explore Metropolitan Museum; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        2500,
+        40.7794,
+        -73.9632
+      ]
+    ]
+  },
+  "san-francisco": {
+    "name": "San Francisco",
+    "lat": 37.7749,
+    "lon": -122.4194,
+    "places": [
+      [
+        "Golden Gate Bridge",
+        "Explore Golden Gate Bridge; check local visitor information before your visit.",
+        "Attraction",
+        "09:00",
+        0,
+        37.8199,
+        -122.4783
+      ],
+      [
+        "Fishermans Wharf",
+        "Explore Fishermans Wharf; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        37.808,
+        -122.4177
+      ],
+      [
+        "Alcatraz Island",
+        "Explore Alcatraz Island; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        4000,
+        37.8267,
+        -122.423
+      ]
+    ]
+  },
+  "los-angeles": {
+    "name": "Los Angeles",
+    "lat": 34.0522,
+    "lon": -118.2437,
+    "places": [
+      [
+        "Griffith Observatory",
+        "Explore Griffith Observatory; check local visitor information before your visit.",
+        "Attraction",
+        "09:00",
+        0,
+        34.1184,
+        -118.3004
+      ],
+      [
+        "Getty Center",
+        "Explore Getty Center; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        34.078,
+        -118.4741
+      ],
+      [
+        "Santa Monica Pier",
+        "Explore Santa Monica Pier; check local visitor information before your visit.",
+        "Attraction",
+        "14:00",
+        0,
+        34.0094,
+        -118.4973
+      ]
+    ]
+  },
+  "cape-town": {
+    "name": "Cape Town",
+    "lat": -33.9249,
+    "lon": 18.4241,
+    "places": [
+      [
+        "Table Mountain",
+        "Explore Table Mountain; check local visitor information before your visit.",
+        "Nature",
+        "09:00",
+        2500,
+        -33.9628,
+        18.4098
+      ],
+      [
+        "V&A Waterfront",
+        "Explore V&A Waterfront; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        0,
+        -33.9036,
+        18.4208
+      ],
+      [
+        "Kirstenbosch Garden",
+        "Explore Kirstenbosch Garden; check local visitor information before your visit.",
+        "Nature",
+        "14:00",
+        800,
+        -33.9881,
+        18.432
+      ]
+    ]
+  },
+  "cairo": {
+    "name": "Cairo",
+    "lat": 30.0444,
+    "lon": 31.2357,
+    "places": [
+      [
+        "Pyramids of Giza",
+        "Explore Pyramids of Giza; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        1500,
+        29.9792,
+        31.1342
+      ],
+      [
+        "Egyptian Museum",
+        "Explore Egyptian Museum; check local visitor information before your visit.",
+        "Culture",
+        "11:00",
+        1200,
+        30.0478,
+        31.2336
+      ],
+      [
+        "Khan el-Khalili",
+        "Explore Khan el-Khalili; check local visitor information before your visit.",
+        "Culture",
+        "14:00",
+        0,
+        30.0478,
+        31.262
+      ]
+    ]
+  },
+  "sydney": {
+    "name": "Sydney",
+    "lat": -33.8688,
+    "lon": 151.2093,
+    "places": [
+      [
+        "Sydney Opera House",
+        "Explore Sydney Opera House; check local visitor information before your visit.",
+        "Culture",
+        "09:00",
+        0,
+        -33.8568,
+        151.2153
+      ],
+      [
+        "Harbour Bridge",
+        "Explore Harbour Bridge; check local visitor information before your visit.",
+        "Attraction",
+        "11:00",
+        0,
+        -33.8523,
+        151.2108
+      ],
+      [
+        "Bondi Beach",
+        "Explore Bondi Beach; check local visitor information before your visit.",
+        "Nature",
+        "14:00",
+        0,
+        -33.8915,
+        151.2767
+      ]
+    ]
+  }
+});
+  const discoveredDestinations = Object.create(null);
   const state = {trip:null,map:null,markers:[],route:null,dragId:null,toastTimer:null,customCenter:null,currencyRates:{INR:1},currencyRateDate:null,geoLookupFor:null,lastGeocodeAt:0};
   const RATE_CACHE_KEY="travlzi.currencyRates.v1";
   const supportedCurrencies=["INR","USD","EUR","GBP","AED","SGD","AUD","CAD","JPY","THB","LKR","MYR"];
@@ -187,9 +1617,22 @@
     if(!dictionaries[code])return;
     state.trip.language=code;applyLanguage();render();save(true);
   }
+  function populateDestinationOptions(){
+    const list=$("destination-options");
+    if(!list)return;
+    const existing=new Set(Array.from(list.options).map(option=>String(option.value||"").trim().toLowerCase()));
+    Object.values(destinations).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""))).forEach(destination=>{
+      const name=String(destination.name||"").trim();
+      if(!name||existing.has(name.toLowerCase()))return;
+      const option=document.createElement("option");
+      option.value=name;
+      list.append(option);
+      existing.add(name.toLowerCase());
+    });
+  }
   function defaultTrip(){
     const start=addDays(iso(today),14),end=addDays(start,2);
-    return {destination:"Goa",origin:"Bengaluru",startDate:start,endDate:end,travellers:2,travelStyle:"balanced",budget:25000,interests:"",currency:"INR",language:"en",days:[],ideas:[],expenses:[],updatedAt:null};
+    return {destination:"Goa",origin:"Bengaluru",startDate:start,endDate:end,travellers:2,travelStyle:"balanced",budget:25000,currency:"INR",language:"en",days:[],ideas:[],expenses:[],updatedAt:null};
   }
   function tripKey(destination){
     const key=String(destination||"").trim().toLowerCase();
@@ -197,28 +1640,48 @@
     if(key.includes("pondicherry")||key.includes("puducherry"))return "pondicherry";
     return Object.keys(destinations).find(k=>key===k||key.includes(k)||destinations[k].name.toLowerCase()===key)||null;
   }
-  function customPlaces(destination){
-    const name=String(destination||"your destination").trim();
-    return [
-      ["Explore "+name+" town centre","Start with a gentle walk through the main streets and get your bearings.","Attraction","09:00",0],
-      ["Visit a local landmark","Choose a well-known landmark or heritage site that interests you.","Culture","10:30",0],
-      ["Regional food stop","Try a local breakfast or a popular regional dish.","Food","12:30",500],
-      ["Discover a local market","Browse everyday markets, crafts and local produce.","Culture","15:00",0],
-      ["A relaxed neighbourhood walk","Explore a nearby neighbourhood at an unhurried pace.","Nature","16:30",0],
-      ["Local dinner","Finish the day with a local restaurant or café.","Food","19:00",700],
-      ["Optional day trip","Add a nearby town, nature spot or experience after checking travel time.","Attraction","09:00",0],
-      ["Free time","Leave a little room for rest and spontaneous discoveries.","Free time","16:00",0]
-    ];
-  }
+  function customPlaces(){return [];}
   const dayTools={defaults:{Food:60,Transport:45,Stay:30,Nature:90,Culture:90,Attraction:90,"Free time":60},defaultFor(c){return this.defaults[c]||90;},format(n){n=Math.max(0,Math.round(Number(n)||0));const h=Math.floor(n/60),m=n%60;return h?(m?h+"h "+m+"m":h+"h"):m+"m";},normalise(trip){(trip.days||[]).forEach((d,i)=>{if(!Array.isArray(d.activities))d.activities=[];d.activities.forEach(a=>{const n=Number(a.durationMinutes);a.durationMinutes=Number.isFinite(n)&&n>=15?Math.min(720,Math.round(n/15)*15):this.defaultFor(a.category);a.day=i;});});(trip.ideas||[]).forEach(a=>{const n=Number(a.durationMinutes);a.durationMinutes=Number.isFinite(n)&&n>=15?Math.min(720,Math.round(n/15)*15):this.defaultFor(a.category);a.day=-1;});return trip;},total(d){return (d.activities||[]).reduce((n,a)=>n+(Number(a.durationMinutes)||this.defaultFor(a.category)),0);}};
   function makeActivity(place,dayIndex){
-    return {id:uid(),name:place[0],note:place[1],category:place[2],time:place[3],cost:place[4],lat:place[5],lon:place[6],durationMinutes:dayTools.defaultFor(place[2]),day:dayIndex};
+    return {id:uid(),name:place[0],note:place[1],category:place[2],time:place[3],cost:place[4],costKnown:place[7]!==false,lat:place[5],lon:place[6],durationMinutes:dayTools.defaultFor(place[2]),day:dayIndex};
   }
   function buildDays(trip){
     const count=Math.max(1,Math.min(14,Math.round((new Date(trip.endDate+"T12:00:00")-new Date(trip.startDate+"T12:00:00"))/86400000)+1));
-    const key=tripKey(trip.destination),data=key?destinations[key]:null,places=data?data.places:customPlaces(trip.destination);
+    const key=tripKey(trip.destination),normalized=String(trip.destination||"").trim().toLowerCase();let data=key?destinations[key]:(discoveredDestinations[normalized]||null);if(!data&&!key){try{const cached=JSON.parse(localStorage.getItem("travlzi.osm.places.v1."+normalized)||"null");if(cached&&Array.isArray(cached.places)&&cached.places.length){data=cached;discoveredDestinations[normalized]=cached;}}catch(error){}}const places=data?data.places:customPlaces(trip.destination);
     const days=Array.from({length:count},(_,i)=>({date:addDays(trip.startDate,i),activities:[]}));
-    if(!data)return days.map((day,i)=>({...day,activities:places.filter((_,n)=>n%count===i).map(p=>makeActivity(p,i))}));
+    const preferences={
+      balanced:{Attraction:3,Culture:3,Food:3,Nature:3,"Free time":2,Stay:1,Transport:1},
+      relaxed:{Nature:5,"Free time":5,Food:4,Culture:3,Attraction:2,Stay:2,Transport:1},
+      adventure:{Nature:5,Attraction:5,Culture:2,Food:2,"Free time":2,Stay:1,Transport:1},
+      culture:{Culture:5,Food:5,Attraction:4,Nature:2,"Free time":2,Stay:1,Transport:1},
+      family:{Attraction:5,Nature:4,Food:4,Culture:3,"Free time":3,Stay:2,Transport:1},
+      budget:{Nature:4,"Free time":4,Culture:4,Food:3,Attraction:2,Stay:1,Transport:1}
+    };
+    const weights=preferences[trip.travelStyle]||preferences.balanced;
+    const dailyBudget=Math.max(0,Number(trip.budget)||0)/count;
+    const rank=(a,b)=>{
+      const style= (weights[b[2]]||1)-(weights[a[2]]||1);
+      if(style)return style;
+      if(trip.travelStyle==="budget")return (Number(a[4])||0)-(Number(b[4])||0);
+      return String(a[3]||"").localeCompare(String(b[3]||""));
+    };
+    const fillDay=(day,group)=>{
+      const candidates=group.slice().sort(rank);
+      let spend=0,minutes=0;
+      candidates.forEach(place=>{
+        if(day.activities.length>=5)return;
+        const duration=dayTools.defaultFor(place[2]),cost=Math.max(0,Number(place[4])||0);
+        if(minutes+duration>480)return;
+        if(dailyBudget>0&&spend+cost>dailyBudget&&day.activities.length>0)return;
+        day.activities.push(makeActivity(place,days.indexOf(day)));
+        spend+=cost;minutes+=duration;
+      });
+      if(!day.activities.length&&candidates.length)day.activities.push(makeActivity(candidates[0],days.indexOf(day)));
+    };
+    if(!data){
+      days.forEach((day,i)=>fillDay(day,places.filter((_,n)=>n%count===i)));
+      return days;
+    }
     const located=places.filter(p=>Number.isFinite(Number(p[5]))&&Number.isFinite(Number(p[6])));
     if(!located.length)return days;
     const distance=(a,b)=>{const rad=n=>n*Math.PI/180,R=6371,dLat=rad(b[0]-a[0]),dLon=rad(b[1]-a[1]),x=Math.sin(dLat/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x));};
@@ -235,7 +1698,7 @@
       located.forEach(p=>{let best=0,bestD=Infinity;centers.forEach((c,i)=>{const d=distance([p[5],p[6]],c);if(d<bestD){bestD=d;best=i;}});groups[best].push(p);});
       centers=groups.map((g,i)=>g.length?[g.reduce((n,p)=>n+Number(p[5]),0)/g.length,g.reduce((n,p)=>n+Number(p[6]),0)/g.length]:centers[i]);
     }
-    groups.forEach((group,i)=>{group.sort((a,b)=>String(a[3]||"").localeCompare(String(b[3]||"")));group.slice(0,5).forEach(p=>days[i].activities.push(makeActivity(p,i)));});
+    groups.forEach((group,i)=>fillDay(days[i],group));
     return days;
   }
   function toast(message){
@@ -268,7 +1731,6 @@
     $("destination").value=t.destination;$("origin").value=t.origin;$("start-date").value=t.startDate;$("end-date").value=t.endDate;
     $("travellers").value=String(t.travellers);$("travel-style").value=t.travelStyle;
     $("budget").value=Math.round(fromINR(t.budget));
-    if($("interests"))$("interests").value=t.interests||"";
     if($("currency-select"))$("currency-select").value=t.currency||"INR";
     if($("language-select"))$("language-select").value=t.language||"en";
     syncCurrencyLabels();
@@ -276,7 +1738,7 @@
   function updateTripFromForm(){
     const start=$("start-date").value,end=$("end-date").value;
     if(!start||!end||end<start){toast("Please choose a valid trip date range.");return false;}
-    const next={destination:$("destination").value.trim(),origin:$("origin").value.trim(),startDate:start,endDate:end,travellers:Number($("travellers").value),travelStyle:$("travel-style").value,budget:toINR(Number($("budget").value)||0),interests:$("interests")?$("interests").value.trim().slice(0,500):"",currency:state.trip.currency||"INR",language:state.trip.language||"en",days:state.trip.days,ideas:state.trip.ideas||[],expenses:state.trip.expenses||[],updatedAt:null};
+    const next={destination:$("destination").value.trim(),origin:$("origin").value.trim(),startDate:start,endDate:end,travellers:Number($("travellers").value),travelStyle:$("travel-style").value,budget:toINR(Number($("budget").value)||0),currency:state.trip.currency||"INR",language:state.trip.language||"en",days:state.trip.days,ideas:state.trip.ideas||[],expenses:state.trip.expenses||[],updatedAt:null};
     if(!next.destination){toast("Add a destination to build your trip.");return false;}
     const oldCount=state.trip.days.length,newCount=Math.min(14,Math.round((new Date(end+"T12:00:00")-new Date(start+"T12:00:00"))/86400000)+1);
     const destinationChanged=next.destination.toLowerCase()!==String(state.trip.destination||"").toLowerCase();
@@ -319,7 +1781,7 @@
     const meta=document.createElement("div");meta.className="activity-meta";
     const category=document.createElement("span");category.className="category-pill";category.textContent=t((activity.category||"Activity").toLowerCase())||activity.category||"Activity";
     const duration=document.createElement("span");duration.className="activity-duration";duration.textContent=dayTools.format(activity.durationMinutes);
-    const cost=document.createElement("span");cost.className="activity-cost";cost.textContent=Number(activity.cost)>0?money(activity.cost):"Free";
+    const cost=document.createElement("span");cost.className="activity-cost";cost.textContent=activity.costKnown===false?"Check locally":(Number(activity.cost)>0?money(activity.cost):"Free");
     meta.append(category,duration,cost);
     if(idea){
       const match=bestDayForPlace([activity.name,activity.note,activity.category,activity.time,activity.cost,activity.lat,activity.lon]);
@@ -332,8 +1794,8 @@
     }
     const edit=document.createElement("button");edit.type="button";edit.className="activity-edit";edit.textContent=t("edit");edit.addEventListener("click",()=>openEditDialog(activity));
     const remove=document.createElement("button");remove.type="button";remove.className="activity-remove";remove.textContent="×";remove.setAttribute("aria-label",t("remove")+" "+activity.name);remove.addEventListener("click",()=>removeActivity(activity.id));
-    const move=document.createElement("select");move.className="activity-move";move.setAttribute("aria-label","Move "+activity.name);move.title="Move this activity";
-    const prompt=document.createElement("option");prompt.value="";prompt.textContent="Move to…";move.append(prompt);
+    const move=document.createElement("select");move.className="activity-move";move.setAttribute("aria-label","Move complete activity "+activity.name+" to another day");move.title="Move this complete activity, including its details, to another day";
+    const prompt=document.createElement("option");prompt.value="";prompt.textContent="Move complete activity to…";move.append(prompt);
     const ideasOption=document.createElement("option");ideasOption.value="ideas";ideasOption.textContent="Unscheduled ideas";move.append(ideasOption);
     state.trip.days.forEach((day,index)=>{const option=document.createElement("option");option.value="day:"+index;option.textContent="Day "+(index+1);move.append(option);});
     move.addEventListener("change",()=>{const value=move.value;if(value==="ideas")moveActivityToContainer(activity.id,false,"ideas");else if(value.startsWith("day:"))moveActivityToContainer(activity.id,false,"day",Number(value.slice(4)));move.value="";});
@@ -604,29 +2066,42 @@
     renderDays();renderIdeas();renderLibrary();renderStats();renderExpenses();renderMap();
   }
   function moveActivityToContainer(id,sourceIsIdea,targetKind,targetDay,beforeId=null){
+    // Move the original activity object, not a reduced copy: notes, time, duration,
+    // cost, location, map coordinates and any future activity fields travel with it.
     let activity=null;
     if(sourceIsIdea){
-      const index=(state.trip.ideas||[]).findIndex(item=>item.id===id);
-      if(index<0)return;
-      activity=state.trip.ideas.splice(index,1)[0];
+      const ideas=state.trip.ideas||[];
+      const index=ideas.findIndex(item=>item.id===id);
+      if(index<0)return false;
+      activity=ideas.splice(index,1)[0];
     }else{
       for(const day of state.trip.days){
         const index=day.activities.findIndex(item=>item.id===id);
         if(index>=0){activity=day.activities.splice(index,1)[0];break;}
       }
-      if(!activity)return;
+      if(!activity)return false;
     }
-    let destination;
+    let destination, destinationDay=-1;
     if(targetKind==="ideas"){
-      activity.day=-1;state.trip.ideas=state.trip.ideas||[];destination=state.trip.ideas;
+      state.trip.ideas=state.trip.ideas||[];
+      destination=state.trip.ideas;
+      activity.day=-1;
     }else{
-      const index=Math.max(0,Math.min(state.trip.days.length-1,Number(targetDay)||0));
-      activity.day=index;destination=state.trip.days[index].activities;
+      destinationDay=Number(targetDay);
+      if(!Number.isInteger(destinationDay)||destinationDay<0||destinationDay>=state.trip.days.length){
+        // Restore the activity rather than losing it if an invalid day is requested.
+        if(sourceIsIdea){state.trip.ideas=state.trip.ideas||[];state.trip.ideas.push(activity);}
+        else state.trip.days[Math.max(0,Math.min(state.trip.days.length-1,Number(activity.day)||0))].activities.push(activity);
+        return false;
+      }
+      destination=state.trip.days[destinationDay].activities;
+      activity.day=destinationDay;
     }
     const insertAt=beforeId?destination.findIndex(item=>item.id===beforeId):-1;
     if(insertAt>=0)destination.splice(insertAt,0,activity);else destination.push(activity);
-    toast(targetKind==="ideas"?"Moved to unscheduled ideas.":"Moved to Day "+(Number(targetDay)+1)+".");
+    toast(targetKind==="ideas"?"Moved to unscheduled ideas.":"Moved complete activity to Day "+(destinationDay+1)+".");
     render();save(true);
+    return true;
   }
   function moveIdeaToDay(id,targetDay){
     const i=(state.trip.ideas||[]).findIndex(a=>a.id===id);if(i<0)return;
@@ -710,62 +2185,51 @@
     const blob=new Blob([JSON.stringify({product:"Travlzi",exportedAt:new Date().toISOString(),trip:state.trip},null,2)],{type:"application/json"});
     const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="travlzi-"+state.trip.destination.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-trip.json";a.click();URL.revokeObjectURL(url);toast("Trip exported as JSON.");
   }
-  function renderAiInsights(data){
-    const panel=$("ai-insights");
-    if(!panel)return;
-    $("ai-summary").textContent=data.summary||"Your personalised itinerary is ready.";
-    const list=$("ai-recommendations-list");
-    list.replaceChildren();
-    (Array.isArray(data.recommendations)?data.recommendations:[]).forEach(item=>{
-      const li=document.createElement("li");li.textContent=String(item);list.append(li);
+  async function discoverOpenStreetMapPlaces(destination){
+    const clean=String(destination||"").trim().replace(/[^a-zA-Z0-9 -]/g,"").slice(0,80);
+    if(!clean)return null;
+    const cacheKey="travlzi.osm.places.v1."+clean.toLowerCase();
+    try{
+      const cached=JSON.parse(localStorage.getItem(cacheKey)||"null");
+      if(cached&&cached.savedAt&&Date.now()-cached.savedAt<30*24*60*60*1000&&Array.isArray(cached.places)&&cached.places.length){
+        return {name:clean,lat:cached.lat,lon:cached.lon,places:cached.places};
+      }
+    }catch(error){}
+    const query='[out:json][timeout:25];area["name"~"^'+clean+'$",i]["boundary"="administrative"]["admin_level"~"4|5|6|7|8|9|10"]->.city;(nwr(area.city)["tourism"~"attraction|museum|viewpoint|zoo|theme_park"];nwr(area.city)["historic"];nwr(area.city)["leisure"~"park|garden"];nwr(area.city)["amenity"~"place_of_worship|marketplace"];);out center tags 80;';
+    const endpoint=(window.TRAVLZI_CONFIG&&window.TRAVLZI_CONFIG.placesEndpoint)||"https://overpass.private.coffee/api/interpreter";
+    const response=await fetch(endpoint+"?data="+encodeURIComponent(query),{headers:{Accept:"application/json"}});
+    if(!response.ok)throw new Error("OpenStreetMap lookup returned "+response.status);
+    const payload=await response.json(),seen=new Set(),places=[];
+    (payload.elements||[]).forEach(element=>{
+      const tags=element.tags||{},name=tags.name||tags["name:en"]||tags.official_name;
+      const lat=Number(element.lat??element.center?.lat),lon=Number(element.lon??element.center?.lon);
+      if(!name||!Number.isFinite(lat)||!Number.isFinite(lon)||seen.has(name.toLowerCase()))return;
+      const tourism=tags.tourism||"",amenity=tags.amenity||"",leisure=tags.leisure||"";
+      const category=(leisure==="park"||leisure==="garden")?"Nature":(tourism==="museum"||tags.historic||amenity==="place_of_worship"||amenity==="marketplace"?"Culture":"Attraction");
+      const note="OpenStreetMap-listed place. Check current opening hours, entry fees and access before visiting.";
+      places.push([name,note,category,["09:00","11:00","14:00","16:30"][places.length%4],0,lat,lon,false]);
+      seen.add(name.toLowerCase());
     });
-    const allocation=data.budget&&data.budget.suggestedAllocationPerPerson;
-    const budgetText=allocation
-      ? "Suggested per-person split: stay "+money(allocation.stay)+", transport "+money(allocation.transport)+", food "+money(allocation.food)+", activities "+money(allocation.activities)+", buffer "+money(allocation.buffer)+". "
-      : "";
-    $("ai-budget-note").textContent=budgetText+(data.budgetNotes||"Activity costs are planning estimates only.")+" Live fares, availability and opening hours are not included.";
-    panel.hidden=false;
+    if(!places.length)return null;
+    const center={lat:places.reduce((n,p)=>n+p[5],0)/places.length,lon:places.reduce((n,p)=>n+p[6],0)/places.length};
+    const result={name:clean,lat:center.lat,lon:center.lon,places:places.slice(0,40)};
+    try{localStorage.setItem(cacheKey,JSON.stringify({...result,savedAt:Date.now()}));}catch(error){}
+    return result;
   }
   async function smartBuild(){
     if(!updateTripFromForm())return;
-    const button=$("trip-form").querySelector('button[type="submit"]');
-    const originalButton=button?button.innerHTML:"";
-    if(button){button.disabled=true;button.textContent="✳ Generating your AI itinerary…";}
-    try{
-      const response=await fetch(API_BASE+"/api/itinerary",{
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({
-          destination:state.trip.destination,
-          origin:state.trip.origin,
-          startDate:state.trip.startDate,
-          endDate:state.trip.endDate,
-          travellers:Number(state.trip.travellers),
-          style:state.trip.travelStyle,
-          budgetPerPerson:Number(state.trip.budget)||0,
-          interests:state.trip.interests||""
-        })
-      });
-      let data={};
-      try{data=await response.json();}catch(error){}
-      if(!response.ok)throw new Error(data.error||"The AI planner is temporarily unavailable.");
-      if(!Array.isArray(data.days)||!data.days.length)throw new Error("The AI planner returned an incomplete itinerary.");
-      state.trip.days=data.days;
-      state.trip.ideas=[];
-      state.customCenter=null;
-      dayTools.normalise(state.trip);
-      render();
-      renderAiInsights(data);
-      save(true);
-      await resolveDestinationMapCenter();
-      toast("Your AI-powered itinerary is ready.");
-    }catch(error){
-      console.warn("AI itinerary generation failed.",error);
-      render();
-      toast(error.message||"AI planning is temporarily unavailable. Your trip draft is still here.");
-    }finally{
-      if(button){button.disabled=false;button.innerHTML=originalButton;}
+    const normalized=String(state.trip.destination||"").trim().toLowerCase();
+    let discovered=false;
+    if(!tripKey(state.trip.destination)&&!discoveredDestinations[normalized]){
+      toast("Finding real places for "+state.trip.destination+"…");
+      try{
+        const result=await discoverOpenStreetMapPlaces(state.trip.destination);
+        if(result){discoveredDestinations[normalized]=result;discovered=true;}
+      }catch(error){console.warn("OpenStreetMap place discovery unavailable.",error);}
     }
+    state.trip.days=buildDays(state.trip);state.trip.ideas=[];state.customCenter=null;
+    render();save(true);await resolveDestinationMapCenter();
+    toast(discovered?"Found real places from OpenStreetMap. Check local hours and prices before you go.":(tripKey(state.trip.destination)?"Your destination itinerary is ready. Adjust your stops any time.":"No verified places were found for this destination. Try another spelling or add stops manually."));
   }
   function suggestTweak(){
     const ideas=[
@@ -848,5 +2312,6 @@
     const number="918147728538";const text="Hi Travlzi! I'd like help planning a "+state.trip.days.length+"-day trip to "+state.trip.destination+" from "+state.trip.origin+".";
     event.currentTarget.href="https://wa.me/"+number+"?text="+encodeURIComponent(text);
   });
+  populateDestinationOptions();
   state.trip=load();setFormFromTrip();$("expense-date").value=iso(today);applyLanguage();renderStats();initMap();render();save(true);resolveDestinationMapCenter();loadCurrencyRates();loadSponsoredPartners();
 })();

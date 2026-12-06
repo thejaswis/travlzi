@@ -36,17 +36,9 @@
         <label class="field"><span data-i18n="travellers">Travellers</span><select id="travellers" name="travellers"><option value="1">1 traveller</option><option value="2" selected>2 travellers</option><option value="3">3 travellers</option><option value="4">4 travellers</option><option value="5">5 travellers</option><option value="6">6 travellers</option><option value="7">7+ travellers</option></select></label>
         <label class="field"><span data-i18n="travelStyle">Travel style</span><select id="travel-style" name="travelStyle"><option value="balanced" data-i18n="balancedStyle">A bit of everything</option><option value="relaxed" data-i18n="relaxedStyle">Slow &amp; relaxed</option><option value="adventure" data-i18n="adventureStyle">Adventure</option><option value="culture" data-i18n="cultureStyle">Culture &amp; food</option><option value="family" data-i18n="familyStyle">Family friendly</option><option value="budget" data-i18n="budgetStyle">Budget conscious</option></select></label>
         <label class="field"><span id="budget-input-label" data-i18n="budgetPerson">Budget per person (INR)</span><input id="budget" name="budget" type="number" min="0" step="100" value="25000" placeholder="25000"></label>
-        <label class="field"><span>Interests (optional)</span><input id="interests" name="interests" maxlength="500" placeholder="History, food, nature, art…"></label>
         <button class="button button-primary generate-button" type="submit"><span aria-hidden="true">✳</span> <span data-i18n="buildItinerary">Build my itinerary</span></button>
       </form>
-      <p class="form-note" data-i18n="formNote">Your draft is saved in this browser. AI planning sends the trip details you enter to Amazon Bedrock through Travlzi. Do not include sensitive personal information. Prices and availability are not live quotes.</p>
-    </section>
-
-    <section class="ai-insights panel" id="ai-insights" hidden aria-live="polite">
-      <div class="ai-insights-heading"><span class="ai-sparkle" aria-hidden="true">✳</span><div><p class="eyebrow">YOUR TRIP, THOUGHTFULLY PLANNED</p><h2>Travlzi AI recommendations</h2></div></div>
-      <p id="ai-summary"></p>
-      <ul id="ai-recommendations-list"></ul>
-      <p class="ai-budget-note" id="ai-budget-note"></p>
+      <p class="form-note" data-i18n="formNote">Your plan is saved in this browser. No account needed. You can export it and share the file with your travel group.</p>
     </section>
 
     <section class="planner-toolbar" aria-label="Trip actions">
@@ -87,6 +79,7 @@
         <section class="map-panel panel">
           <div class="map-heading"><div><p class="eyebrow" data-i18n="seeBigPicture">SEE THE BIG PICTURE</p><h2 data-i18n="tripMap">Trip map</h2></div><button id="map-reset" class="icon-button" type="button" aria-label="Reset map view" title="Reset map view">⌖</button></div>
           <div id="trip-map" role="application" aria-label="Map showing itinerary activities"></div>
+          <p class="map-attribution">Place data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>. Check current opening hours and entry prices before visiting.</p>
           <div class="map-legend"><span><i class="legend-dot planned"></i> <span data-i18n="plannedStop">Planned stop</span></span><span><i class="legend-dot idea"></i> <span data-i18n="savedIdea">Saved idea</span></span></div>
           <p class="map-note">Map data © OpenStreetMap contributors. Select a pin to see its activity.</p>
         </section>
@@ -97,7 +90,7 @@
           <div class="budget-bar"><span id="budget-bar-fill"></span></div>
           <div class="budget-metrics"><div><span data-i18n="plannedPerPerson">Planned per person</span><strong id="budget-planned">₹0</strong></div><div><span data-i18n="leftPerPerson">Left per person</span><strong id="budget-remaining">₹25,000</strong></div><div><span data-i18n="dailyAllowance">Daily allowance</span><strong id="budget-daily">₹8,333</strong></div></div>
           <div class="budget-category-list" id="budget-category-list"></div>
-          <p class="budget-note" id="budget-note" data-i18n="budgetNote">Activity costs are treated as estimates per person. Add or edit activity costs to update this snapshot.</p>
+          <p class="budget-note" data-i18n="budgetNote">Activity costs are treated as estimates per person. Add or edit activity costs to update this snapshot.</p>
           <p class="currency-note" id="currency-rate-note">Amounts are shown in INR.</p>
           <a class="rate-source" href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a>
         </section>
@@ -142,7 +135,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="planner.js" defer></script>
+  <script src="planner.js?v=20261206-move2" defer></script>
   <script src="features.js" defer></script>
 </body>
 </html>
