@@ -1545,6 +1545,7 @@
     ]
   }
 });
+  const discoveredDestinations = Object.create(null);
   const state = {trip:null,map:null,markers:[],route:null,dragId:null,toastTimer:null,customCenter:null,currencyRates:{INR:1},currencyRateDate:null,geoLookupFor:null,lastGeocodeAt:0};
   const RATE_CACHE_KEY="travlzi.currencyRates.v1";
   const supportedCurrencies=["INR","USD","EUR","GBP","AED","SGD","AUD","CAD","JPY","THB","LKR","MYR"];
@@ -1641,11 +1642,11 @@
   }
   const dayTools={defaults:{Food:60,Transport:45,Stay:30,Nature:90,Culture:90,Attraction:90,"Free time":60},defaultFor(c){return this.defaults[c]||90;},format(n){n=Math.max(0,Math.round(Number(n)||0));const h=Math.floor(n/60),m=n%60;return h?(m?h+"h "+m+"m":h+"h"):m+"m";},normalise(trip){(trip.days||[]).forEach((d,i)=>{if(!Array.isArray(d.activities))d.activities=[];d.activities.forEach(a=>{const n=Number(a.durationMinutes);a.durationMinutes=Number.isFinite(n)&&n>=15?Math.min(720,Math.round(n/15)*15):this.defaultFor(a.category);a.day=i;});});(trip.ideas||[]).forEach(a=>{const n=Number(a.durationMinutes);a.durationMinutes=Number.isFinite(n)&&n>=15?Math.min(720,Math.round(n/15)*15):this.defaultFor(a.category);a.day=-1;});return trip;},total(d){return (d.activities||[]).reduce((n,a)=>n+(Number(a.durationMinutes)||this.defaultFor(a.category)),0);}};
   function makeActivity(place,dayIndex){
-    return {id:uid(),name:place[0],note:place[1],category:place[2],time:place[3],cost:place[4],lat:place[5],lon:place[6],durationMinutes:dayTools.defaultFor(place[2]),day:dayIndex};
+    return {id:uid(),name:place[0],note:place[1],category:place[2],time:place[3],cost:place[4],costKnown:place[7]!==false,lat:place[5],lon:place[6],durationMinutes:dayTools.defaultFor(place[2]),day:dayIndex};
   }
   function buildDays(trip){
     const count=Math.max(1,Math.min(14,Math.round((new Date(trip.endDate+"T12:00:00")-new Date(trip.startDate+"T12:00:00"))/86400000)+1));
-    const key=tripKey(trip.destination),data=key?destinations[key]:null,places=data?data.places:customPlaces(trip.destination);
+    const key=tripKey(trip.destination),normalized=String(trip.destination||"").trim().toLowerCase(),data=key?destinations[key]:(discoveredDestinations[normalized]||null),places=data?data.places:customPlaces(trip.destination);
     const days=Array.from({length:count},(_,i)=>({date:addDays(trip.startDate,i),activities:[]}));
     const preferences={
       balanced:{Attraction:3,Culture:3,Food:3,Nature:3,"Free time":2,Stay:1,Transport:1},
@@ -1779,7 +1780,7 @@
     const meta=document.createElement("div");meta.className="activity-meta";
     const category=document.createElement("span");category.className="category-pill";category.textContent=t((activity.category||"Activity").toLowerCase())||activity.category||"Activity";
     const duration=document.createElement("span");duration.className="activity-duration";duration.textContent=dayTools.format(activity.durationMinutes);
-    const cost=document.createElement("span");cost.className="activity-cost";cost.textContent=Number(activity.cost)>0?money(activity.cost):"Free";
+    const cost=document.createElement("span");cost.className="activity-cost";cost.textContent=activity.costKnown===false?"Check locally":(Number(activity.cost)>0?money(activity.cost):"Free");
     meta.append(category,duration,cost);
     if(idea){
       const match=bestDayForPlace([activity.name,activity.note,activity.category,activity.time,activity.cost,activity.lat,activity.lon]);
@@ -2170,11 +2171,57 @@
     const blob=new Blob([JSON.stringify({product:"Travlzi",exportedAt:new Date().toISOString(),trip:state.trip},null,2)],{type:"application/json"});
     const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="travlzi-"+state.trip.destination.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-trip.json";a.click();URL.revokeObjectURL(url);toast("Trip exported as JSON.");
   }
-  async function smartBuild(){
+  async function discoverOpenStreetMapPlaces(destination){
+    const clean=String(destination||"").trim().replace(/[^\\p{L}\\p{N} .'-]/gu,"").slice(0,80);
+    if(!clean)return null;
+    const cacheKey="travlzi.osm.places.v1."+clean.toLowerCase();
+    try{
+      const cached=JSON.parse(localStorage.getItem(cacheKey)||"null");
+      if(cached&&cached.savedAt&&Date.now()-cached.savedAt<30*24*60*60*1000&&Array.isArray(cached.places)&&cached.places.length){
+        return {name:clean,lat:cached.lat,lon:cached.lon,places:cached.places};
+      }
+    }catch(error){}
+    const escaped=clean.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\  async function smartBuild(){
     if(!updateTripFromForm())return;
     state.trip.days=buildDays(state.trip);state.trip.ideas=[];state.customCenter=null;
     render();save(true);await resolveDestinationMapCenter();
     toast("Your dynamic itinerary is ready. Adjust your stops any time.");
+  }");
+    const query='[out:json][timeout:25];area["name"~"^'+escaped+'$",i]["boundary"="administrative"]["admin_level"~"8|9|10"]->.city;(nwr(area.city)["tourism"~"attraction|museum|viewpoint|zoo|theme_park"];nwr(area.city)["historic"];nwr(area.city)["leisure"~"park|garden"];nwr(area.city)["amenity"~"place_of_worship|marketplace"];);out center tags 80;';
+    const endpoint=(window.TRAVLZI_CONFIG&&window.TRAVLZI_CONFIG.placesEndpoint)||"https://overpass.private.coffee/api/interpreter";
+    const response=await fetch(endpoint+"?data="+encodeURIComponent(query),{headers:{Accept:"application/json"}});
+    if(!response.ok)throw new Error("OpenStreetMap lookup returned "+response.status);
+    const payload=await response.json(),seen=new Set(),places=[];
+    (payload.elements||[]).forEach(element=>{
+      const tags=element.tags||{},name=tags.name||tags["name:en"]||tags.official_name;
+      const lat=Number(element.lat??element.center?.lat),lon=Number(element.lon??element.center?.lon);
+      if(!name||!Number.isFinite(lat)||!Number.isFinite(lon)||seen.has(name.toLowerCase()))return;
+      const tourism=tags.tourism||"",amenity=tags.amenity||"",leisure=tags.leisure||"";
+      const category=(leisure==="park"||leisure==="garden")?"Nature":(tourism==="museum"||tags.historic||amenity==="place_of_worship"||amenity==="marketplace"?"Culture":"Attraction");
+      const note="OpenStreetMap-listed place. Check current opening hours, entry fees and access before visiting.";
+      places.push([name,note,category,["09:00","11:00","14:00","16:30"][places.length%4],0,lat,lon,false]);
+      seen.add(name.toLowerCase());
+    });
+    if(!places.length)return null;
+    const center={lat:places.reduce((n,p)=>n+p[5],0)/places.length,lon:places.reduce((n,p)=>n+p[6],0)/places.length};
+    const result={name:clean,lat:center.lat,lon:center.lon,places:places.slice(0,40)};
+    try{localStorage.setItem(cacheKey,JSON.stringify({...result,savedAt:Date.now()}));}catch(error){}
+    return result;
+  }
+  async function smartBuild(){
+    if(!updateTripFromForm())return;
+    const normalized=String(state.trip.destination||"").trim().toLowerCase();
+    let discovered=false;
+    if(!tripKey(state.trip.destination)&&!discoveredDestinations[normalized]){
+      toast("Finding real places for "+state.trip.destination+"…");
+      try{
+        const result=await discoverOpenStreetMapPlaces(state.trip.destination);
+        if(result){discoveredDestinations[normalized]=result;discovered=true;}
+      }catch(error){console.warn("OpenStreetMap place discovery unavailable.",error);}
+    }
+    state.trip.days=buildDays(state.trip);state.trip.ideas=[];state.customCenter=null;
+    render();save(true);await resolveDestinationMapCenter();
+    toast(discovered?"Found real places from OpenStreetMap. Check local hours and prices before you go.":(tripKey(state.trip.destination)?"Your destination itinerary is ready. Adjust your stops any time.":"A starter plan is ready; live place discovery may be unavailable. Add or edit local stops."));
   }
   function suggestTweak(){
     const ideas=[
