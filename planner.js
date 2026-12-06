@@ -1646,7 +1646,7 @@
   }
   function buildDays(trip){
     const count=Math.max(1,Math.min(14,Math.round((new Date(trip.endDate+"T12:00:00")-new Date(trip.startDate+"T12:00:00"))/86400000)+1));
-    const key=tripKey(trip.destination),normalized=String(trip.destination||"").trim().toLowerCase(),data=key?destinations[key]:(discoveredDestinations[normalized]||null),places=data?data.places:customPlaces(trip.destination);
+    const key=tripKey(trip.destination),normalized=String(trip.destination||"").trim().toLowerCase();let data=key?destinations[key]:(discoveredDestinations[normalized]||null);if(!data&&!key){try{const cached=JSON.parse(localStorage.getItem("travlzi.osm.places.v1."+normalized)||"null");if(cached&&Array.isArray(cached.places)&&cached.places.length){data=cached;discoveredDestinations[normalized]=cached;}}catch(error){}}const places=data?data.places:customPlaces(trip.destination);
     const days=Array.from({length:count},(_,i)=>({date:addDays(trip.startDate,i),activities:[]}));
     const preferences={
       balanced:{Attraction:3,Culture:3,Food:3,Nature:3,"Free time":2,Stay:1,Transport:1},
@@ -2181,7 +2181,7 @@
         return {name:clean,lat:cached.lat,lon:cached.lon,places:cached.places};
       }
     }catch(error){}
-    const query='[out:json][timeout:25];area["name"~"^'+clean+'$",i]["boundary"="administrative"]["admin_level"~"8|9|10"]->.city;(nwr(area.city)["tourism"~"attraction|museum|viewpoint|zoo|theme_park"];nwr(area.city)["historic"];nwr(area.city)["leisure"~"park|garden"];nwr(area.city)["amenity"~"place_of_worship|marketplace"];);out center tags 80;';
+    const query='[out:json][timeout:25];area["name"~"^'+clean+'$",i]["boundary"="administrative"]["admin_level"~"4|5|6|7|8|9|10"]->.city;(nwr(area.city)["tourism"~"attraction|museum|viewpoint|zoo|theme_park"];nwr(area.city)["historic"];nwr(area.city)["leisure"~"park|garden"];nwr(area.city)["amenity"~"place_of_worship|marketplace"];);out center tags 80;';
     const endpoint=(window.TRAVLZI_CONFIG&&window.TRAVLZI_CONFIG.placesEndpoint)||"https://overpass.private.coffee/api/interpreter";
     const response=await fetch(endpoint+"?data="+encodeURIComponent(query),{headers:{Accept:"application/json"}});
     if(!response.ok)throw new Error("OpenStreetMap lookup returned "+response.status);
