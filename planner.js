@@ -1617,6 +1617,19 @@
     if(!dictionaries[code])return;
     state.trip.language=code;applyLanguage();render();save(true);
   }
+  function populateDestinationOptions(){
+    const list=$("destination-options");
+    if(!list)return;
+    const existing=new Set(Array.from(list.options).map(option=>String(option.value||"").trim().toLowerCase()));
+    Object.values(destinations).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""))).forEach(destination=>{
+      const name=String(destination.name||"").trim();
+      if(!name||existing.has(name.toLowerCase()))return;
+      const option=document.createElement("option");
+      option.value=name;
+      list.append(option);
+      existing.add(name.toLowerCase());
+    });
+  }
   function defaultTrip(){
     const start=addDays(iso(today),14),end=addDays(start,2);
     return {destination:"Goa",origin:"Bengaluru",startDate:start,endDate:end,travellers:2,travelStyle:"balanced",budget:25000,currency:"INR",language:"en",days:[],ideas:[],expenses:[],updatedAt:null};
@@ -2286,5 +2299,6 @@
     const number="918147728538";const text="Hi Travlzi! I'd like help planning a "+state.trip.days.length+"-day trip to "+state.trip.destination+" from "+state.trip.origin+".";
     event.currentTarget.href="https://wa.me/"+number+"?text="+encodeURIComponent(text);
   });
+  populateDestinationOptions();
   state.trip=load();setFormFromTrip();$("expense-date").value=iso(today);applyLanguage();renderStats();initMap();render();save(true);resolveDestinationMapCenter();loadCurrencyRates();loadSponsoredPartners();
 })();
