@@ -217,7 +217,39 @@
     const count=Math.max(1,Math.min(14,Math.round((new Date(trip.endDate+"T12:00:00")-new Date(trip.startDate+"T12:00:00"))/86400000)+1));
     const key=tripKey(trip.destination),data=key?destinations[key]:null,places=data?data.places:customPlaces(trip.destination);
     const days=Array.from({length:count},(_,i)=>({date:addDays(trip.startDate,i),activities:[]}));
-    if(!data)return days.map((day,i)=>({...day,activities:places.filter((_,n)=>n%count===i).map(p=>makeActivity(p,i))}));
+    const preferences={
+      balanced:{Attraction:3,Culture:3,Food:3,Nature:3,"Free time":2,Stay:1,Transport:1},
+      relaxed:{Nature:5,"Free time":5,Food:4,Culture:3,Attraction:2,Stay:2,Transport:1},
+      adventure:{Nature:5,Attraction:5,Culture:2,Food:2,"Free time":2,Stay:1,Transport:1},
+      culture:{Culture:5,Food:5,Attraction:4,Nature:2,"Free time":2,Stay:1,Transport:1},
+      family:{Attraction:5,Nature:4,Food:4,Culture:3,"Free time":3,Stay:2,Transport:1},
+      budget:{Nature:4,"Free time":4,Culture:4,Food:3,Attraction:2,Stay:1,Transport:1}
+    };
+    const weights=preferences[trip.travelStyle]||preferences.balanced;
+    const dailyBudget=Math.max(0,Number(trip.budget)||0)/count;
+    const rank=(a,b)=>{
+      const style= (weights[b[2]]||1)-(weights[a[2]]||1);
+      if(style)return style;
+      if(trip.travelStyle==="budget")return (Number(a[4])||0)-(Number(b[4])||0);
+      return String(a[3]||"").localeCompare(String(b[3]||""));
+    };
+    const fillDay=(day,group)=>{
+      const candidates=group.slice().sort(rank);
+      let spend=0,minutes=0;
+      candidates.forEach(place=>{
+        if(day.activities.length>=5)return;
+        const duration=dayTools.defaultFor(place[2]),cost=Math.max(0,Number(place[4])||0);
+        if(minutes+duration>480)return;
+        if(dailyBudget>0&&spend+cost>dailyBudget&&day.activities.length>0)return;
+        day.activities.push(makeActivity(place,days.indexOf(day)));
+        spend+=cost;minutes+=duration;
+      });
+      if(!day.activities.length&&candidates.length)day.activities.push(makeActivity(candidates[0],days.indexOf(day)));
+    };
+    if(!data){
+      days.forEach((day,i)=>fillDay(day,places.filter((_,n)=>n%count===i)));
+      return days;
+    }
     const located=places.filter(p=>Number.isFinite(Number(p[5]))&&Number.isFinite(Number(p[6])));
     if(!located.length)return days;
     const distance=(a,b)=>{const rad=n=>n*Math.PI/180,R=6371,dLat=rad(b[0]-a[0]),dLon=rad(b[1]-a[1]),x=Math.sin(dLat/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x));};
@@ -234,7 +266,7 @@
       located.forEach(p=>{let best=0,bestD=Infinity;centers.forEach((c,i)=>{const d=distance([p[5],p[6]],c);if(d<bestD){bestD=d;best=i;}});groups[best].push(p);});
       centers=groups.map((g,i)=>g.length?[g.reduce((n,p)=>n+Number(p[5]),0)/g.length,g.reduce((n,p)=>n+Number(p[6]),0)/g.length]:centers[i]);
     }
-    groups.forEach((group,i)=>{group.sort((a,b)=>String(a[3]||"").localeCompare(String(b[3]||"")));group.slice(0,5).forEach(p=>days[i].activities.push(makeActivity(p,i)));});
+    groups.forEach((group,i)=>fillDay(days[i],group));
     return days;
   }
   function toast(message){
@@ -710,18 +742,9 @@
   }
   async function smartBuild(){
     if(!updateTripFromForm())return;
-    const endpoint=window.TRAVLZI_CONFIG&&window.TRAVLZI_CONFIG.aiEndpoint;
-    if(endpoint){
-      try{
-        const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({destination:state.trip.destination,origin:state.trip.origin,startDate:state.trip.startDate,endDate:state.trip.endDate,travellers:state.trip.travellers,style:state.trip.travelStyle,budgetPerPerson:state.trip.budget})});
-        if(!response.ok)throw new Error("Planner service returned "+response.status);
-        const data=await response.json();
-        if(Array.isArray(data.days)&&data.days.length){state.trip.days=data.days;dayTools.normalise(state.trip);render();save(true);toast("Your personalised itinerary is ready.");return;}
-      }catch(error){console.warn("AI itinerary endpoint unavailable; using local starter plan.",error);}
-    }
     state.trip.days=buildDays(state.trip);state.trip.ideas=[];state.customCenter=null;
     render();save(true);await resolveDestinationMapCenter();
-    toast("A starter itinerary is ready. Add, remove and personalise your stops.");
+    toast("Your dynamic itinerary is ready. Adjust your stops any time.");
   }
   function suggestTweak(){
     const ideas=[
