@@ -2172,7 +2172,7 @@
     const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="travlzi-"+state.trip.destination.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-trip.json";a.click();URL.revokeObjectURL(url);toast("Trip exported as JSON.");
   }
   async function discoverOpenStreetMapPlaces(destination){
-    const clean=String(destination||"").trim().replace(/[^\\p{L}\\p{N} .'-]/gu,"").slice(0,80);
+    const clean=String(destination||"").trim().replace(/[^a-zA-Z0-9 -]/g,"").slice(0,80);
     if(!clean)return null;
     const cacheKey="travlzi.osm.places.v1."+clean.toLowerCase();
     try{
@@ -2181,13 +2181,7 @@
         return {name:clean,lat:cached.lat,lon:cached.lon,places:cached.places};
       }
     }catch(error){}
-    const escaped=clean.replace(/[.*+?^${}()|[\\]\\\\]/g,"\\\\  async function smartBuild(){
-    if(!updateTripFromForm())return;
-    state.trip.days=buildDays(state.trip);state.trip.ideas=[];state.customCenter=null;
-    render();save(true);await resolveDestinationMapCenter();
-    toast("Your dynamic itinerary is ready. Adjust your stops any time.");
-  }");
-    const query='[out:json][timeout:25];area["name"~"^'+escaped+'$",i]["boundary"="administrative"]["admin_level"~"8|9|10"]->.city;(nwr(area.city)["tourism"~"attraction|museum|viewpoint|zoo|theme_park"];nwr(area.city)["historic"];nwr(area.city)["leisure"~"park|garden"];nwr(area.city)["amenity"~"place_of_worship|marketplace"];);out center tags 80;';
+    const query='[out:json][timeout:25];area["name"~"^'+clean+'$",i]["boundary"="administrative"]["admin_level"~"8|9|10"]->.city;(nwr(area.city)["tourism"~"attraction|museum|viewpoint|zoo|theme_park"];nwr(area.city)["historic"];nwr(area.city)["leisure"~"park|garden"];nwr(area.city)["amenity"~"place_of_worship|marketplace"];);out center tags 80;';
     const endpoint=(window.TRAVLZI_CONFIG&&window.TRAVLZI_CONFIG.placesEndpoint)||"https://overpass.private.coffee/api/interpreter";
     const response=await fetch(endpoint+"?data="+encodeURIComponent(query),{headers:{Accept:"application/json"}});
     if(!response.ok)throw new Error("OpenStreetMap lookup returned "+response.status);
