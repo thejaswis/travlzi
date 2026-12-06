@@ -17,7 +17,8 @@ After Amplify creates the hosting URL, add that exact HTTPS origin to the API's 
 ## Trip planner features
 
 - Build a day-by-day starter itinerary from a destination and date range.
-- Keep activities assigned to their day; individual stops cannot be dragged to another day.
+- Reorder activities within a day, or move a complete activity to any other day using its “Move complete activity to…” control or drag-and-drop.
+- A cross-day move preserves the activity's notes, time, duration, cost, location, map coordinates and other saved fields; it moves the activity rather than swapping whole-day plans.
 - Swap entire day plans with the previous or next day using the day arrows.
 - Add an activity directly to a specific day, edit its time and estimated duration, or remove it from that day.
 - See the automatically updated estimated time total for each day. Older saved activities receive sensible category-based duration estimates.
