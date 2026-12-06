@@ -1627,19 +1627,7 @@
     if(key.includes("pondicherry")||key.includes("puducherry"))return "pondicherry";
     return Object.keys(destinations).find(k=>key===k||key.includes(k)||destinations[k].name.toLowerCase()===key)||null;
   }
-  function customPlaces(destination){
-    const name=String(destination||"your destination").trim();
-    return [
-      ["Explore "+name+" town centre","Start with a gentle walk through the main streets and get your bearings.","Attraction","09:00",0],
-      ["Visit a local landmark","Choose a well-known landmark or heritage site that interests you.","Culture","10:30",0],
-      ["Regional food stop","Try a local breakfast or a popular regional dish.","Food","12:30",500],
-      ["Discover a local market","Browse everyday markets, crafts and local produce.","Culture","15:00",0],
-      ["A relaxed neighbourhood walk","Explore a nearby neighbourhood at an unhurried pace.","Nature","16:30",0],
-      ["Local dinner","Finish the day with a local restaurant or café.","Food","19:00",700],
-      ["Optional day trip","Add a nearby town, nature spot or experience after checking travel time.","Attraction","09:00",0],
-      ["Free time","Leave a little room for rest and spontaneous discoveries.","Free time","16:00",0]
-    ];
-  }
+  function customPlaces(){return [];}
   const dayTools={defaults:{Food:60,Transport:45,Stay:30,Nature:90,Culture:90,Attraction:90,"Free time":60},defaultFor(c){return this.defaults[c]||90;},format(n){n=Math.max(0,Math.round(Number(n)||0));const h=Math.floor(n/60),m=n%60;return h?(m?h+"h "+m+"m":h+"h"):m+"m";},normalise(trip){(trip.days||[]).forEach((d,i)=>{if(!Array.isArray(d.activities))d.activities=[];d.activities.forEach(a=>{const n=Number(a.durationMinutes);a.durationMinutes=Number.isFinite(n)&&n>=15?Math.min(720,Math.round(n/15)*15):this.defaultFor(a.category);a.day=i;});});(trip.ideas||[]).forEach(a=>{const n=Number(a.durationMinutes);a.durationMinutes=Number.isFinite(n)&&n>=15?Math.min(720,Math.round(n/15)*15):this.defaultFor(a.category);a.day=-1;});return trip;},total(d){return (d.activities||[]).reduce((n,a)=>n+(Number(a.durationMinutes)||this.defaultFor(a.category)),0);}};
   function makeActivity(place,dayIndex){
     return {id:uid(),name:place[0],note:place[1],category:place[2],time:place[3],cost:place[4],costKnown:place[7]!==false,lat:place[5],lon:place[6],durationMinutes:dayTools.defaultFor(place[2]),day:dayIndex};
@@ -2215,7 +2203,7 @@
     }
     state.trip.days=buildDays(state.trip);state.trip.ideas=[];state.customCenter=null;
     render();save(true);await resolveDestinationMapCenter();
-    toast(discovered?"Found real places from OpenStreetMap. Check local hours and prices before you go.":(tripKey(state.trip.destination)?"Your destination itinerary is ready. Adjust your stops any time.":"A starter plan is ready; live place discovery may be unavailable. Add or edit local stops."));
+    toast(discovered?"Found real places from OpenStreetMap. Check local hours and prices before you go.":(tripKey(state.trip.destination)?"Your destination itinerary is ready. Adjust your stops any time.":"No verified places were found for this destination. Try another spelling or add stops manually."));
   }
   function suggestTweak(){
     const ideas=[
