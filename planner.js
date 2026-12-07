@@ -2044,7 +2044,7 @@
     $("library-count").textContent=totalSuggestions+" extra ideas across "+state.trip.days.length+" days";
     if(!totalSuggestions){
       const empty=document.createElement("p");empty.className="empty-state";
-      empty.textContent=tripKey(state.trip.destination)?"No additional nearby ideas match the current route and available time. Try a different category or remove a stop to make room.":"Route-based suggestions need a mapped destination. Choose a supported destination to see nearby, day-specific options.";
+      empty.textContent=tripKey(state.trip.destination)?"You’ve explored all the extra places currently in our "+state.trip.destination+" guide. We’re growing this collection with more locally relevant ideas — no filler recommendations.":"We don’t have a curated activity library for this custom destination yet. Add places you discover and keep them in your trip ideas.";
       host.append(empty);
     }
   }
