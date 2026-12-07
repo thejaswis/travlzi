@@ -1773,20 +1773,11 @@
     if(idea){
       const match=bestDayForPlace([activity.name,activity.note,activity.category,activity.time,activity.cost,activity.lat,activity.lon]);
       if(match){const add=document.createElement("button");add.type="button";add.className="idea-add";add.textContent=t("addToDay")+" · "+t("day")+" "+(match.index+1);add.addEventListener("click",()=>moveIdeaToDay(activity.id,match.index));meta.append(add);}
-      const move=document.createElement("select");move.className="activity-move";move.setAttribute("aria-label","Move "+activity.name);move.title="Move this idea to a day";
-      const prompt=document.createElement("option");prompt.value="";prompt.textContent="Move to day…";move.append(prompt);
-      state.trip.days.forEach((day,index)=>{const option=document.createElement("option");option.value="day:"+index;option.textContent="Day "+(index+1);move.append(option);});
-      move.addEventListener("change",()=>{if(move.value.startsWith("day:"))moveActivityToContainer(activity.id,true,"day",Number(move.value.slice(4)));move.value="";});
-      meta.append(move);card.append(time,info,meta);return card;
+      card.append(time,info,meta);return card;
     }
     const edit=document.createElement("button");edit.type="button";edit.className="activity-edit";edit.textContent=t("edit");edit.addEventListener("click",()=>openEditDialog(activity));
     const remove=document.createElement("button");remove.type="button";remove.className="activity-remove";remove.textContent="×";remove.setAttribute("aria-label",t("remove")+" "+activity.name);remove.addEventListener("click",()=>removeActivity(activity.id));
-    const move=document.createElement("select");move.className="activity-move";move.setAttribute("aria-label","Move "+activity.name);move.title="Move this activity";
-    const prompt=document.createElement("option");prompt.value="";prompt.textContent="Move to…";move.append(prompt);
-    const ideasOption=document.createElement("option");ideasOption.value="ideas";ideasOption.textContent="Unscheduled ideas";move.append(ideasOption);
-    state.trip.days.forEach((day,index)=>{const option=document.createElement("option");option.value="day:"+index;option.textContent="Day "+(index+1);move.append(option);});
-    move.addEventListener("change",()=>{const value=move.value;if(value==="ideas")moveActivityToContainer(activity.id,false,"ideas");else if(value.startsWith("day:"))moveActivityToContainer(activity.id,false,"day",Number(value.slice(4)));move.value="";});
-    meta.append(move,edit,remove);card.append(time,info,meta);return card;
+    meta.append(edit,remove);card.append(time,info,meta);return card;
   }
   function updateDayOptions(select,selected=0){
     select.replaceChildren();
@@ -2039,8 +2030,11 @@
     const points=[];
     items.forEach((a,i)=>{
       const isIdea=a.day===-1;
-      const marker=L.circleMarker([Number(a.lat),Number(a.lon)],{radius:8,color:isIdea?"#b97835":"#087f8c",fillColor:isIdea?"#efb56f":"#43b7a5",fillOpacity:.95,weight:2}).addTo(state.map);
-      marker.bindPopup("<strong>"+escapeHtml(a.name)+"</strong><span>"+(isIdea?"Saved idea":"Day "+(a.day+1)+" · "+escapeHtml(a.time||""))+"</span>");
+      const dayColors=["#087f8c","#7256a8","#d07835","#287c58","#b34c70"];
+      const dayColor=isIdea?"#b97835":dayColors[a.day%dayColors.length];
+      const marker=L.circleMarker([Number(a.lat),Number(a.lon)],{radius:9,color:dayColor,fillColor:dayColor,fillOpacity:.92,weight:2}).addTo(state.map);
+      const endpoint=!isIdea&&a.day===0&&i===0?" · Start":!isIdea&&a.day===state.trip.days.length-1&&i===items.length-1?" · End":"";
+      marker.bindPopup("<strong>"+escapeHtml(a.name)+"</strong><span>"+(isIdea?"Saved idea":"Day "+(a.day+1)+endpoint+" · "+escapeHtml(a.time||""))+"</span>");
       state.markers.push(marker);if(!isIdea)points.push([Number(a.lat),Number(a.lon)]);
     });
     if(points.length>1)state.route=L.polyline(points,{color:"#087f8c",weight:3,opacity:.65,dashArray:"5 7"}).addTo(state.map);
@@ -2265,7 +2259,7 @@
       container.addEventListener("dragend",clearDropStyles);
     });
   }
-  enableActivityDragDrop();
+  // Activities stay within their day; day arrows swap complete day plans.
   $("trip-form").addEventListener("submit",event=>{event.preventDefault();smartBuild();});
   $("expense-form").addEventListener("submit",addExpense);
   $("add-activity-button").addEventListener("click",openDialog);
@@ -2274,7 +2268,7 @@
   $("dialog-close").addEventListener("click",()=>$("activity-dialog").close());
   $("activity-dialog").addEventListener("click",event=>{if(event.target===$("activity-dialog"))$("activity-dialog").close();});
   $("export-button").addEventListener("click",exportTrip);
-  $("print-button").addEventListener("click",()=>window.print());
+
   $("suggest-button").addEventListener("click",suggestTweak);
   $("map-reset").addEventListener("click",()=>{if(state.map)state.map.setView(mapCenter(),mapZoom());});
   $("trip-form").addEventListener("change",()=>{if(updateTripFromForm()){render();save(true);resolveDestinationMapCenter();}});
