@@ -19,7 +19,18 @@
   <header class="planner-header travlzi-header"><a class="brand" href="index.html" aria-label="Travlzi home"><img src="images/travlzi-logo.svg?v=4" alt="Travlzi"></a><button class="travlzi-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button><nav class="travlzi-nav" data-travlzi-nav aria-label="Main navigation"><a href="destinations.html">Explore</a><a href="planner.html" aria-current="page">Plan a trip</a><a href="travel-essentials.html" data-i18n="essentials">Essentials</a><label class="language-control"><span data-i18n="language">Language</span><select id="language-select" aria-label="Choose language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="kn">ಕನ್ನಡ</option><option value="ta">தமிழ்</option><option value="te">తెలుగు</option><option value="ml">മലയാളം</option><option value="mr">मराठी</option><option value="bn">বাংলা</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="ja">日本語</option></select></label><span data-auth-slot></span></nav></header>
 
   <main class="planner-shell">
-    <section class="planner-intro">
+    <section class="destination-story" id="destination-story" hidden aria-labelledby="destination-story-title">
+      <div class="destination-story-image-wrap"><img id="destination-story-image" src="" alt=""></div>
+      <div class="destination-story-copy">
+        <p class="eyebrow" id="destination-story-kicker">A PLACE TO EXPLORE</p>
+        <h1 id="destination-story-title"></h1>
+        <p id="destination-story-description"></p>
+        <p class="destination-story-fact" id="destination-story-fact"></p>
+        <a class="destination-story-back" href="destinations.html">← Explore all destinations</a>
+      </div>
+    </section>
+
+    <section class="planner-intro" id="planner-intro">
       <div><p class="eyebrow" data-i18n="plannerEyebrow">YOUR TRIP, YOUR WAY</p><h1><span data-i18n="introTitle">Make room for</span> <em data-i18n="introEm">the good stuff.</em></h1><p data-i18n="introSub">Build a flexible itinerary, move things around, and see your trip take shape on the map.</p></div>
       <div class="intro-mark" aria-hidden="true">t.</div>
     </section>
