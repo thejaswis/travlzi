@@ -46,14 +46,17 @@
         </fieldset>
         <label class="field"><span id="budget-min-input-label">Minimum budget per person (INR)</span><input id="budget-min" name="budgetMin" type="number" min="0" step="100" value="10000" placeholder="10000" required></label>
         <label class="field"><span id="budget-max-input-label">Maximum budget per person (INR)</span><input id="budget-max" name="budgetMax" type="number" min="0" step="100" value="25000" placeholder="25000" required></label>
-        <fieldset class="component-picker">
-          <legend>Include in my trip</legend>
-          <label><input type="checkbox" id="include-flight" checked> <span>Flights</span></label>
-          <label><input type="checkbox" id="include-hotel" checked> <span>Hotel</span></label>
-          <label><input type="checkbox" id="include-activities" checked> <span>Activities</span></label>
-          <p class="component-estimate" id="component-estimate" aria-live="polite">Estimated selected components: —</p>
-          <p class="component-disclaimer">Illustrative budget split only, not live prices or booking quotes.</p>
-        </fieldset>
+        <details class="component-options">
+          <summary><span>Trip components</span><small>See what’s included in planning</small></summary>
+          <fieldset class="component-picker">
+            <legend>Choose what to plan for</legend>
+            <label class="component-option unavailable"><input type="checkbox" id="include-flight" disabled> <span>Flights <small>Not offered yet</small></span></label>
+            <label class="component-option unavailable"><input type="checkbox" id="include-hotel" disabled> <span>Hotel <small>Not offered yet</small></span></label>
+            <label class="component-option"><input type="checkbox" id="include-activities" checked> <span>Activities &amp; experiences</span></label>
+            <p class="component-estimate" id="component-estimate" aria-live="polite">Activity budget allowance: —</p>
+            <p class="component-disclaimer">Travlzi currently helps plan your itinerary and activities. Flights and hotels are not provided or booked.</p>
+          </fieldset>
+        </details>
         <button class="button button-primary generate-button" type="submit"><span aria-hidden="true">✳</span> <span data-i18n="buildItinerary">Build my itinerary</span></button>
       </form>
       <p class="form-note" data-i18n="formNote">Your plan is saved in this browser. No account needed. You can export it and share the file with your travel group.</p>
@@ -77,7 +80,7 @@
         <div class="section-mini-heading"><div><p class="eyebrow" data-i18n="moveThings">MOVE THINGS AROUND</p><h2 data-i18n="dayByDay">Your day-by-day plan</h2></div></div>
         <div id="days-container" class="days-container" aria-live="polite"></div>
         <section class="library-panel panel" id="activity-library">
-          <div class="library-heading"><div><p class="eyebrow" data-i18n="activityLibraryEyebrow">DON'T MISS A GOOD IDEA</p><h3 data-i18n="activityLibrary">Available activities</h3><p><span data-i18n="libraryFor">Explore ideas for</span> <strong id="library-destination">Goa</strong><span data-i18n="libraryNote">. Removing an activity from your plan won't remove it from this library.</span></p></div><span class="idea-count" id="library-count">0 places</span></div>
+          <div class="library-heading"><div><p class="eyebrow" data-i18n="activityLibraryEyebrow">DON'T MISS A GOOD IDEA</p><h3 data-i18n="activityLibrary">Available activities</h3><p><span data-i18n="libraryFor">Explore ideas for</span> <strong id="library-destination">Goa</strong><span data-i18n="libraryNote">. Add a suggested stop to its day, or replace a stop already in that day.</span></p></div><span class="idea-count" id="library-count">0 places</span></div>
           <div class="library-controls">
             <label class="field library-search"><span data-i18n="searchActivities">Search activities</span><input id="library-search" type="search" placeholder="Search places, food, nature…" data-i18n-placeholder="searchPlaceholder"></label>
             <label class="field"><span data-i18n="filterCategory">Category</span><select id="library-category"><option value="all" data-i18n="allCategories">All categories</option><option value="Attraction" data-i18n="attraction">Attractions</option><option value="Food" data-i18n="food">Food</option><option value="Nature" data-i18n="nature">Nature</option><option value="Culture" data-i18n="culture">Culture</option><option value="Stay" data-i18n="stay">Stay</option><option value="Transport" data-i18n="transport">Transport</option><option value="Free time" data-i18n="freeTime">Free time</option></select></label>
