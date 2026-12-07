@@ -162,3 +162,20 @@
 .interest-picker label{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #e1eae6;border-radius:999px;background:#fff;font-size:.76rem;font-weight:700;color:var(--ink);cursor:pointer}
 .interest-picker input{width:15px;height:15px;min-height:0;accent-color:var(--teal)}
 @media(max-width:560px){.interest-picker{gap:8px;padding:11px}.interest-picker label{font-size:.7rem;padding:6px 8px}}
+
+/* Traveller-aware itinerary preferences */
+.traveller-picker{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:10px 17px;margin:0;padding:13px 15px;border:1px solid #dbe6e2;border-radius:11px;background:#fbfdfc}
+.traveller-picker legend{padding:0 6px;font-size:.73rem;font-weight:800;color:#486166}
+.traveller-picker legend span{font-size:.62rem;font-weight:600;color:#83938e;margin-left:5px}
+.traveller-picker label{display:inline-flex;align-items:center;gap:6px;font-size:.73rem;font-weight:700;color:var(--ink);cursor:pointer}
+.traveller-picker input{width:15px;height:15px;min-height:0;accent-color:var(--teal)}
+.itinerary-refresh-bar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 15px;padding:15px 17px;border:1px solid #dceae4;border-radius:13px;background:#f2f8f5}
+.itinerary-refresh-bar>div:first-child{display:grid;gap:3px}
+.itinerary-refresh-bar strong{font:800 .84rem var(--font-head)}
+.itinerary-refresh-bar span{font-size:.66rem;color:var(--muted);line-height:1.5}
+.itinerary-refresh-actions{display:flex;gap:8px;flex:0 0 auto}
+.itinerary-refresh-actions .button{min-height:38px;padding:8px 12px;font-size:.68rem}
+.day-change-button{border:1px solid #d9e7e1;background:#fff;color:#23656a;border-radius:7px;padding:7px 9px;font-size:.62rem;font-weight:800;white-space:nowrap}
+.day-change-button:hover{background:#edf8f4;border-color:#a9d4c7}
+@media(max-width:800px){.itinerary-refresh-bar{align-items:flex-start;flex-direction:column}.itinerary-refresh-actions{width:100%}.itinerary-refresh-actions .button{flex:1}}
+@media(max-width:560px){.traveller-picker{gap:9px 12px;padding:11px}.traveller-picker label{font-size:.68rem}.itinerary-refresh-actions{flex-direction:column}.day-change-button{font-size:.58rem;padding:7px}}
