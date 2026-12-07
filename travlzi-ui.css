@@ -86,7 +86,7 @@ body{background:var(--cream)}
 
 /* Destination inspiration circles */
 .inspiration-note{display:inline-block;margin-top:10px;color:#9a755d;font:italic 1rem Georgia,serif}
-.destinations-section .destination-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,3vw,42px);max-width:1050px;margin-inline:auto}
+.destinations-section .destination-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(18px,3vw,42px);max-width:1050px;margin-inline:auto}
 .destinations-section .destination-card{background:transparent;border:0;box-shadow:none;overflow:visible;text-align:center}
 .destinations-section .destination-card:hover{transform:translateY(-5px);box-shadow:none}
 .destinations-section .destination-photo-wrap{width:clamp(150px,18vw,220px);height:auto;aspect-ratio:1;border-radius:50%;margin:0 auto 18px;overflow:hidden;box-shadow:0 14px 35px rgba(23,59,61,.12)}
@@ -99,7 +99,7 @@ body{background:var(--cream)}
 @media(max-width:760px){.destinations-section .destination-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}.destinations-section .destination-photo-wrap{width:min(38vw,190px)}}
 
 /* Clickable circular destination inspiration cards */
-.destination-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,3vw,34px);align-items:start}
+.destination-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(16px,3vw,34px);align-items:start}
 .destination-orbit-card{position:relative;display:block;aspect-ratio:1/1;border-radius:50%;overflow:hidden;background:#dcebe7;isolation:isolate;box-shadow:0 14px 34px rgba(21,67,71,.12);transition:transform .25s,box-shadow .25s}
 .destination-orbit-card:hover,.destination-orbit-card:focus-visible{transform:translateY(-7px) scale(1.025);box-shadow:0 20px 42px rgba(21,67,71,.2);outline:3px solid #a9ded4;outline-offset:4px}
 .destination-orbit-image,.destination-orbit-shade{position:absolute;inset:0;width:100%;height:100%}.destination-orbit-image{object-fit:cover;transition:transform .5s}.destination-orbit-card:hover .destination-orbit-image{transform:scale(1.09)}
