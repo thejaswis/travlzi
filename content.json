@@ -23,6 +23,14 @@
       "image": "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=900&q=85"
     },
     {
+      "name": "Tokyo",
+      "country": "Japan",
+      "tag": "City lights & culture",
+      "description": "Neon-lit neighbourhoods, peaceful gardens, tiny ramen counters and a city that never runs out of surprises.",
+      "image": "https://images.unsplash.com/photo-1540959733332-eab4deaea20e?auto=format&fit=crop&w=1000&q=85",
+      "detailsUrl": "destination.html?destination=tokyo"
+    },
+    {
       "name": "Kyoto",
       "country": "Japan",
       "tag": "Culture & calm",
