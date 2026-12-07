@@ -81,6 +81,57 @@ function renderDestinations() {
     grid.append(card);
   });
 }
+
+const HERO_FALLBACK_IMAGE = "https://images.unsplash.com/photo-1500530850857-b586d89ba3ee?auto=format&fit=crop&w=2200&q=85";
+let heroSlideTimer = null;
+function initHeroSlideshow(pageContent) {
+  const front = byId("hero-image");
+  const back = byId("hero-image-next");
+  if (!front || !back) return;
+  if (heroSlideTimer) window.clearInterval(heroSlideTimer);
+  const imageList = (pageContent.destinations || fallbackContent.destinations || [])
+    .map(item => item && item.image)
+    .filter(url => typeof url === "string" && /^https:\/\/images\.unsplash\.com\//.test(url));
+  const slides = [...new Set([HERO_FALLBACK_IMAGE, ...imageList])];
+  front.src = HERO_FALLBACK_IMAGE;
+  front.classList.remove("is-hidden");
+  front.classList.add("is-visible");
+  back.classList.remove("is-visible");
+  back.classList.add("is-hidden");
+  let current = 0;
+  let showingFront = true;
+  let busy = false;
+  const showNext = () => {
+    if (busy || slides.length < 2 || document.hidden) return;
+    busy = true;
+    let attempts = 0;
+    const trySlide = () => {
+      current = (current + 1) % slides.length;
+      const url = slides[current];
+      const preload = new Image();
+      preload.onload = () => {
+        const incoming = showingFront ? back : front;
+        const outgoing = showingFront ? front : back;
+        incoming.src = url;
+        incoming.classList.remove("is-hidden");
+        incoming.classList.add("is-visible");
+        outgoing.classList.remove("is-visible");
+        outgoing.classList.add("is-hidden");
+        showingFront = !showingFront;
+        busy = false;
+      };
+      preload.onerror = () => {
+        attempts += 1;
+        if (attempts >= slides.length - 1) { busy = false; return; }
+        trySlide();
+      };
+      preload.src = url;
+    };
+    trySlide();
+  };
+  heroSlideTimer = window.setInterval(showNext, 7000);
+}
+
 function applyContent() {
   const heroTitle = safeText(content.heroTitle || fallbackContent.heroTitle);
   const splitAt = heroTitle.indexOf(". ");
@@ -89,7 +140,8 @@ function applyContent() {
     ? escapeTitle(heroTitle.slice(0, splitAt + 1)) + "<br><em>" + escapeTitle(heroTitle.slice(splitAt + 2)) + "</em>"
     : escapeTitle(heroTitle);
   byId("hero-subtitle").textContent = safeText(content.heroSubtitle || fallbackContent.heroSubtitle);
-  byId("hero-image").src = content.heroImage || fallbackContent.heroImage;
+  initHeroSlideshow(content);
+
   byId("approach-image").src = content.approachImage || fallbackContent.approachImage;
   byId("founder-name").textContent = safeText(content.founderName || fallbackContent.founderName) + ".";
   byId("founder-bio").textContent = safeText(content.founderBio || fallbackContent.founderBio);
