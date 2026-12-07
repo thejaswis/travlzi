@@ -105,6 +105,7 @@
     status("");
     loadProfile();
     loadTrips();
+    window.dispatchEvent(new CustomEvent("travlzi:auth-changed"));
   }
   async function loadProfile() {
     try {
@@ -280,6 +281,12 @@
     status("You have signed out.");
   });
 
+  window.addEventListener("travlzi:auth-changed", event => {
+    if (event.detail?.signedOut) {
+      showForm("signin-form");
+      status("You have signed out.");
+    }
+  });
   if (!configured) status("Account service will be available after the AWS stack is deployed.");
   if (accessToken() && configured) showProfile();
   else showForm("signup-form");
