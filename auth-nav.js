@@ -36,5 +36,11 @@ document.addEventListener("click",e=>{const wrap=e.target.closest(".travlzi-auth
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){const m=slot.querySelector(".travlzi-profile-menu");if(m)m.hidden=true;slot.querySelector(".travlzi-profile-button")?.setAttribute("aria-expanded","false");}});
 document.querySelector(".travlzi-menu-toggle")?.addEventListener("click",()=>{const open=nav.classList.toggle("open");document.querySelector(".travlzi-menu-toggle").setAttribute("aria-expanded",String(open));});
 nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{nav.classList.remove("open");document.querySelector(".travlzi-menu-toggle")?.setAttribute("aria-expanded","false");}));
-window.addEventListener("travlzi:auth-changed",()=>render(claims().name||claims().email?.split("@")[0]||"My profile"));
+window.addEventListener("travlzi:auth-changed",()=>{
+ const fallback=claims().name||claims().email?.split("@")[0]||"My profile";
+ render(fallback);
+ if(token())fetch(API+"/api/profile",{headers:{Authorization:"Bearer "+token()}})
+  .then(r=>r.ok?r.json():null).then(data=>{if(token())render(data?.profile?.displayName||fallback);})
+  .catch(()=>{});
+});
 })();
