@@ -41,7 +41,7 @@ function setContactLinks() {
     emailLink.href = "mailto:" + email;
     emailLink.textContent = "Or send an email ↗";
   } else {
-    emailLink.href = "mailto:hello@travlzi.com";
+    emailLink.href = "mailto:supporttravlzi@amazon.com";
   }
   if (number && email) hint.textContent = "We'd love to hear what kind of trip you're dreaming of.";
   else if (number && !email) hint.textContent = "WhatsApp is ready. Add an email in content.json if you'd like to offer email contact too.";
