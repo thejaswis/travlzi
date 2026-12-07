@@ -2447,16 +2447,26 @@
       story.hidden=false;
       genericIntro.hidden=true;
       document.title="Plan your "+name+" trip — Travlzi";
-      if(String(state.trip.destination||"").toLowerCase()!==name.toLowerCase()){
-        state.trip.destination=name;
-        state.trip.days=buildDays(state.trip);
-        state.trip.ideas=[];
-        setFormFromTrip();
-        render();
-        save(true);
-        resolveDestinationMapCenter();
-      }else{
-        $("destination").value=name;
+      state.trip.destination=name;
+      state.trip.days=[];
+      state.trip.ideas=[];
+      setFormFromTrip();
+      const normalized=name.trim().toLowerCase();
+      if(!tripKey(name)&&!discoveredDestinations[normalized]){
+        toast("Finding real places for "+name+"…");
+        try{
+          const discovered=await discoverOpenStreetMapPlaces(name);
+          if(discovered)discoveredDestinations[normalized]=discovered;
+        }catch(discoveryError){
+          console.info("Live place discovery was unavailable for "+name,discoveryError);
+        }
+      }
+      state.trip.days=buildDays(state.trip);
+      render();
+      save(true);
+      resolveDestinationMapCenter();
+      if(!state.trip.days.some(day=>day.activities.length)){
+        toast("Your "+name+" plan is ready to customise. No verified place list was available yet, so you can add stops manually.");
       }
     }catch(error){
       console.info("Could not load the destination introduction.",error);
