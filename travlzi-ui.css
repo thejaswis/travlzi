@@ -81,3 +81,5 @@ body{background:var(--cream)}
 .account-panel-heading h2{letter-spacing:-.045em}
 .account-privacy{line-height:1.75}
 @media(max-width:760px){.travlzi-nav{max-height:calc(100vh - 70px);overflow:auto}}
+
+/* Shared navigation and profile menu styling. */
