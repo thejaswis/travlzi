@@ -109,19 +109,7 @@ async function loadContent() {
   applyContent();
 }
 
-const menuToggle = byId("menu-toggle");
-const navLinks = byId("nav-links");
-menuToggle.addEventListener("click", () => {
-  const isOpen = navLinks.classList.toggle("open");
-  menuToggle.setAttribute("aria-expanded", String(isOpen));
-  menuToggle.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
-});
-navLinks.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
-  navLinks.classList.remove("open");
-  menuToggle.setAttribute("aria-expanded", "false");
-}));
-
-const launcher = byId("chat-launcher");
+// Shared responsive navigation and account state are handled by auth-nav.js.\n\nconst launcher = byId("chat-launcher");
 const panel = byId("chat-panel");
 function toggleChat(force) {
   const shouldOpen = typeof force === "boolean" ? force : panel.hidden;
