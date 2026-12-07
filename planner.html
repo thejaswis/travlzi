@@ -33,6 +33,18 @@
         <label class="field"><span data-i18n="endDate">End date</span><input id="end-date" name="endDate" type="date" required></label>
         <label class="field"><span data-i18n="travellers">Travellers</span><select id="travellers" name="travellers"><option value="1">1 traveller</option><option value="2" selected>2 travellers</option><option value="3">3 travellers</option><option value="4">4 travellers</option><option value="5">5 travellers</option><option value="6">6 travellers</option><option value="7">7+ travellers</option></select></label>
         <label class="field"><span data-i18n="travelStyle">Travel style</span><select id="travel-style" name="travelStyle"><option value="balanced" data-i18n="balancedStyle">A bit of everything</option><option value="relaxed" data-i18n="relaxedStyle">Slow &amp; relaxed</option><option value="adventure" data-i18n="adventureStyle">Adventure</option><option value="culture" data-i18n="cultureStyle">Culture &amp; food</option><option value="family" data-i18n="familyStyle">Family friendly</option><option value="budget" data-i18n="budgetStyle">Budget conscious</option></select></label>
+        <label class="field"><span>Who are you travelling with?</span><select id="travel-party" name="travelParty"><option value="mixed">A mix of travellers</option><option value="couple">Couple</option><option value="kids">With kids</option><option value="parents">With parents</option><option value="multigen">Parents + kids</option><option value="friends">Friends / group</option><option value="solo">Solo</option></select></label>
+        <fieldset class="interest-picker">
+          <legend>What do you love doing? <small>Choose any that fit</small></legend>
+          <label><input type="checkbox" name="trip-interest" value="foodie"><span>Foodie</span></label>
+          <label><input type="checkbox" name="trip-interest" value="trekking"><span>Trekking &amp; easy hikes</span></label>
+          <label><input type="checkbox" name="trip-interest" value="culture"><span>Culture &amp; heritage</span></label>
+          <label><input type="checkbox" name="trip-interest" value="nature"><span>Nature &amp; scenic spots</span></label>
+          <label><input type="checkbox" name="trip-interest" value="wildlife"><span>Wildlife</span></label>
+          <label><input type="checkbox" name="trip-interest" value="shopping"><span>Shopping &amp; markets</span></label>
+          <label><input type="checkbox" name="trip-interest" value="photography"><span>Photography</span></label>
+          <label><input type="checkbox" name="trip-interest" value="beaches"><span>Beaches</span></label>
+        </fieldset>
         <label class="field"><span id="budget-min-input-label">Minimum budget per person (INR)</span><input id="budget-min" name="budgetMin" type="number" min="0" step="100" value="10000" placeholder="10000" required></label>
         <label class="field"><span id="budget-max-input-label">Maximum budget per person (INR)</span><input id="budget-max" name="budgetMax" type="number" min="0" step="100" value="25000" placeholder="25000" required></label>
         <fieldset class="component-picker">
