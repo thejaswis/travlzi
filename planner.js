@@ -1645,7 +1645,7 @@
   function makeActivity(place,dayIndex){
     return {id:uid(),name:place[0],note:place[1],category:place[2],time:place[3],cost:place[4],costKnown:place[7]!==false,lat:place[5],lon:place[6],durationMinutes:dayTools.defaultFor(place[2]),day:dayIndex};
   }
-  function buildDays(trip){
+  function buildDays(trip,surprise=false){
     const count=Math.max(1,Math.min(14,Math.round((new Date(trip.endDate+"T12:00:00")-new Date(trip.startDate+"T12:00:00"))/86400000)+1));
     const key=tripKey(trip.destination),normalized=String(trip.destination||"").trim().toLowerCase();let data=key?destinations[key]:(discoveredDestinations[normalized]||null);if(!data&&!key){try{const cached=JSON.parse(localStorage.getItem("travlzi.osm.places.v1."+normalized)||"null");if(cached&&Array.isArray(cached.places)&&cached.places.length){data=cached;discoveredDestinations[normalized]=cached;}}catch(error){}}const places=data?data.places:customPlaces(trip.destination);
     const days=Array.from({length:count},(_,i)=>({date:addDays(trip.startDate,i),activities:[]}));
@@ -1703,8 +1703,8 @@
     }
     const dailyBudget=Math.max(0,Number(trip.budget)||0)/count;
     const rank=(a,b)=>{
-      const fit=fitScore(b)-fitScore(a);
-      if(fit)return fit;
+      const fit=(fitScore(b)-fitScore(a))+(surprise?(Math.random()-.5)*3:0);
+      if(Math.abs(fit)>.1)return fit;
       if(trip.travelStyle==="budget")return (Number(a[4])||0)-(Number(b[4])||0);
       return String(a[3]||"").localeCompare(String(b[3]||""));
     };
@@ -1919,7 +1919,7 @@
       const count=document.createElement("span");count.className="day-count";count.textContent=day.activities.length+" "+(day.activities.length===1?t("stop"):t("stops"));
       const total=document.createElement("span");total.className="day-time-total";total.textContent=t("estimatedDayTime")+": "+dayTools.format(dayTools.total(day));detail.append(count,total);
       const controls=document.createElement("div");controls.className="day-heading-controls";
-      const add=document.createElement("button");add.type="button";add.className="day-add-button";add.textContent=t("addToThisDay");add.addEventListener("click",()=>openDialog(index));controls.append(add);
+      const add=document.createElement("button");add.type="button";add.className="day-add-button";add.textContent=t("addToThisDay");add.addEventListener("click",()=>openDialog(index));controls.append(add);const change=document.createElement("button");change.type="button";change.className="day-change-button";change.textContent="↻ Change this day";change.addEventListener("click",()=>refreshDay(index));controls.append(change);
       const up=document.createElement("button");up.type="button";up.className="day-swap-button";up.textContent="↑";up.disabled=index===0;up.title=t("swapFullDay")+" with previous day";up.setAttribute("aria-label",up.title);up.addEventListener("click",()=>swapDayPlan(index,-1));controls.append(up);
       const down=document.createElement("button");down.type="button";down.className="day-swap-button";down.textContent="↓";down.disabled=index===state.trip.days.length-1;down.title=t("swapFullDay")+" with next day";down.setAttribute("aria-label",down.title);down.addEventListener("click",()=>swapDayPlan(index,1));controls.append(down);
       head.append(left,detail,controls);
@@ -1994,7 +1994,10 @@
     const plannedPerPerson=scheduledActivities.reduce((sum,a)=>sum+(Number(a.cost)||0),0);
     const groupSpend=plannedPerPerson*(Number(tTrip.travellers)||1),remaining=budgetPerPerson-plannedPerPerson;
     $("trip-title").textContent=tTrip.destination+" getaway";
-    $("trip-subtitle").textContent=days+" "+(days===1?t("day"):t("daysUnit"))+" · "+tTrip.travellers+" "+t("travellersUnit")+" · "+t("from")+" "+(tTrip.origin||"your city");
+    const partyNames={mixed:"Everyone",parents:"With parents",kids:"With kids",multigen:"Parents + kids",couple:"Couple-friendly",friends:"Friends & groups",solo:"Solo"};
+    const interestNames={foodie:"Foodie",trekking:"Trekking",culture:"Culture",nature:"Nature",wildlife:"Wildlife",shopping:"Shopping",photography:"Photography",beaches:"Beaches"};
+    const preferenceSummary=[partyNames[tTrip.travelParty||"mixed"]||"Everyone",...(tTrip.interests||[]).map(value=>interestNames[value]||value)].join(" · ");
+    $("trip-subtitle").textContent=days+" "+(days===1?t("day"):t("daysUnit"))+" · "+tTrip.travellers+" "+t("travellersUnit")+" · "+t("from")+" "+(tTrip.origin||"your city")+" · "+preferenceSummary;
     $("stat-days").textContent=days+" "+(days===1?t("day"):t("daysUnit"));$("stat-stops").textContent=stops+" "+t("stops");$("stat-budget").textContent=money(budgetMinPerPerson)+"–"+money(budgetPerPerson);$("stat-pace").textContent=styleLabel(tTrip.travelStyle);
     $("budget-total").textContent=money(groupBudget);
     $("budget-progress-text").textContent=money(groupSpend)+" / "+money(groupBudget);
@@ -2252,6 +2255,20 @@
     try{localStorage.setItem(cacheKey,JSON.stringify({...result,savedAt:Date.now()}));}catch(error){}
     return result;
   }
+  function refreshTrip(surprise=false){
+    if(!updateTripFromForm())return;
+    state.trip.days=buildDays(state.trip,surprise);
+    render();save(true);
+    toast(surprise?"A fresh combination of places is ready.":"Your itinerary has been refreshed around your preferences.");
+  }
+  function refreshDay(dayIndex){
+    if(!state.trip.days[dayIndex])return;
+    const rebuilt=buildDays(state.trip,true),used=new Set(state.trip.days.flatMap((day,index)=>index===dayIndex?[]:day.activities.map(activity=>String(activity.name||"").toLowerCase())));
+    const replacement=(rebuilt[dayIndex]?.activities||[]).filter(activity=>!used.has(String(activity.name||"").toLowerCase()));
+    if(!replacement.length){toast("No unused curated alternatives fit this day yet. Add ideas from the activity library.");return;}
+    state.trip.days[dayIndex].activities=replacement;replacement.forEach(activity=>activity.day=dayIndex);
+    render();save(true);toast("Day "+(dayIndex+1)+" has been refreshed.");
+  }
   async function smartBuild(){
     if(!updateTripFromForm())return;
     const normalized=String(state.trip.destination||"").trim().toLowerCase();
@@ -2336,10 +2353,15 @@
   $("dialog-close").addEventListener("click",()=>$("activity-dialog").close());
   $("activity-dialog").addEventListener("click",event=>{if(event.target===$("activity-dialog"))$("activity-dialog").close();});
   $("export-button").addEventListener("click",exportTrip);
+  $("regenerate-trip").addEventListener("click",()=>refreshTrip(false));
+  $("surprise-trip").addEventListener("click",()=>refreshTrip(true));
 
   $("suggest-button").addEventListener("click",suggestTweak);
   $("map-reset").addEventListener("click",()=>{if(state.map)state.map.setView(mapCenter(),mapZoom());});
-  $("trip-form").addEventListener("change",()=>{if(updateTripFromForm()){render();save(true);resolveDestinationMapCenter();}});
+  $("trip-form").addEventListener("change",event=>{
+    if(event.target.name==="trip-interest"&&event.target.checked&&document.querySelectorAll('input[name="trip-interest"]:checked').length>3){event.target.checked=false;toast("Choose up to three interests.");}
+    if(updateTripFromForm()){render();save(true);resolveDestinationMapCenter();}
+  });
   $("language-select").addEventListener("change",event=>changeLanguage(event.target.value));
   $("currency-select").addEventListener("change",event=>changeCurrency(event.target.value));
   $("library-search").addEventListener("input",renderLibrary);
