@@ -11,22 +11,11 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="features.css">
+  <link rel="stylesheet" href="travlzi-ui.css">
   <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="index.html" aria-label="Travlzi home"><img class="brand-logo" src="images/travlzi-logo.svg?v=3" alt="Travlzi"></a>
-    <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
-    <nav class="nav-links" id="nav-links" aria-label="Main navigation">
-      <a href="#destinations">Destinations</a>
-      <a href="#approach">Our approach</a>
-      <a href="travel-essentials.html">Travel essentials</a>
-      <a href="planner.html">Trip planner</a>
-      <a href="account.html">My account</a>
-      <a href="#about">About</a>
-      <a class="nav-cta" href="#contact">Plan my trip <span aria-hidden="true">↗</span></a>
-    </nav>
-  </header>
+  <header class="site-header travlzi-header"><a class="brand" href="index.html" aria-label="Travlzi home"><img class="brand-logo" src="images/travlzi-logo.svg?v=4" alt="Travlzi"></a><button class="travlzi-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button><nav class="nav-links travlzi-nav" data-travlzi-nav aria-label="Main navigation"><a href="index.html#destinations">Explore</a><a href="planner.html">Plan a trip</a><a href="travel-essentials.html">Essentials</a><a href="index.html#about">Our story</a><span data-auth-slot></span></nav></header>
 
   <main>
     <section class="hero" id="home">
@@ -127,6 +116,7 @@
     <p class="chat-disclaimer">Quick automated guide · Not an AI travel agent yet</p>
   </section>
 
+  <script src="auth-nav.js" defer></script>
   <script src="script.js" defer></script>
   <script src="features.js" defer></script>
 </body>
