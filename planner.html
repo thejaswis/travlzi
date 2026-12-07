@@ -33,6 +33,17 @@
         <label class="field"><span data-i18n="endDate">End date</span><input id="end-date" name="endDate" type="date" required></label>
         <label class="field"><span data-i18n="travellers">Travellers</span><select id="travellers" name="travellers"><option value="1">1 traveller</option><option value="2" selected>2 travellers</option><option value="3">3 travellers</option><option value="4">4 travellers</option><option value="5">5 travellers</option><option value="6">6 travellers</option><option value="7">7+ travellers</option></select></label>
         <label class="field"><span data-i18n="travelStyle">Travel style</span><select id="travel-style" name="travelStyle"><option value="balanced" data-i18n="balancedStyle">A bit of everything</option><option value="relaxed" data-i18n="relaxedStyle">Slow &amp; relaxed</option><option value="adventure" data-i18n="adventureStyle">Adventure</option><option value="culture" data-i18n="cultureStyle">Culture &amp; food</option><option value="family" data-i18n="familyStyle">Family friendly</option><option value="budget" data-i18n="budgetStyle">Budget conscious</option></select></label>
+        <label class="field"><span>Who is travelling?</span><select id="travel-party" name="travelParty"><option value="mixed">A mix of everyone</option><option value="parents">With parents</option><option value="kids">With kids</option><option value="multigen">Parents + kids</option><option value="couple">Couple-friendly</option><option value="friends">Friends &amp; groups</option><option value="solo">Solo</option></select></label>
+        <fieldset class="traveller-picker"><legend>What do you love? <span>Choose up to 3</span></legend>
+          <label><input type="checkbox" name="trip-interest" value="foodie"><span>🍜 Foodie</span></label>
+          <label><input type="checkbox" name="trip-interest" value="trekking"><span>🥾 Trekking &amp; adventure</span></label>
+          <label><input type="checkbox" name="trip-interest" value="culture"><span>🏛️ Culture &amp; heritage</span></label>
+          <label><input type="checkbox" name="trip-interest" value="nature"><span>🌿 Nature &amp; wildlife</span></label>
+          <label><input type="checkbox" name="trip-interest" value="wildlife"><span>🦋 Wildlife</span></label>
+          <label><input type="checkbox" name="trip-interest" value="photography"><span>📸 Photography</span></label>
+          <label><input type="checkbox" name="trip-interest" value="shopping"><span>🛍️ Shopping &amp; markets</span></label>
+          <label><input type="checkbox" name="trip-interest" value="beaches"><span>🏖️ Beaches &amp; coast</span></label>
+        </fieldset>
         <label class="field"><span>Who are you travelling with?</span><select id="travel-party" name="travelParty"><option value="mixed">A mix of travellers</option><option value="couple">Couple</option><option value="kids">With kids</option><option value="parents">With parents</option><option value="multigen">Parents + kids</option><option value="friends">Friends / group</option><option value="solo">Solo</option></select></label>
         <fieldset class="interest-picker">
           <legend>What do you love doing? <small>Choose any that fit</small></legend>
@@ -65,6 +76,7 @@
       <div class="toolbar-actions"><button class="button button-soft" id="add-activity-button" type="button"><span data-i18n="addActivity">＋ Add activity</span></button><button class="button button-soft" id="export-button" type="button"><span>↓ Export trip · ₹299</span></button></div>
     </section>
 
+    <section class="itinerary-refresh-bar" aria-label="Itinerary options"><div><strong>Make this trip yours</strong><span>Refresh the plan around your traveller type and interests. Your saved preferences stay with this trip.</span></div><div class="itinerary-refresh-actions"><button class="button button-soft" id="regenerate-trip" type="button">↻ Regenerate trip</button><button class="button button-primary" id="surprise-trip" type="button">✦ Surprise me</button></div></section>
     <section class="stats-row" aria-label="Trip summary">
       <article class="stat-card"><span class="stat-icon">◷</span><div><strong id="stat-days">3 days</strong><small data-i18n="tripDuration">Trip duration</small></div></article>
       <article class="stat-card"><span class="stat-icon">⌖</span><div><strong id="stat-stops">6 stops</strong><small data-i18n="plannedActivities">Planned activities</small></div></article>
