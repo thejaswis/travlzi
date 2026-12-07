@@ -1558,6 +1558,16 @@
     $("language-select").value=lang;
     syncCurrencyLabels();
   }
+  function syncComponentEstimate(){
+    const maxBudget=Number(state.trip?.budget)||0;
+    const selected=state.trip?.selectedComponents||{flight:true,hotel:true,activities:true};
+    const shares={flight:0.35,hotel:0.40,activities:0.25};
+    const fraction=Object.keys(shares).filter(key=>selected[key]).reduce((sum,key)=>sum+shares[key],0);
+    const perPerson=maxBudget*fraction;
+    const travellers=Number(state.trip?.travellers)||1;
+    const output=$("component-estimate");
+    if(output)output.textContent="Estimated selected components: "+money(perPerson)+" per person · "+money(perPerson*travellers)+" for "+travellers+" traveller"+(travellers===1?"":"s");
+  }
   function syncCurrencyLabels(){
     const requested=state.trip?.currency||"INR";
     const code=state.currencyRates?.[requested]?requested:"INR";
@@ -1622,7 +1632,7 @@
   }
   function defaultTrip(){
     const start=addDays(iso(today),14),end=addDays(start,2);
-    return {destination:"Goa",origin:"Bengaluru",startDate:start,endDate:end,travellers:2,travelStyle:"balanced",budgetMin:10000,budget:25000,currency:"INR",language:"en",days:[],ideas:[],expenses:[],updatedAt:null};
+    return {destination:"Goa",origin:"Bengaluru",startDate:start,endDate:end,travellers:2,travelStyle:"balanced",budgetMin:10000,budget:25000,selectedComponents:{flight:true,hotel:true,activities:true},currency:"INR",language:"en",days:[],ideas:[],expenses:[],updatedAt:null};
   }
   function tripKey(destination){
     const key=String(destination||"").trim().toLowerCase();
@@ -1709,6 +1719,7 @@
         if(staleGoaPlan){saved.days=buildDays(saved);saved.ideas=[];saved.expenses=[];}
         if(!supportedCurrencies.includes(saved.currency))saved.currency="INR";
         if(!Number.isFinite(Number(saved.budgetMin)))saved.budgetMin=0;
+        if(!saved.selectedComponents||typeof saved.selectedComponents!=="object")saved.selectedComponents={flight:true,hotel:true,activities:true};
         if(!dictionaries[saved.language])saved.language="en";
         if(!Array.isArray(saved.ideas))saved.ideas=[];
          if(!Array.isArray(saved.expenses))saved.expenses=[];
@@ -1723,6 +1734,11 @@
     $("travellers").value=String(t.travellers);$("travel-style").value=t.travelStyle;
     $("budget-min").value=Math.round(fromINR(t.budgetMin||0));
     $("budget-max").value=Math.round(fromINR(t.budget));
+    const components=t.selectedComponents||{flight:true,hotel:true,activities:true};
+    $("include-flight").checked=components.flight!==false;
+    $("include-hotel").checked=components.hotel!==false;
+    $("include-activities").checked=components.activities!==false;
+    syncComponentEstimate();
     if($("currency-select"))$("currency-select").value=t.currency||"INR";
     if($("language-select"))$("language-select").value=t.language||"en";
     syncCurrencyLabels();
@@ -1732,7 +1748,7 @@
     if(!start||!end||end<start){toast("Please choose a valid trip date range.");return false;}
     const minBudget=Number($("budget-min").value)||0,maxBudget=Number($("budget-max").value)||0;
     if(minBudget>maxBudget){toast("Minimum budget cannot be higher than maximum budget.");return false;}
-    const next={destination:$("destination").value.trim(),origin:$("origin").value.trim(),startDate:start,endDate:end,travellers:Number($("travellers").value),travelStyle:$("travel-style").value,budgetMin:toINR(minBudget),budget:toINR(maxBudget),currency:state.trip.currency||"INR",language:state.trip.language||"en",days:state.trip.days,ideas:state.trip.ideas||[],expenses:state.trip.expenses||[],updatedAt:null};
+    const next={destination:$("destination").value.trim(),origin:$("origin").value.trim(),startDate:start,endDate:end,travellers:Number($("travellers").value),travelStyle:$("travel-style").value,budgetMin:toINR(minBudget),budget:toINR(maxBudget),selectedComponents:{flight:$("include-flight").checked,hotel:$("include-hotel").checked,activities:$("include-activities").checked},currency:state.trip.currency||"INR",language:state.trip.language||"en",days:state.trip.days,ideas:state.trip.ideas||[],expenses:state.trip.expenses||[],updatedAt:null};
     if(!next.destination){toast("Add a destination to build your trip.");return false;}
     const oldCount=state.trip.days.length,newCount=Math.min(14,Math.round((new Date(end+"T12:00:00")-new Date(start+"T12:00:00"))/86400000)+1);
     const destinationChanged=next.destination.toLowerCase()!==String(state.trip.destination||"").toLowerCase();
@@ -1928,6 +1944,7 @@
   function renderStats(){
     const tTrip=state.trip,stops=tTrip.days.reduce((sum,d)=>sum+d.activities.length,0),days=tTrip.days.length;
     const budgetMinPerPerson=Number(tTrip.budgetMin)||0,budgetPerPerson=Number(tTrip.budget)||0,groupBudget=budgetPerPerson*(Number(tTrip.travellers)||1);
+    syncComponentEstimate();
     const scheduledActivities=tTrip.days.flatMap(day=>day.activities);
     const plannedPerPerson=scheduledActivities.reduce((sum,a)=>sum+(Number(a.cost)||0),0);
     const groupSpend=plannedPerPerson*(Number(tTrip.travellers)||1),remaining=budgetPerPerson-plannedPerPerson;
