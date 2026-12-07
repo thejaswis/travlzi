@@ -202,3 +202,19 @@
 .library-replace-chooser select{width:100%;min-width:0;border:1px solid #dce8e4;border-radius:7px;padding:7px;background:#fff;color:var(--ink);font-size:.62rem}
 .library-replace-confirm{border:0;border-radius:7px;padding:7px 8px;background:#145b60;color:#fff;font-size:.61rem;font-weight:800}
 @media(max-width:560px){.component-options>summary{padding:11px}.component-options>summary small{font-size:.56rem}.library-item-actions{min-width:105px}.library-item-actions button{font-size:.58rem}}
+
+
+/* Destination-led planner intro */
+.destination-story{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);min-height:390px;margin:0 0 30px;overflow:hidden;border:1px solid #dce9e3;border-radius:22px;background:#eaf4f1;box-shadow:0 14px 40px rgba(18,52,59,.07)}
+.destination-story[hidden]{display:none}
+.destination-story-image-wrap{position:relative;min-height:390px;background:#dcebe7}
+.destination-story-image-wrap:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 65%,rgba(234,244,241,.12))}
+.destination-story-image-wrap img{display:block;width:100%;height:100%;min-height:390px;object-fit:cover}
+.destination-story-copy{align-self:center;padding:clamp(28px,5vw,64px)}
+.destination-story-copy .eyebrow{margin-bottom:14px}
+.destination-story-copy h1{font:750 clamp(2.5rem,5vw,4.4rem)/1.02 Manrope,sans-serif;letter-spacing:-.07em;color:#173b3d;margin:0 0 18px}
+.destination-story-copy h1 em{font:400 1em Georgia,serif;color:#087f8c}
+.destination-story-copy>p:not(.eyebrow){max-width:540px;color:#526d6d;line-height:1.85;font-size:.98rem}
+.destination-story-fact{padding:14px 16px;border-left:3px solid #087f8c;background:rgba(255,255,255,.62);border-radius:0 10px 10px 0;font-size:.82rem!important}
+.destination-story-back{display:inline-block;margin-top:10px;color:#08717a;font-size:.78rem;font-weight:800}
+@media(max-width:760px){.destination-story{grid-template-columns:1fr}.destination-story-image-wrap,.destination-story-image-wrap img{min-height:250px;height:260px}.destination-story-copy{padding:27px 24px 30px}.destination-story-copy h1{font-size:clamp(2.5rem,12vw,3.6rem)}}
