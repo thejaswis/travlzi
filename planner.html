@@ -34,6 +34,18 @@
         <label class="field"><span data-i18n="travellers">Travellers</span><select id="travellers" name="travellers"><option value="1">1 traveller</option><option value="2" selected>2 travellers</option><option value="3">3 travellers</option><option value="4">4 travellers</option><option value="5">5 travellers</option><option value="6">6 travellers</option><option value="7">7+ travellers</option></select></label>
         <label class="field"><span data-i18n="travelStyle">Travel style</span><select id="travel-style" name="travelStyle"><option value="balanced" data-i18n="balancedStyle">A bit of everything</option><option value="relaxed" data-i18n="relaxedStyle">Slow &amp; relaxed</option><option value="adventure" data-i18n="adventureStyle">Adventure</option><option value="culture" data-i18n="cultureStyle">Culture &amp; food</option><option value="family" data-i18n="familyStyle">Family friendly</option><option value="budget" data-i18n="budgetStyle">Budget conscious</option></select></label>
         <label class="field"><span>Who is travelling?</span><select id="travel-party" name="travelParty"><option value="mixed">A mix of everyone</option><option value="parents">With parents</option><option value="kids">With kids</option><option value="multigen">Parents + kids</option><option value="couple">Couple-friendly</option><option value="friends">Friends &amp; groups</option><option value="solo">Solo</option></select></label>
+        <details class="preference-dropdown traveller-filter-dropdown">
+          <summary><span>Filter itinerary</span><small>Traveller fit</small></summary>
+          <fieldset class="traveller-filter-picker">
+            <legend>Show stops suited to</legend>
+            <label><input type="checkbox" name="traveller-filter" value="kids"><span>👨‍👩‍👧 Kids</span></label>
+            <label><input type="checkbox" name="traveller-filter" value="parents"><span>🌿 Parents</span></label>
+            <label><input type="checkbox" name="traveller-filter" value="couple"><span>♡ Couples</span></label>
+            <label><input type="checkbox" name="traveller-filter" value="friends"><span>✦ Friends</span></label>
+            <label><input type="checkbox" name="traveller-filter" value="solo"><span>↗ Solo</span></label>
+            <p>Choose one or more. Matching stops stay visible; clear all to see the full plan.</p>
+          </fieldset>
+        </details>
         <details class="preference-dropdown interest-options">
           <summary><span>What do you love?</span><small>Choose up to 3</small></summary>
           <fieldset class="traveller-picker">
