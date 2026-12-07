@@ -48,7 +48,7 @@ function setContactLinks() {
 function renderDestinations() {
   const grid = byId("destination-grid");
   grid.replaceChildren();
-  (content.destinations || []).forEach((destination) => {
+  (content.destinations || []).slice(0, 4).forEach((destination) => {
     const card = document.createElement("article");
     card.className = "destination-card";
     const imageWrap = document.createElement("div");
