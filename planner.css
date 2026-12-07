@@ -154,3 +154,11 @@
 .component-estimate{flex-basis:100%;margin:2px 0 0;font-size:.72rem;font-weight:800;color:var(--teal-dark)}
 .component-disclaimer{flex-basis:100%;margin:-7px 0 0;font-size:.61rem;color:#899a97}
 @media(max-width:560px){.component-picker{gap:10px 13px;padding:11px}.component-picker label{font-size:.73rem}}
+
+/* Traveller profile and interest preferences */
+.interest-picker{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;margin:0;padding:13px 14px;border:1px solid #dbe6e2;border-radius:10px;background:#fbfdfc}
+.interest-picker legend{padding:0 5px;font-size:.73rem;font-weight:800;color:#486166}
+.interest-picker legend small{font-size:.65rem;font-weight:500;color:#899a97;margin-left:5px}
+.interest-picker label{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #e1eae6;border-radius:999px;background:#fff;font-size:.76rem;font-weight:700;color:var(--ink);cursor:pointer}
+.interest-picker input{width:15px;height:15px;min-height:0;accent-color:var(--teal)}
+@media(max-width:560px){.interest-picker{gap:8px;padding:11px}.interest-picker label{font-size:.7rem;padding:6px 8px}}
