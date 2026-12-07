@@ -109,3 +109,19 @@ body{background:var(--cream)}
 .inspiration-actions{display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap}
 @media(max-width:850px){.destination-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:650px;margin:auto;gap:22px}.destination-orbit-card{width:100%}}
 @media(max-width:430px){.destination-grid{gap:13px}.destination-orbit-label strong{font-size:1rem}.destination-orbit-label small{font-size:.62rem}.destination-orbit-arrow{width:28px;height:28px;right:10%;top:10%}}
+
+
+/* Keep traveller interests and trip components beside the traveller selector. */
+.trip-form>.preference-dropdown{grid-column:span 1;align-self:start;min-width:0;border:1px solid #dbe6e2;border-radius:9px;background:#fbfdfc;overflow:visible}
+.trip-form>.preference-dropdown>summary{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:43px;padding:9px 10px;cursor:pointer;list-style:none;color:#31565b;font-size:.72rem;font-weight:800}
+.trip-form>.preference-dropdown>summary::-webkit-details-marker{display:none}
+.trip-form>.preference-dropdown>summary:after{content:"＋";font-size:.9rem;color:var(--teal-dark);flex:0 0 auto}
+.trip-form>.preference-dropdown[open]>summary:after{content:"−"}
+.trip-form>.preference-dropdown>summary small{font-size:.58rem;font-weight:600;color:#879894;text-align:right}
+.trip-form>.interest-options[open],.trip-form>.component-options[open]{grid-column:span 2}
+.trip-form>.interest-options .traveller-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:11px;border:0;border-top:1px solid #e5eeea;border-radius:0;background:transparent}
+.trip-form>.interest-options .traveller-picker label{font-size:.68rem;min-width:0}
+.trip-form>.component-options .component-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0;padding:11px;border-top:1px solid #e5eeea}
+.trip-form>.component-options .component-picker legend,.trip-form>.component-options .component-estimate,.trip-form>.component-options .component-disclaimer{grid-column:1/-1}
+@media(max-width:800px){.trip-form>.preference-dropdown>summary{padding:8px}.trip-form>.preference-dropdown>summary small{font-size:.54rem}}
+@media(max-width:560px){.trip-form>.preference-dropdown{grid-column:span 1}.trip-form>.preference-dropdown[open]{grid-column:1/-1}.trip-form>.preference-dropdown>summary{font-size:.68rem}.trip-form>.interest-options .traveller-picker{grid-template-columns:1fr 1fr}}
