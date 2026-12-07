@@ -2418,6 +2418,51 @@
     });
   }
   // Activities stay within their day; day arrows swap complete day plans.
+  async function loadDestinationStory(requested){
+    if(!requested)return;
+    const slugify=value=>String(value||"").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+    const requestedSlug=slugify(requested);
+    const story=$("destination-story");
+    const genericIntro=$("planner-intro");
+    try{
+      const response=await fetch("destinations.html",{cache:"no-cache"});
+      if(!response.ok)throw new Error("Destination collection unavailable");
+      const documentCopy=new DOMParser().parseFromString(await response.text(),"text/html");
+      const card=Array.from(documentCopy.querySelectorAll(".explore-card")).find(item=>slugify(item.querySelector("h3")?.textContent)===requestedSlug);
+      if(!card)throw new Error("Destination not found");
+      const name=card.querySelector("h3")?.textContent.trim()||requested;
+      const country=card.querySelector(".place-country")?.textContent.trim()||"A PLACE TO EXPLORE";
+      const description=card.querySelector(".explore-card-body>p")?.textContent.trim()||"Discover the character, culture and experiences that make this place special.";
+      const fact=card.querySelector(".fact")?.innerText.replace(/^A little-known detail\\s*/i,"").trim()||"Every destination has a story waiting to be discovered.";
+      const photo=card.querySelector("img")?.getAttribute("src");
+      const image=$("destination-story-image");
+      if(photo){image.src=photo;image.alt="A view of "+name;}
+      image.onerror=()=>{image.onerror=null;image.src="https://images.unsplash.com/photo-1500530850857-b586d89ba3ee?auto=format&fit=crop&w=1600&q=85";};
+      $("destination-story-kicker").textContent=country+" · YOUR TRIP STARTS HERE";
+      const title=$("destination-story-title");
+      title.replaceChildren(document.createTextNode(name+", "));
+      const emphasis=document.createElement("em");emphasis.textContent="your next story.";title.append(emphasis);
+      $("destination-story-description").textContent=description;
+      $("destination-story-fact").textContent=fact;
+      story.hidden=false;
+      genericIntro.hidden=true;
+      document.title="Plan your "+name+" trip — Travlzi";
+      if(String(state.trip.destination||"").toLowerCase()!==name.toLowerCase()){
+        state.trip.destination=name;
+        state.trip.days=buildDays(state.trip);
+        state.trip.ideas=[];
+        setFormFromTrip();
+        render();
+        save(true);
+        resolveDestinationMapCenter();
+      }else{
+        $("destination").value=name;
+      }
+    }catch(error){
+      console.info("Could not load the destination introduction.",error);
+    }
+  }
+
   $("trip-form").addEventListener("submit",event=>{event.preventDefault();smartBuild();});
   $("expense-form").addEventListener("submit",addExpense);
   $("add-activity-button").addEventListener("click",openDialog);
@@ -2444,5 +2489,5 @@
     const number="918147728538";const text="Hi Travlzi! I'd like help planning a "+state.trip.days.length+"-day trip to "+state.trip.destination+" from "+state.trip.origin+".";
     event.currentTarget.href="https://wa.me/"+number+"?text="+encodeURIComponent(text);
   });
-  state.trip=load();const requestedDestination=new URLSearchParams(window.location.search).get("destination");if(requestedDestination){state.trip.destination=requestedDestination.trim().slice(0,80);state.trip.days=[];state.trip.ideas=[];}setFormFromTrip();$("expense-date").value=iso(today);applyLanguage();renderStats();initMap();render();save(true);resolveDestinationMapCenter();loadCurrencyRates();loadSponsoredPartners();
+  state.trip=load();const requestedDestination=new URLSearchParams(window.location.search).get("destination");if(requestedDestination){state.trip.destination=requestedDestination.trim().slice(0,80);state.trip.days=[];state.trip.ideas=[];}setFormFromTrip();$("expense-date").value=iso(today);applyLanguage();renderStats();initMap();render();save(true);resolveDestinationMapCenter();loadCurrencyRates();loadSponsoredPartners();loadDestinationStory(requestedDestination);
 })();
