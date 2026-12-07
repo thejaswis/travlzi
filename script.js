@@ -28,6 +28,7 @@ function setContactLinks() {
   const whatsappLink = byId("contact-whatsapp");
   const emailLink = byId("contact-email-link");
   const hint = byId("contact-hint");
+  if (!whatsappLink || !emailLink || !hint) return;
   if (number) {
     whatsappLink.href = "https://wa.me/" + number + "?text=" + encodeURIComponent("Hi Travlzi! I'd love help planning a trip.");
     whatsappLink.target = "_blank";
