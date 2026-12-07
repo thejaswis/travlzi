@@ -2433,7 +2433,7 @@
       const name=card.querySelector("h3")?.textContent.trim()||requested;
       const country=card.querySelector(".place-country")?.textContent.trim()||"A PLACE TO EXPLORE";
       const description=card.querySelector(".explore-card-body>p")?.textContent.trim()||"Discover the character, culture and experiences that make this place special.";
-      const fact=card.querySelector(".fact")?.innerText.replace(/^A little-known detail\\s*/i,"").trim()||"Every destination has a story waiting to be discovered.";
+      const fact=card.querySelector(".fact")?.innerText.replace(/^A little-known detail\s*/i,"").trim()||"Every destination has a story waiting to be discovered.";
       const photo=card.querySelector("img")?.getAttribute("src");
       const image=$("destination-story-image");
       if(photo){image.src=photo;image.alt="A view of "+name;}
