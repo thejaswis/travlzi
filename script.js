@@ -48,43 +48,37 @@ function setContactLinks() {
 function renderDestinations() {
   const grid = byId("destination-grid");
   grid.replaceChildren();
-  (content.destinations || []).slice(0, 4).forEach((destination) => {
-    const card = document.createElement("article");
-    card.className = "destination-card";
-    const imageWrap = document.createElement("div");
-    imageWrap.className = "destination-photo-wrap";
+  const featuredNames = ["Kerala", "Tokyo", "Bali", "Swiss Alps"];
+  const featured = featuredNames.map(name => (content.destinations || []).find(d => d.name === name)).filter(Boolean);
+  featured.forEach((destination) => {
+    const card = document.createElement("a");
+    card.className = "destination-orbit-card";
+    const slug = safeText(destination.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    card.href = "destination.html?destination=" + encodeURIComponent(slug);
+    card.setAttribute("aria-label", "Explore " + safeText(destination.name));
     const image = document.createElement("img");
-    image.className = "destination-photo";
+    image.className = "destination-orbit-image";
     image.src = destination.image || fallbackContent.destinations[0].image;
-    image.alt = "Travel inspiration in " + safeText(destination.name);
+    image.alt = safeText(destination.name) + " travel inspiration";
     image.loading = "lazy";
-    imageWrap.append(image);
-    const tag = document.createElement("span");
-    tag.className = "destination-tag";
-    tag.textContent = safeText(destination.tag || destination.country || "Explore");
-    imageWrap.append(tag);
-    const body = document.createElement("div");
-    body.className = "destination-card-body";
-    const title = document.createElement("h3");
-    title.textContent = safeText(destination.name);
-    const description = document.createElement("p");
-    description.textContent = safeText(destination.description);
-    const link = document.createElement("a");
-    link.className = "destination-link";
-    link.href = destination.detailsUrl || "#contact";
-    link.textContent = destination.detailsUrl ? "Explore itinerary ↗" : "Plan this trip ↗";
-    link.addEventListener("click", () => {
-      window.setTimeout(() => {
-        const input = byId("chat-input");
-        if (input) input.value = "I'd like to plan a trip to " + safeText(destination.name);
-      }, 0);
-    });
-    body.append(title, description, link);
-    card.append(imageWrap, body);
+    image.onerror = () => {
+      image.onerror = null;
+      image.src = "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80";
+    };
+    const shade = document.createElement("span");
+    shade.className = "destination-orbit-shade";
+    const label = document.createElement("span");
+    label.className = "destination-orbit-label";
+    label.innerHTML = "<strong></strong><small></small>";
+    label.querySelector("strong").textContent = safeText(destination.name);
+    label.querySelector("small").textContent = safeText(destination.country);
+    const arrow = document.createElement("span");
+    arrow.className = "destination-orbit-arrow";
+    arrow.textContent = "↗";
+    card.append(image, shade, label, arrow);
     grid.append(card);
   });
 }
-
 function applyContent() {
   byId("hero-title").innerHTML = safeText(content.heroTitle || fallbackContent.heroTitle)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
