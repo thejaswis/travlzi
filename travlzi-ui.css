@@ -125,3 +125,11 @@ body{background:var(--cream)}
 .trip-form>.component-options .component-picker legend,.trip-form>.component-options .component-estimate,.trip-form>.component-options .component-disclaimer{grid-column:1/-1}
 @media(max-width:800px){.trip-form>.preference-dropdown>summary{padding:8px}.trip-form>.preference-dropdown>summary small{font-size:.54rem}}
 @media(max-width:560px){.trip-form>.preference-dropdown{grid-column:span 1}.trip-form>.preference-dropdown[open]{grid-column:1/-1}.trip-form>.preference-dropdown>summary{font-size:.68rem}.trip-form>.interest-options .traveller-picker{grid-template-columns:1fr 1fr}}
+
+/* Traveller-fit labels and optional itinerary filters. */
+.traveller-filter-dropdown .traveller-filter-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0;padding:12px;border-top:1px solid #e5eeea}
+.traveller-filter-picker legend,.traveller-filter-picker p{grid-column:1/-1;color:#718783;font-size:.68rem}
+.traveller-filter-picker label{display:flex;align-items:center;gap:7px;font-size:.72rem;color:#31565b}
+.traveller-fit-tags{display:inline-flex;gap:5px;flex-wrap:wrap;margin-left:3px}
+.traveller-fit-tag{display:inline-flex;align-items:center;border:1px solid #d8e8e1;border-radius:999px;padding:3px 7px;background:#f2f8f4;color:#456c5c;font-size:.58rem;font-weight:700;white-space:nowrap}
+@media(max-width:560px){.traveller-filter-dropdown .traveller-filter-picker{grid-template-columns:1fr 1fr}}
