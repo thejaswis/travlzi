@@ -1810,19 +1810,26 @@
     const rad=n=>n*Math.PI/180,R=6371,dLat=rad(Number(b.lat)-Number(a.lat)),dLon=rad(Number(b.lon)-Number(a.lon)),x=Math.sin(dLat/2)**2+Math.cos(rad(Number(a.lat)))*Math.cos(rad(Number(b.lat)))*Math.sin(dLon/2)**2;
     return 2*R*Math.asin(Math.sqrt(x));
   }
-  function bestDayForPlace(place){
+  function dayMatchForPlace(place,dayIndex){
     if(!place||!Number.isFinite(Number(place[5]))||!Number.isFinite(Number(place[6])))return null;
+    const day=state.trip.days[dayIndex];if(!day)return null;
     const candidate={lat:Number(place[5]),lon:Number(place[6]),durationMinutes:dayTools.defaultFor(place[2])};
-    let best=null;
-    state.trip.days.forEach((day,index)=>{
-      const stops=day.activities.filter(a=>Number.isFinite(Number(a.lat))&&Number.isFinite(Number(a.lon)));
-      if(!stops.length||dayTools.total(day)+candidate.durationMinutes>480)return;
-      const nearest=Math.min(...stops.map(stop=>geoDistance(candidate,stop)));
-      if(nearest>30)return;
-      const score=nearest+(dayTools.total(day)/480)*2;
-      if(!best||score<best.score)best={index,distance:nearest,score};
-    });
-    return best;
+    const stops=day.activities.filter(a=>Number.isFinite(Number(a.lat))&&Number.isFinite(Number(a.lon)));
+    if(!stops.length||dayTools.total(day)+candidate.durationMinutes>480)return null;
+    const nearest=Math.min(...stops.map(stop=>geoDistance(candidate,stop)));
+    if(nearest>30)return null;
+    return {index:dayIndex,distance:nearest,score:nearest+(dayTools.total(day)/480)*2};
+  }
+  function bestDayForPlace(place){
+    return state.trip.days.map((day,index)=>dayMatchForPlace(place,index)).filter(Boolean).sort((a,b)=>a.score-b.score)[0]||null;
+  }
+  function suggestionsForDay(dayIndex,limit=3){
+    const places=libraryPlaces(),day=state.trip.days[dayIndex];if(!day)return [];
+    const alreadySuggested=new Set((state.trip.ideas||[]).map(item=>String(item.name||"").toLowerCase()));
+    return places.map((place,index)=>({place,index,match:dayMatchForPlace(place,dayIndex)}))
+      .filter(item=>item.match&&!isInItinerary(item.place[0])&&!alreadySuggested.has(String(item.place[0]).toLowerCase()))
+      .sort((a,b)=>a.match.score-b.match.score)
+      .slice(0,limit);
   }
   function renderActivity(activity,idea=false){
     const card=document.createElement("article");card.className=idea?"idea-card":"activity-card";card.dataset.id=activity.id;card.dataset.idea=String(idea);card.draggable=true;card.setAttribute("aria-grabbed","false");
@@ -1837,12 +1844,13 @@
     const cost=document.createElement("span");cost.className="activity-cost";cost.textContent=activity.costKnown===false?"Check locally":(Number(activity.cost)>0?money(activity.cost):"Free");
     meta.append(category,duration,cost);
     if(idea){
-      const match=bestDayForPlace([activity.name,activity.note,activity.category,activity.time,activity.cost,activity.lat,activity.lon]);
+      const suggestedDay=Number.isInteger(activity.suggestedDay)&&activity.suggestedDay>=0&&activity.suggestedDay<state.trip.days.length?activity.suggestedDay:null;
+      const match=suggestedDay!==null?{index:suggestedDay}:bestDayForPlace([activity.name,activity.note,activity.category,activity.time,activity.cost,activity.lat,activity.lon]);
       if(match){const add=document.createElement("button");add.type="button";add.className="idea-add";add.textContent=t("addToDay")+" · "+t("day")+" "+(match.index+1);add.addEventListener("click",()=>moveIdeaToDay(activity.id,match.index));meta.append(add);}
       card.append(time,info,meta);return card;
     }
     const edit=document.createElement("button");edit.type="button";edit.className="activity-edit";edit.textContent=t("edit");edit.addEventListener("click",()=>openEditDialog(activity));
-    const remove=document.createElement("button");remove.type="button";remove.className="activity-remove";remove.textContent="×";remove.setAttribute("aria-label",t("remove")+" "+activity.name);remove.addEventListener("click",()=>removeActivity(activity.id));
+    const remove=document.createElement("button");remove.type="button";remove.className="activity-remove";remove.textContent="↧";remove.title="Move to suggestions";remove.setAttribute("aria-label","Move "+activity.name+" to suggestions");remove.addEventListener("click",()=>removeActivity(activity.id));
     meta.append(edit,remove);card.append(time,info,meta);return card;
   }
   function updateDayOptions(select,selected=0){
@@ -1947,7 +1955,7 @@
   }
   function addLibraryActivity(index,dayIndex){
     const place=libraryPlaces()[index];if(!place||!Number.isInteger(dayIndex)||isInItinerary(place[0]))return;
-    const match=bestDayForPlace(place);if(!match||match.index!==dayIndex)return;
+    if(!dayMatchForPlace(place,dayIndex))return;
     state.trip.days[dayIndex].activities.push(makeActivity(place,dayIndex));
     render();save(true);toast(t("added")+": "+place[0]);
   }
@@ -1958,27 +1966,26 @@
     if(activityIndex<0){toast("Choose a stop in this day to replace.");return;}
     const previous=day.activities[activityIndex],replacement=makeActivity(place,dayIndex);
     replacement.time=previous.time||replacement.time;
+    state.trip.ideas=state.trip.ideas||[];
+    state.trip.ideas.push({...previous,day:-1,suggestedDay:dayIndex});
     day.activities.splice(activityIndex,1,replacement);
-    render();save(true);toast("Replaced "+previous.name+" with "+replacement.name+".");
+    render();save(true);toast("Replaced "+previous.name+" with "+replacement.name+". The old stop is in suggestions.");
   }
   function renderLibrary(){
     const host=$("activity-library-list");host.replaceChildren();
     const places=libraryPlaces(),query=$("library-search").value.trim().toLowerCase(),categoryFilter=$("library-category").value;
     $("library-destination").textContent=state.trip.destination;
-    const matches=places.map((place,index)=>({place,index})).filter(({place})=>
-      !isInItinerary(place[0])&&(categoryFilter==="all"||place[2]===categoryFilter)&&
-      (!query||(place[0]+" "+place[1]+" "+place[2]).toLowerCase().includes(query)))
-      .map(item=>({...item,match:bestDayForPlace(item.place)})).filter(item=>item.match);
-    $("library-count").textContent=matches.length+" "+t("places")+" · matched to your route";
-    if(!matches.length){
-      const empty=document.createElement("p");empty.className="empty-state";
-      empty.textContent=tripKey(state.trip.destination)?"No nearby activities fit your current day routes and available time. Try removing a stop or changing your route.":"Route-based suggestions need a mapped destination. Choose a supported destination to see nearby, day-specific options.";
-      host.append(empty);return;
-    }
+    let totalSuggestions=0;
     state.trip.days.forEach((day,dayIndex)=>{
-      const dayMatches=matches.filter(item=>item.match.index===dayIndex);if(!dayMatches.length)return;
+      const dayMatches=suggestionsForDay(dayIndex,3).filter(({place})=>
+        (categoryFilter==="all"||place[2]===categoryFilter)&&
+        (!query||(place[0]+" "+place[1]+" "+place[2]).toLowerCase().includes(query)));
+      if(!dayMatches.length)return;
+      totalSuggestions+=dayMatches.length;
       const group=document.createElement("section");group.className="library-day-group";
-      const heading=document.createElement("h4");heading.className="library-day-title";heading.textContent=t("day")+" "+(dayIndex+1)+" · "+fmtDate(day.date)+" — "+dayTools.format(dayTools.total(day))+" planned";group.append(heading);
+      const heading=document.createElement("h4");heading.className="library-day-title";
+      heading.textContent=t("day")+" "+(dayIndex+1)+" · "+fmtDate(day.date)+" — "+dayTools.format(dayTools.total(day))+" planned · "+dayMatches.length+" extra ideas";
+      group.append(heading);
       dayMatches.forEach(({place,index,match})=>{
         const item=document.createElement("article");item.className="library-item";
         const info=document.createElement("div");info.className="library-item-info";
@@ -2004,7 +2011,14 @@
       });
       host.append(group);
     });
+    $("library-count").textContent=totalSuggestions+" extra ideas across "+state.trip.days.length+" days";
+    if(!totalSuggestions){
+      const empty=document.createElement("p");empty.className="empty-state";
+      empty.textContent=tripKey(state.trip.destination)?"No additional nearby ideas match the current route and available time. Try a different category or remove a stop to make room.":"Route-based suggestions need a mapped destination. Choose a supported destination to see nearby, day-specific options.";
+      host.append(empty);
+    }
   }
+  
   function renderStats(){
     const tTrip=state.trip,stops=tTrip.days.reduce((sum,d)=>sum+d.activities.length,0),days=tTrip.days.length;
     const budgetMinPerPerson=Number(tTrip.budgetMin)||0,budgetPerPerson=Number(tTrip.budget)||0,groupBudget=budgetPerPerson*(Number(tTrip.travellers)||1);
@@ -2164,8 +2178,11 @@
   }
   function moveIdeaToDay(id,targetDay){
     const i=(state.trip.ideas||[]).findIndex(a=>a.id===id);if(i<0)return;
-    const activity=state.trip.ideas[i],place=[activity.name,activity.note,activity.category,activity.time,activity.cost,activity.lat,activity.lon],match=bestDayForPlace(place);
-    if(!match||match.index!==targetDay)return;
+    const activity=state.trip.ideas[i];
+    const preferred=Number.isInteger(activity.suggestedDay)?activity.suggestedDay:null;
+    if(preferred!==null&&preferred!==targetDay)return;
+    const place=[activity.name,activity.note,activity.category,activity.time,activity.cost,activity.lat,activity.lon],match=bestDayForPlace(place);
+    if(preferred===null&&(!match||match.index!==targetDay))return;
     moveActivityToContainer(id,true,"day",targetDay);
   }
   function swapDayPlan(dayIndex,direction){
@@ -2176,8 +2193,15 @@
     render();save(true);toast(t("daySwapped"));
   }
   function removeActivity(id){
-    state.trip.days.forEach(day=>day.activities=day.activities.filter(a=>a.id!==id));
-    state.trip.ideas=(state.trip.ideas||[]).filter(a=>a.id!==id);render();save(true);toast("Activity removed.");
+    let removed=null,sourceDay=-1;
+    state.trip.days.forEach((day,index)=>{
+      const activityIndex=day.activities.findIndex(a=>a.id===id);
+      if(activityIndex>=0){removed=day.activities.splice(activityIndex,1)[0];sourceDay=index;}
+    });
+    if(!removed){state.trip.ideas=(state.trip.ideas||[]).filter(a=>a.id!==id);render();save(true);return;}
+    state.trip.ideas=state.trip.ideas||[];
+    state.trip.ideas.push({...removed,day:-1,suggestedDay:sourceDay});
+    render();save(true);toast("Moved to Day "+(sourceDay+1)+" suggestions.");
   }
   function openDialog(dayIndex=0){
     updateDayOptions($("activity-day"),dayIndex);$("activity-day").disabled=false;
