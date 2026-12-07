@@ -1560,13 +1560,11 @@
   }
   function syncComponentEstimate(){
     const maxBudget=Number(state.trip?.budget)||0;
-    const selected=state.trip?.selectedComponents||{flight:true,hotel:true,activities:true};
-    const shares={flight:0.35,hotel:0.40,activities:0.25};
-    const fraction=Object.keys(shares).filter(key=>selected[key]).reduce((sum,key)=>sum+shares[key],0);
-    const perPerson=maxBudget*fraction;
+    const selected=state.trip?.selectedComponents||{flight:false,hotel:false,activities:true};
+    const perPerson=selected.activities?maxBudget:0;
     const travellers=Number(state.trip?.travellers)||1;
     const output=$("component-estimate");
-    if(output)output.textContent="Estimated selected components: "+money(perPerson)+" per person · "+money(perPerson*travellers)+" for "+travellers+" traveller"+(travellers===1?"":"s");
+    if(output)output.textContent="Activity budget allowance: "+money(perPerson)+" per person · "+money(perPerson*travellers)+" for "+travellers+" traveller"+(travellers===1?"":"s");
   }
   function syncCurrencyLabels(){
     const requested=state.trip?.currency||"INR";
@@ -1779,9 +1777,9 @@
     $("travellers").value=String(t.travellers);$("travel-style").value=t.travelStyle;$("travel-party").value=t.travelParty||"mixed";const selectedInterests=new Set(Array.isArray(t.interests)?t.interests:[]);document.querySelectorAll('input[name="trip-interest"]').forEach(input=>{input.checked=selectedInterests.has(input.value);});
     $("budget-min").value=Math.round(fromINR(t.budgetMin||0));
     $("budget-max").value=Math.round(fromINR(t.budget));
-    const components=t.selectedComponents||{flight:true,hotel:true,activities:true};
-    $("include-flight").checked=components.flight!==false;
-    $("include-hotel").checked=components.hotel!==false;
+    const components=t.selectedComponents||{flight:false,hotel:false,activities:true};
+    $("include-flight").checked=false;
+    $("include-hotel").checked=false;
     $("include-activities").checked=components.activities!==false;
     syncComponentEstimate();
     if($("currency-select"))$("currency-select").value=t.currency||"INR";
@@ -1793,7 +1791,7 @@
     if(!start||!end||end<start){toast("Please choose a valid trip date range.");return false;}
     const minBudget=Number($("budget-min").value)||0,maxBudget=Number($("budget-max").value)||0;
     if(minBudget>maxBudget){toast("Minimum budget cannot be higher than maximum budget.");return false;}
-    const next={destination:$("destination").value.trim(),origin:$("origin").value.trim(),startDate:start,endDate:end,travellers:Number($("travellers").value),travelStyle:$("travel-style").value,travelParty:$("travel-party").value,interests:Array.from(document.querySelectorAll('input[name="trip-interest"]:checked')).map(input=>input.value),budgetMin:toINR(minBudget),budget:toINR(maxBudget),selectedComponents:{flight:$("include-flight").checked,hotel:$("include-hotel").checked,activities:$("include-activities").checked},currency:state.trip.currency||"INR",language:state.trip.language||"en",days:state.trip.days,ideas:state.trip.ideas||[],expenses:state.trip.expenses||[],updatedAt:null};
+    const next={destination:$("destination").value.trim(),origin:$("origin").value.trim(),startDate:start,endDate:end,travellers:Number($("travellers").value),travelStyle:$("travel-style").value,travelParty:$("travel-party").value,interests:Array.from(document.querySelectorAll('input[name="trip-interest"]:checked')).map(input=>input.value),budgetMin:toINR(minBudget),budget:toINR(maxBudget),selectedComponents:{flight:false,hotel:false,activities:$("include-activities").checked},currency:state.trip.currency||"INR",language:state.trip.language||"en",days:state.trip.days,ideas:state.trip.ideas||[],expenses:state.trip.expenses||[],updatedAt:null};
     if(!next.destination){toast("Add a destination to build your trip.");return false;}
     const oldCount=state.trip.days.length,newCount=Math.min(14,Math.round((new Date(end+"T12:00:00")-new Date(start+"T12:00:00"))/86400000)+1);
     const destinationChanged=next.destination.toLowerCase()!==String(state.trip.destination||"").toLowerCase();
@@ -1953,6 +1951,16 @@
     state.trip.days[dayIndex].activities.push(makeActivity(place,dayIndex));
     render();save(true);toast(t("added")+": "+place[0]);
   }
+  function replaceLibraryActivity(index,dayIndex,activityId){
+    const place=libraryPlaces()[index],day=state.trip.days[dayIndex];
+    if(!place||!day||isInItinerary(place[0]))return;
+    const activityIndex=day.activities.findIndex(activity=>activity.id===activityId);
+    if(activityIndex<0){toast("Choose a stop in this day to replace.");return;}
+    const previous=day.activities[activityIndex],replacement=makeActivity(place,dayIndex);
+    replacement.time=previous.time||replacement.time;
+    day.activities.splice(activityIndex,1,replacement);
+    render();save(true);toast("Replaced "+previous.name+" with "+replacement.name+".");
+  }
   function renderLibrary(){
     const host=$("activity-library-list");host.replaceChildren();
     const places=libraryPlaces(),query=$("library-search").value.trim().toLowerCase(),categoryFilter=$("library-category").value;
@@ -1979,9 +1987,20 @@
         const meta=document.createElement("span");meta.className="library-item-meta";
         meta.textContent=(t(String(place[2]||"").toLowerCase())||place[2])+" · "+(Number(place[4])>0?money(place[4]):"Free")+" · "+dayTools.format(dayTools.defaultFor(place[2]));
         info.append(title,note,meta);
-        const add=document.createElement("button");add.type="button";add.className="library-add-button";add.textContent=t("addToDay")+" · "+t("day")+" "+(dayIndex+1);
+        const actions=document.createElement("div");actions.className="library-item-actions";
+        const add=document.createElement("button");add.type="button";add.className="library-add-button";add.textContent="＋ Add to Day "+(dayIndex+1);
         add.addEventListener("click",()=>addLibraryActivity(index,dayIndex));
-        item.append(info,add);group.append(item);
+        const replace=document.createElement("button");replace.type="button";replace.className="library-replace-button";replace.textContent="Replace a stop";
+        replace.disabled=!day.activities.length;
+        replace.addEventListener("click",()=>{
+          const chooser=document.createElement("div");chooser.className="library-replace-chooser";
+          const select=document.createElement("select");select.setAttribute("aria-label","Choose a Day "+(dayIndex+1)+" stop to replace");
+          day.activities.forEach(activity=>{const option=document.createElement("option");option.value=activity.id;option.textContent=activity.name;select.append(option);});
+          const confirm=document.createElement("button");confirm.type="button";confirm.className="library-replace-confirm";confirm.textContent="Replace selected";
+          confirm.addEventListener("click",()=>replaceLibraryActivity(index,dayIndex,select.value));
+          chooser.append(select,confirm);actions.replaceChildren(chooser);
+        });
+        actions.append(add,replace);item.append(info,actions);group.append(item);
       });
       host.append(group);
     });
