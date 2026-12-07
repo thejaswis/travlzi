@@ -257,7 +257,8 @@
     event.preventDefault();
     try {
       await api("/api/profile", "PUT", { displayName: event.currentTarget.elements.displayName.value });
-      status("Profile saved.");\n      window.dispatchEvent(new CustomEvent("travlzi:auth-changed"));
+      status("Profile saved.");
+      window.dispatchEvent(new CustomEvent("travlzi:auth-changed"));
     } catch (error) { status(error.message, true); }
   });
   bindSubmit("save-trip-form", async event => {
@@ -277,6 +278,7 @@
   $("refresh-trips").addEventListener("click", loadTrips);
   $("signout-button").addEventListener("click", () => {
     clearSession();
+    window.dispatchEvent(new CustomEvent("travlzi:auth-changed",{detail:{signedOut:true}}));
     showForm("signin-form");
     status("You have signed out.");
   });
