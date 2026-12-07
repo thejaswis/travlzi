@@ -34,20 +34,21 @@
         <label class="field"><span data-i18n="travellers">Travellers</span><select id="travellers" name="travellers"><option value="1">1 traveller</option><option value="2" selected>2 travellers</option><option value="3">3 travellers</option><option value="4">4 travellers</option><option value="5">5 travellers</option><option value="6">6 travellers</option><option value="7">7+ travellers</option></select></label>
         <label class="field"><span data-i18n="travelStyle">Travel style</span><select id="travel-style" name="travelStyle"><option value="balanced" data-i18n="balancedStyle">A bit of everything</option><option value="relaxed" data-i18n="relaxedStyle">Slow &amp; relaxed</option><option value="adventure" data-i18n="adventureStyle">Adventure</option><option value="culture" data-i18n="cultureStyle">Culture &amp; food</option><option value="family" data-i18n="familyStyle">Family friendly</option><option value="budget" data-i18n="budgetStyle">Budget conscious</option></select></label>
         <label class="field"><span>Who is travelling?</span><select id="travel-party" name="travelParty"><option value="mixed">A mix of everyone</option><option value="parents">With parents</option><option value="kids">With kids</option><option value="multigen">Parents + kids</option><option value="couple">Couple-friendly</option><option value="friends">Friends &amp; groups</option><option value="solo">Solo</option></select></label>
-        <fieldset class="traveller-picker"><legend>What do you love? <span>Choose up to 3</span></legend>
-          <label><input type="checkbox" name="trip-interest" value="foodie"><span>🍜 Foodie</span></label>
-          <label><input type="checkbox" name="trip-interest" value="trekking"><span>🥾 Trekking &amp; adventure</span></label>
-          <label><input type="checkbox" name="trip-interest" value="culture"><span>🏛️ Culture &amp; heritage</span></label>
-          <label><input type="checkbox" name="trip-interest" value="nature"><span>🌿 Nature &amp; wildlife</span></label>
-          <label><input type="checkbox" name="trip-interest" value="wildlife"><span>🦋 Wildlife</span></label>
-          <label><input type="checkbox" name="trip-interest" value="photography"><span>📸 Photography</span></label>
-          <label><input type="checkbox" name="trip-interest" value="shopping"><span>🛍️ Shopping &amp; markets</span></label>
-          <label><input type="checkbox" name="trip-interest" value="beaches"><span>🏖️ Beaches &amp; coast</span></label>
-        </fieldset>
-        <label class="field"><span id="budget-min-input-label">Minimum budget per person (INR)</span><input id="budget-min" name="budgetMin" type="number" min="0" step="100" value="10000" placeholder="10000" required></label>
-        <label class="field"><span id="budget-max-input-label">Maximum budget per person (INR)</span><input id="budget-max" name="budgetMax" type="number" min="0" step="100" value="25000" placeholder="25000" required></label>
-        <details class="component-options">
-          <summary><span>Trip components</span><small>See what’s included in planning</small></summary>
+        <details class="preference-dropdown interest-options">
+          <summary><span>What do you love?</span><small>Choose up to 3</small></summary>
+          <fieldset class="traveller-picker">
+            <label><input type="checkbox" name="trip-interest" value="foodie"><span>🍜 Foodie</span></label>
+            <label><input type="checkbox" name="trip-interest" value="trekking"><span>🥾 Trekking &amp; adventure</span></label>
+            <label><input type="checkbox" name="trip-interest" value="culture"><span>🏛️ Culture &amp; heritage</span></label>
+            <label><input type="checkbox" name="trip-interest" value="nature"><span>🌿 Nature &amp; wildlife</span></label>
+            <label><input type="checkbox" name="trip-interest" value="wildlife"><span>🦋 Wildlife</span></label>
+            <label><input type="checkbox" name="trip-interest" value="photography"><span>📸 Photography</span></label>
+            <label><input type="checkbox" name="trip-interest" value="shopping"><span>🛍️ Shopping &amp; markets</span></label>
+            <label><input type="checkbox" name="trip-interest" value="beaches"><span>🏖️ Beaches &amp; coast</span></label>
+          </fieldset>
+        </details>
+        <details class="component-options preference-dropdown">
+          <summary><span>Trip components</span><small>See what’s included</small></summary>
           <fieldset class="component-picker">
             <legend>Choose what to plan for</legend>
             <label class="component-option unavailable"><input type="checkbox" id="include-flight" disabled> <span>Flights <small>Not offered yet</small></span></label>
@@ -57,6 +58,8 @@
             <p class="component-disclaimer">Travlzi currently helps plan your itinerary and activities. Flights and hotels are not provided or booked.</p>
           </fieldset>
         </details>
+        <label class="field"><span id="budget-min-input-label">Minimum budget per person (INR)</span><input id="budget-min" name="budgetMin" type="number" min="0" step="100" value="10000" placeholder="10000" required></label>
+        <label class="field"><span id="budget-max-input-label">Maximum budget per person (INR)</span><input id="budget-max" name="budgetMax" type="number" min="0" step="100" value="25000" placeholder="25000" required></label>
         <button class="button button-primary generate-button" type="submit"><span aria-hidden="true">✳</span> <span data-i18n="buildItinerary">Build my itinerary</span></button>
       </form>
       <p class="form-note" data-i18n="formNote">Your plan is saved in this browser. No account needed. You can export it and share the file with your travel group.</p>
