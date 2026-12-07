@@ -1632,7 +1632,7 @@
   }
   function defaultTrip(){
     const start=addDays(iso(today),14),end=addDays(start,2);
-    return {destination:"Goa",origin:"Bengaluru",startDate:start,endDate:end,travellers:2,travelStyle:"balanced",budgetMin:10000,budget:25000,selectedComponents:{flight:true,hotel:true,activities:true},currency:"INR",language:"en",days:[],ideas:[],expenses:[],updatedAt:null};
+    return {destination:"Goa",origin:"Bengaluru",startDate:start,endDate:end,travellers:2,travelStyle:"balanced",travelParty:"mixed",interests:[],budgetMin:10000,budget:25000,selectedComponents:{flight:true,hotel:true,activities:true},currency:"INR",language:"en",days:[],ideas:[],expenses:[],updatedAt:null};
   }
   function tripKey(destination){
     const key=String(destination||"").trim().toLowerCase();
@@ -1658,10 +1658,53 @@
       budget:{Nature:4,"Free time":4,Culture:4,Food:3,Attraction:2,Stay:1,Transport:1}
     };
     const weights=preferences[trip.travelStyle]||preferences.balanced;
+    const party=trip.travelParty||"mixed";
+    const interests=Array.isArray(trip.interests)?trip.interests:[];
+    const pace={
+      kids:{maxStops:4,maxMinutes:390},
+      parents:{maxStops:3,maxMinutes:360},
+      multigen:{maxStops:3,maxMinutes:360},
+      couple:{maxStops:4,maxMinutes:420},
+      friends:{maxStops:5,maxMinutes:480},
+      solo:{maxStops:5,maxMinutes:480},
+      mixed:{maxStops:5,maxMinutes:480}
+    }[party]||{maxStops:5,maxMinutes:480};
+    const textOf=place=>(String(place[0]||"")+" "+String(place[1]||"")).toLowerCase();
+    const has=(text,words)=>words.some(word=>text.includes(word));
+    function fitScore(place){
+      const text=textOf(place),category=place[2]||"";
+      let score=weights[category]||1;
+      if(interests.includes("foodie")){if(category==="Food")score+=6;if(has(text,["market","street food","cafe","café","restaurant","local lunch","food"]))score+=2;}
+      if(interests.includes("trekking")){if(has(text,["trek","hike","trail","ridge","mountain walk","nature walk"]))score+=7;else if(category==="Nature")score+=1;}
+      if(interests.includes("culture")){if(category==="Culture")score+=6;if(has(text,["heritage","museum","temple","palace","fort","historic"]))score+=2;}
+      if(interests.includes("nature")){if(category==="Nature")score+=6;if(has(text,["lake","waterfall","garden","viewpoint","scenic","river","forest"]))score+=2;}
+      if(interests.includes("wildlife")&&has(text,["wildlife","zoo","safari","bird","sanctuary","elephant","tiger","marine"]))score+=8;
+      if(interests.includes("shopping")&&has(text,["market","shopping","bazaar","craft","shop","mall"]))score+=7;
+      if(interests.includes("photography")&&has(text,["viewpoint","sunset","scenic","landscape","waterfront","panorama","colourful","colorful"]))score+=5;
+      if(interests.includes("beaches")&&has(text,["beach","coast","sea","shore","lagoon","island"]))score+=8;
+      const strenuous=has(text,["strenuous","steep climb","technical climb","extreme trek","high-altitude expedition"]);
+      if(party==="kids"){
+        if(category==="Attraction"||category==="Food")score+=2;
+        if(has(text,["zoo","aquarium","park","garden","easy walk","boat ride","beach","interactive"]))score+=4;
+        if(strenuous)score-=12;
+      }else if(party==="parents"||party==="multigen"){
+        if(category==="Culture"||category==="Food")score+=3;
+        if(has(text,["heritage","museum","garden","viewpoint","easy walk","ferry","café","cafe"]))score+=4;
+        if(has(text,["trek","steep","climb","rafting","extreme","strenuous"]))score-=8;
+      }else if(party==="couple"){
+        if(category==="Food"||category==="Nature")score+=3;
+        if(has(text,["sunset","scenic","waterfront","viewpoint","café","cafe","garden","heritage walk"]))score+=4;
+      }else if(party==="friends"){
+        if(category==="Nature"||category==="Attraction"||category==="Food")score+=2;
+      }else if(party==="solo"){
+        if(category==="Culture"||category==="Food"||category==="Nature")score+=2;
+      }
+      return score;
+    }
     const dailyBudget=Math.max(0,Number(trip.budget)||0)/count;
     const rank=(a,b)=>{
-      const style= (weights[b[2]]||1)-(weights[a[2]]||1);
-      if(style)return style;
+      const fit=fitScore(b)-fitScore(a);
+      if(fit)return fit;
       if(trip.travelStyle==="budget")return (Number(a[4])||0)-(Number(b[4])||0);
       return String(a[3]||"").localeCompare(String(b[3]||""));
     };
@@ -1669,9 +1712,9 @@
       const candidates=group.slice().sort(rank);
       let spend=0,minutes=0;
       candidates.forEach(place=>{
-        if(day.activities.length>=5)return;
+        if(day.activities.length>=pace.maxStops)return;
         const duration=dayTools.defaultFor(place[2]),cost=Math.max(0,Number(place[4])||0);
-        if(minutes+duration>480)return;
+        if(minutes+duration>pace.maxMinutes)return;
         if(dailyBudget>0&&spend+cost>dailyBudget&&day.activities.length>0)return;
         day.activities.push(makeActivity(place,days.indexOf(day)));
         spend+=cost;minutes+=duration;
@@ -1718,6 +1761,8 @@
         const staleGoaPlan=savedKey!=="goa"&&/fort aguada|fontainhas|panjim|vagator|goan thali/.test(oldStops);
         if(staleGoaPlan){saved.days=buildDays(saved);saved.ideas=[];saved.expenses=[];}
         if(!supportedCurrencies.includes(saved.currency))saved.currency="INR";
+        if(!["mixed","couple","kids","parents","multigen","friends","solo"].includes(saved.travelParty))saved.travelParty="mixed";
+        if(!Array.isArray(saved.interests))saved.interests=[];
         if(!Number.isFinite(Number(saved.budgetMin)))saved.budgetMin=0;
         if(!saved.selectedComponents||typeof saved.selectedComponents!=="object")saved.selectedComponents={flight:true,hotel:true,activities:true};
         if(!dictionaries[saved.language])saved.language="en";
@@ -1731,7 +1776,7 @@
   function setFormFromTrip(){
     const t=state.trip;
     $("destination").value=t.destination;$("origin").value=t.origin;$("start-date").value=t.startDate;$("end-date").value=t.endDate;
-    $("travellers").value=String(t.travellers);$("travel-style").value=t.travelStyle;
+    $("travellers").value=String(t.travellers);$("travel-style").value=t.travelStyle;$("travel-party").value=t.travelParty||"mixed";const selectedInterests=new Set(Array.isArray(t.interests)?t.interests:[]);document.querySelectorAll('input[name="trip-interest"]').forEach(input=>{input.checked=selectedInterests.has(input.value);});
     $("budget-min").value=Math.round(fromINR(t.budgetMin||0));
     $("budget-max").value=Math.round(fromINR(t.budget));
     const components=t.selectedComponents||{flight:true,hotel:true,activities:true};
@@ -1748,7 +1793,7 @@
     if(!start||!end||end<start){toast("Please choose a valid trip date range.");return false;}
     const minBudget=Number($("budget-min").value)||0,maxBudget=Number($("budget-max").value)||0;
     if(minBudget>maxBudget){toast("Minimum budget cannot be higher than maximum budget.");return false;}
-    const next={destination:$("destination").value.trim(),origin:$("origin").value.trim(),startDate:start,endDate:end,travellers:Number($("travellers").value),travelStyle:$("travel-style").value,budgetMin:toINR(minBudget),budget:toINR(maxBudget),selectedComponents:{flight:$("include-flight").checked,hotel:$("include-hotel").checked,activities:$("include-activities").checked},currency:state.trip.currency||"INR",language:state.trip.language||"en",days:state.trip.days,ideas:state.trip.ideas||[],expenses:state.trip.expenses||[],updatedAt:null};
+    const next={destination:$("destination").value.trim(),origin:$("origin").value.trim(),startDate:start,endDate:end,travellers:Number($("travellers").value),travelStyle:$("travel-style").value,travelParty:$("travel-party").value,interests:Array.from(document.querySelectorAll('input[name="trip-interest"]:checked')).map(input=>input.value),budgetMin:toINR(minBudget),budget:toINR(maxBudget),selectedComponents:{flight:$("include-flight").checked,hotel:$("include-hotel").checked,activities:$("include-activities").checked},currency:state.trip.currency||"INR",language:state.trip.language||"en",days:state.trip.days,ideas:state.trip.ideas||[],expenses:state.trip.expenses||[],updatedAt:null};
     if(!next.destination){toast("Add a destination to build your trip.");return false;}
     const oldCount=state.trip.days.length,newCount=Math.min(14,Math.round((new Date(end+"T12:00:00")-new Date(start+"T12:00:00"))/86400000)+1);
     const destinationChanged=next.destination.toLowerCase()!==String(state.trip.destination||"").toLowerCase();
