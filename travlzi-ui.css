@@ -83,3 +83,17 @@ body{background:var(--cream)}
 @media(max-width:760px){.travlzi-nav{max-height:calc(100vh - 70px);overflow:auto}}
 
 /* Shared navigation and profile menu styling. */
+
+/* Destination inspiration circles */
+.inspiration-note{display:inline-block;margin-top:10px;color:#9a755d;font:italic 1rem Georgia,serif}
+.destinations-section .destination-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,3vw,42px);max-width:1050px;margin-inline:auto}
+.destinations-section .destination-card{background:transparent;border:0;box-shadow:none;overflow:visible;text-align:center}
+.destinations-section .destination-card:hover{transform:translateY(-5px);box-shadow:none}
+.destinations-section .destination-photo-wrap{width:clamp(150px,18vw,220px);height:auto;aspect-ratio:1;border-radius:50%;margin:0 auto 18px;overflow:hidden;box-shadow:0 14px 35px rgba(23,59,61,.12)}
+.destinations-section .destination-tag{top:auto;left:50%;bottom:12px;transform:translateX(-50%);white-space:nowrap}
+.destinations-section .destination-card-body{padding:0 8px}
+.destinations-section .destination-card h3{font-size:1.35rem}
+.destinations-section .destination-card p{min-height:0;max-width:245px;margin:0 auto 12px}
+.inspiration-actions{display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap}
+.inspiration-actions .button{font-size:.82rem;padding:12px 19px}
+@media(max-width:760px){.destinations-section .destination-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}.destinations-section .destination-photo-wrap{width:min(38vw,190px)}}
