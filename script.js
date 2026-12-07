@@ -82,9 +82,12 @@ function renderDestinations() {
   });
 }
 function applyContent() {
-  byId("hero-title").innerHTML = safeText(content.heroTitle || fallbackContent.heroTitle)
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    .replace(/\.(\s|$)/, ".<br><em>").replace(/\.$/, "</em>");
+  const heroTitle = safeText(content.heroTitle || fallbackContent.heroTitle);
+  const splitAt = heroTitle.indexOf(". ");
+  const escapeTitle = value => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  byId("hero-title").innerHTML = splitAt >= 0
+    ? escapeTitle(heroTitle.slice(0, splitAt + 1)) + "<br><em>" + escapeTitle(heroTitle.slice(splitAt + 2)) + "</em>"
+    : escapeTitle(heroTitle);
   byId("hero-subtitle").textContent = safeText(content.heroSubtitle || fallbackContent.heroSubtitle);
   byId("hero-image").src = content.heroImage || fallbackContent.heroImage;
   byId("approach-image").src = content.approachImage || fallbackContent.approachImage;
