@@ -6,7 +6,7 @@ const fallbackContent = {
   founderName: "Thejaswi",
   founderBio: "I believe the best journeys feel personal. Travlzi brings together destination know-how, thoughtful planning, and little details that turn a holiday into your story.",
   whatsappNumber: "918147728538",
-  email: "hello@travlzi.com",
+  email: "supporttravlzi@amazon.com",
   destinations: [
     { name: "Kerala", country: "India", tag: "Slow & scenic", description: "Backwater mornings, misty tea gardens, and a slower kind of escape.", image: "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=900&q=85" },
     { name: "Bali", country: "Indonesia", tag: "Island energy", description: "Waterfalls, green rice terraces, beach sunsets, and hidden local gems.", image: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=900&q=85" },
