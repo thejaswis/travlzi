@@ -1,6 +1,6 @@
 const fallbackContent = {
-  heroTitle: "Travel that feels like you.",
-  heroSubtitle: "Thoughtfully planned journeys, shaped around your kind of adventure — with real-world tips and better-value finds.",
+  heroTitle: "Your kind of trip. More time to enjoy it.",
+  heroSubtitle: "Tell us where you’re going, who’s coming, what you love and your budget. Travlzi shapes it into a flexible day-by-day itinerary you can make your own.",
   heroImage: "images/inverness-cover.webp",
   approachImage: "images/inverness-cover.webp",
   founderName: "Thejaswi",
@@ -50,7 +50,7 @@ function setContactLinks() {
 function renderDestinations() {
   const grid = byId("destination-grid");
   grid.replaceChildren();
-  const featuredNames = ["Kerala", "Tokyo", "Bali", "Swiss Alps"];
+  const featuredNames = ["Kerala", "Tokyo", "Bali", "Kyoto", "Swiss Alps"];
   const featured = featuredNames.map(name => (content.destinations || []).find(d => d.name === name)).filter(Boolean);
   featured.forEach((destination) => {
     const card = document.createElement("a");
