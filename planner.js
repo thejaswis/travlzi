@@ -2150,8 +2150,7 @@
     $("activity-dialog").close();render();save(true);
   }
   function exportTrip(){
-    const blob=new Blob([JSON.stringify({product:"Travlzi",exportedAt:new Date().toISOString(),trip:state.trip},null,2)],{type:"application/json"});
-    const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="travlzi-"+state.trip.destination.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-trip.json";a.click();URL.revokeObjectURL(url);toast("Trip exported as JSON.");
+    toast("Trip export costs ₹299. Secure payment is not connected yet, so your trip has not been exported.");
   }
   async function discoverOpenStreetMapPlaces(destination){
     const clean=String(destination||"").trim().replace(/[^a-zA-Z0-9 -]/g,"").slice(0,80);
