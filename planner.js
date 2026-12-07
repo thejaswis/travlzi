@@ -1823,11 +1823,11 @@
   function bestDayForPlace(place){
     return state.trip.days.map((day,index)=>dayMatchForPlace(place,index)).filter(Boolean).sort((a,b)=>a.score-b.score)[0]||null;
   }
-  function suggestionsForDay(dayIndex,limit=3){
+  function suggestionsForDay(dayIndex,limit=3,assignedNames=new Set()){
     const places=libraryPlaces(),day=state.trip.days[dayIndex];if(!day)return [];
     const alreadySuggested=new Set((state.trip.ideas||[]).map(item=>String(item.name||"").toLowerCase()));
     return places.map((place,index)=>({place,index,match:dayMatchForPlace(place,dayIndex)}))
-      .filter(item=>item.match&&!isInItinerary(item.place[0])&&!alreadySuggested.has(String(item.place[0]).toLowerCase()))
+      .filter(item=>item.match&&!isInItinerary(item.place[0])&&!alreadySuggested.has(String(item.place[0]).toLowerCase())&&!assignedNames.has(String(item.place[0]).toLowerCase()))
       .sort((a,b)=>a.match.score-b.match.score)
       .slice(0,limit);
   }
@@ -1975,12 +1975,13 @@
     const host=$("activity-library-list");host.replaceChildren();
     const places=libraryPlaces(),query=$("library-search").value.trim().toLowerCase(),categoryFilter=$("library-category").value;
     $("library-destination").textContent=state.trip.destination;
-    let totalSuggestions=0;
+    let totalSuggestions=0;const assignedNames=new Set();
     state.trip.days.forEach((day,dayIndex)=>{
-      const dayMatches=suggestionsForDay(dayIndex,3).filter(({place})=>
+      const dayMatches=suggestionsForDay(dayIndex,3,assignedNames).filter(({place})=>
         (categoryFilter==="all"||place[2]===categoryFilter)&&
         (!query||(place[0]+" "+place[1]+" "+place[2]).toLowerCase().includes(query)));
       if(!dayMatches.length)return;
+      dayMatches.forEach(({place})=>assignedNames.add(String(place[0]).toLowerCase()));
       totalSuggestions+=dayMatches.length;
       const group=document.createElement("section");group.className="library-day-group";
       const heading=document.createElement("h4");heading.className="library-day-title";
