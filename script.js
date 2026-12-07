@@ -104,7 +104,9 @@ async function loadContent() {
   applyContent();
 }
 
-// Shared responsive navigation and account state are handled by auth-nav.js.\n\nconst launcher = byId("chat-launcher");
+// Shared responsive navigation and account state are handled by auth-nav.js.
+
+const launcher = byId("chat-launcher");
 const panel = byId("chat-panel");
 function toggleChat(force) {
   const shouldOpen = typeof force === "boolean" ? force : panel.hidden;
