@@ -52,21 +52,68 @@ function validRequest(input) {
   const days = (Date.parse(input.endDate + "T00:00:00Z") - Date.parse(input.startDate + "T00:00:00Z")) / 86400000;
   return days >= 0 && days <= 30;
 }
+// Indicative 2026 mid-range daily costs per person in INR.
+// Includes accommodation (shared double occupancy), meals, local transport and
+// ordinary sightseeing. Excludes international/intercity travel, visas and flights.
+// These are planning averages, not live quotes; review periodically.
+const DESTINATION_DAILY_COSTS_INR = {
+  "kerala": 4200, "jaipur": 3900, "mysuru": 3300, "mysore": 3300,
+  "varanasi": 3500, "goa": 5200, "udaipur": 4400, "rishikesh": 3600,
+  "darjeeling": 3900, "puducherry": 4000, "pondicherry": 4000,
+  "bengaluru": 4300, "mumbai": 5800, "delhi": 4800, "agra": 3700,
+  "jodhpur": 3900, "jaisalmer": 4500, "amritsar": 3500, "shimla": 4600,
+  "manali": 4800, "srinagar": 5200, "leh": 6000, "kolkata": 3800,
+  "gangtok": 4300, "hyderabad": 4100, "chennai": 4200, "agatti island": 7500,
+  "kyoto": 13500, "bali": 8500, "interlaken": 19000, "paris": 18000,
+  "rome": 15500, "istanbul": 9500, "cairo": 7500, "cape town": 12500,
+  "singapore": 16500, "new york city": 25000, "new york": 25000,
+  "inverness": 15000, "london": 21000, "barcelona": 14500,
+  "amsterdam": 17500, "prague": 11500, "vienna": 14500, "dubai": 15500,
+  "bangkok": 8500, "kuala lumpur": 8000, "tokyo": 14500,
+  "seoul": 13500, "hong kong": 16000, "san francisco": 24500,
+  "los angeles": 21500, "sydney": 19500
+};
+function destinationCostFor(name) {
+  const key = String(name || "").trim().toLowerCase().replace(/\\s+/g, " ");
+  if (DESTINATION_DAILY_COSTS_INR[key]) return DESTINATION_DAILY_COSTS_INR[key];
+  // Accept a few common city/country variants while keeping unknown destinations explicit.
+  const aliases = { "mysuru, india": "mysuru", "mysore, india": "mysore", "agatti": "agatti island", "new york, usa": "new york city" };
+  return DESTINATION_DAILY_COSTS_INR[aliases[key]] || null;
+}
 function estimateBudget(input) {
   const days = Math.max(1, Math.round((Date.parse(input.endDate + "T00:00:00Z") - Date.parse(input.startDate + "T00:00:00Z")) / 86400000) + 1);
   const perPerson = input.budgetPerPerson;
   const factor = ({ budget: 0.78, relaxed: 1.12, adventure: 1.08, culture: 1, family: 1.15, balanced: 1 })[input.style] || 1;
+  const baseDaily = destinationCostFor(input.destination);
+  const estimatedDaily = baseDaily === null ? null : Math.round(baseDaily * factor);
+  const estimatedTrip = estimatedDaily === null ? null : estimatedDaily * days;
+  const categorySplit = estimatedDaily === null ? null : {
+    accommodation: Math.round(estimatedDaily * 0.38),
+    food: Math.round(estimatedDaily * 0.27),
+    localTransport: Math.round(estimatedDaily * 0.15),
+    activities: Math.round(estimatedDaily * 0.20)
+  };
   return {
     currency: "INR", travellers: input.travellers, days,
     budgetPerPerson: Math.round(perPerson), groupBudget: Math.round(perPerson * input.travellers),
     dailyAllowancePerPerson: Math.round(perPerson / days),
+    destinationEstimate: estimatedDaily === null ? null : {
+      destination: input.destination,
+      perPersonPerDay: estimatedDaily,
+      perPersonForTrip: estimatedTrip,
+      groupForTrip: estimatedTrip * input.travellers,
+      categoryBreakdownPerPersonPerDay: categorySplit,
+      basis: "indicative-mid-range",
+      includes: ["accommodation (shared room)", "food", "local transport", "ordinary sightseeing"],
+      excludes: ["international and intercity travel", "flights", "visas", "insurance", "major premium experiences"]
+    },
     suggestedAllocationPerPerson: {
       stay: Math.round(perPerson * 0.35 * factor), transport: Math.round(perPerson * 0.2),
       food: Math.round(perPerson * 0.2 * factor), activities: Math.round(perPerson * 0.15),
       buffer: Math.round(perPerson * 0.1),
     },
     pricingType: "planning-estimate",
-    disclaimer: "Planning estimate only, not a live flight, hotel or booking quote. Actual costs vary by dates, availability and provider.",
+    disclaimer: "Destination averages are indicative planning estimates in INR per person. They are not live prices or booking quotes; season, dates, room sharing and travel style can change actual costs."
   };
 }
 function userClaims(event) {
