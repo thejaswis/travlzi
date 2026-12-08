@@ -1,4 +1,4 @@
-const CACHE="travlzi-shell-v3";
+const CACHE="travlzi-shell-v4";
 const FILES=[
   "./","./index.html","./planner.html","./account.html","./destinations.html","./destination.html","./group-trips.html","./interlaken.html","./inverness.html","./travel-essentials.html","./privacy-policy.html",
   "./style.css","./planner.css","./features.css","./travlzi-ui.css","./account.css",
