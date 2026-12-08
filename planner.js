@@ -1581,7 +1581,7 @@
     if(!estimate){
       state.minimumRequiredPerPerson=null;
       const minimumField=$("budget-min");if(minimumField){minimumField.readOnly=false;minimumField.placeholder="Enter your minimum";}
-      const unavailable=document.createElement("p");unavailable.className="trip-cost-muted";unavailable.textContent="A curated cost baseline is not available for this destination yet. Enter a manual minimum; flights and hotel costs cannot be verified here.";container.append(unavailable);return;
+      const unavailable=document.createElement("p");unavailable.className="trip-cost-muted";unavailable.textContent="A curated cost baseline is not available for this destination yet. Enter a manual minimum; flights and hotel costs cannot be verified here.";container.append(unavailable);syncCurrencyLabels();return;
     }
     const selected=state.trip.selectedComponents||{flight:true,hotel:true,activities:true};
     const travellers=Number(state.trip.travellers)||1;
