@@ -1646,12 +1646,15 @@
       const estimate=state.pricingEstimate?.tripEstimate;
       const selected=state.trip.selectedComponents||{flight:true,hotel:true,activities:true};
       if(estimate){
-        const midpoint=range=>((Number(range?.min)||0)+(Number(range?.max)||0))/2;
-        const fixedCosts=(selected.flight!==false?midpoint(estimate.flightsReturnPerPerson):0)
-          +(selected.hotel!==false?midpoint(estimate.hotelPerPersonForTrip):0)
-          +midpoint(estimate.mealsPerPersonForTrip)
-          +midpoint(estimate.localTransportPerPersonForTrip)
-          +midpoint(estimate.contingencyPerPerson);
+        // Reserve the lower end of essential travel costs first. Using midpoint
+        // estimates here made modest budgets leave zero for activities even when
+        // the lower-cost travel option could fit.
+        const minimum=range=>Math.max(0,Number(range?.min)||0);
+        const fixedCosts=(selected.flight!==false?minimum(estimate.flightsReturnPerPerson):0)
+          +(selected.hotel!==false?minimum(estimate.hotelPerPersonForTrip):0)
+          +minimum(estimate.mealsPerPersonForTrip)
+          +minimum(estimate.localTransportPerPersonForTrip)
+          +minimum(estimate.contingencyPerPerson);
         state.activityBudgetPerPerson=selected.activities===false?0:Math.max(0,(Number(state.trip.budget)||0)-fixedCosts);
       }else{
         state.activityBudgetPerPerson=selected.activities===false?0:Math.max(0,(Number(state.trip.budget)||0)*(selected.flight!==false&&selected.hotel!==false?0.35:(selected.flight!==false||selected.hotel!==false?0.5:0.7)));
