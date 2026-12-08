@@ -241,3 +241,9 @@
 .trip-cost-fit{margin:10px 0 0;padding:9px 10px;border-radius:8px;background:#f6f4ed;color:#5c573f;font-size:.67rem;line-height:1.5;font-weight:650}
 
 .trip-cost-fit.is-warning{background:#fff5e8;color:#805d24}.trip-cost-fit.is-good{background:#eff7f0;color:#276044}
+
+
+/* Keep the whole-trip flight, hotel and activity breakdown visible beside the itinerary. */
+.trip-cost-overview{margin:0 0 22px;padding:0 clamp(0px,1vw,12px)}
+.trip-cost-overview .trip-cost-estimate{margin:0}
+.trip-cost-overview .budget-fit-status{margin:10px 0 0}
