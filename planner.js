@@ -1579,7 +1579,9 @@
     }
     const estimate=state.pricingEstimate?.tripEstimate;
     if(!estimate){
-      const unavailable=document.createElement("p");unavailable.className="trip-cost-muted";unavailable.textContent="A destination cost range is not available right now. The activity allowance is provisional; check live fares and hotel prices before booking.";container.append(unavailable);return;
+      state.minimumRequiredPerPerson=null;
+      const minimumField=$("budget-min");if(minimumField){minimumField.readOnly=false;minimumField.placeholder="Enter your minimum";}
+      const unavailable=document.createElement("p");unavailable.className="trip-cost-muted";unavailable.textContent="A curated cost baseline is not available for this destination yet. Enter a manual minimum; flights and hotel costs cannot be verified here.";container.append(unavailable);return;
     }
     const selected=state.trip.selectedComponents||{flight:true,hotel:true,activities:true};
     const travellers=Number(state.trip.travellers)||1;
@@ -1615,7 +1617,8 @@
     state.minimumRequiredPerPerson=totalMin;
     state.trip.budgetMin=totalMin;
     const minimumField=$("budget-min");
-    if(minimumField)minimumField.value=Math.ceil(fromINR(totalMin));
+    if(minimumField){minimumField.readOnly=true;minimumField.value=Math.ceil(fromINR(totalMin));}
+    syncCurrencyLabels();
     const minimum=document.createElement("p");minimum.className="trip-cost-group";
     minimum.textContent="Minimum estimated trip budget: "+money(totalMin)+" per person · "+money(totalMin*travellers)+" for "+travellers+" traveller"+(travellers===1?"":"s");
     container.append(minimum);
@@ -1656,10 +1659,17 @@
       const estimate=state.pricingEstimate?.tripEstimate;
       const selected=state.trip.selectedComponents||{flight:true,hotel:true,activities:true};
       if(estimate){
-        // Reserve the lower end of essential travel costs first. Using midpoint
-        // estimates here made modest budgets leave zero for activities even when
-        // the lower-cost travel option could fit.
         const minimum=range=>Math.max(0,Number(range?.min)||0);
+        const minimumRequired=(selected.flight!==false?minimum(estimate.flightsReturnPerPerson):0)
+          +(selected.hotel!==false?minimum(estimate.hotelPerPersonForTrip):0)
+          +(selected.activities!==false?minimum(estimate.activitiesPerPersonForTrip):0)
+          +minimum(estimate.mealsPerPersonForTrip)
+          +minimum(estimate.localTransportPerPersonForTrip)
+          +minimum(estimate.contingencyPerPerson);
+        state.minimumRequiredPerPerson=minimumRequired;
+        state.trip.budgetMin=minimumRequired;
+        const minimumField=$("budget-min");
+        if(minimumField){minimumField.readOnly=true;minimumField.value=Math.ceil(fromINR(minimumRequired));}
         const fixedCosts=(selected.flight!==false?minimum(estimate.flightsReturnPerPerson):0)
           +(selected.hotel!==false?minimum(estimate.hotelPerPersonForTrip):0)
           +minimum(estimate.mealsPerPersonForTrip)
@@ -1670,7 +1680,7 @@
         state.activityBudgetPerPerson=selected.activities===false?0:Math.max(0,(Number(state.trip.budget)||0)*(selected.flight!==false&&selected.hotel!==false?0.35:(selected.flight!==false||selected.hotel!==false?0.5:0.7)));
       }
       syncComponentEstimate();
-      if(rebuildItinerary){
+      if(rebuildItinerary&&(!state.minimumRequiredPerPerson||Number(state.trip.budget)>=state.minimumRequiredPerPerson)){
         state.trip.days=buildDays(state.trip);
         state.trip.ideas=[];
         render();save(true);
@@ -1679,6 +1689,8 @@
       if(requestId!==state.pricingRequestId)return;
       console.info("Whole-trip planning estimate unavailable.",error);
       state.pricingEstimate=null;
+      state.minimumRequiredPerPerson=null;
+      const minimumField=$("budget-min");if(minimumField){minimumField.readOnly=false;minimumField.placeholder="Enter your minimum";}
       const selected=state.trip.selectedComponents||{flight:true,hotel:true,activities:true};
       state.activityBudgetPerPerson=selected.activities===false?0:Math.max(0,(Number(state.trip.budget)||0)*(selected.flight!==false&&selected.hotel!==false?0.35:(selected.flight!==false||selected.hotel!==false?0.5:0.7)));
       syncComponentEstimate();
@@ -1694,7 +1706,7 @@
   function syncCurrencyLabels(){
     const requested=state.trip?.currency||"INR";
     const code=state.currencyRates?.[requested]?requested:"INR";
-    $("budget-min-input-label").textContent="Minimum budget per person ("+code+")";
+    $("budget-min-input-label").textContent=(state.minimumRequiredPerPerson===null?"Your minimum budget (":"Estimated minimum required (")+code+")";
     $("budget-max-input-label").textContent="Maximum budget per person ("+code+")";
     $("activity-cost-label").textContent=t("estimatedCost")+" ("+code+")";
     if($("expense-amount-label"))$("expense-amount-label").textContent=t("expenseAmount")+" ("+code+")";
