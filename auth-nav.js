@@ -3,7 +3,36 @@ const API="https://fpaaenz7i5.execute-api.ap-south-1.amazonaws.com";
 const keys=["travlzi.accessToken","travlzi.idToken","travlzi.refreshToken"];
 const $=s=>document.querySelector(s);
 const nav=$("[data-travlzi-nav]"),slot=$("[data-auth-slot]");
+const menuToggle=$(".travlzi-menu-toggle");
 if(!nav||!slot)return;
+function buildNavigation(){
+ const language=nav.querySelector(".language-control");
+ const authSlot=nav.querySelector("[data-auth-slot]")||slot;
+ const path=location.pathname.split("/").pop()||"index.html";
+ const links=[
+  ["Home","index.html","home"],
+  ["Explore","destinations.html","explore"],
+  ["Plan a trip","planner.html","planner"],
+  ["Travlzies","group-trips.html","group"],
+  ["Essentials","travel-essentials.html","essentials"],
+  ["Our story","index.html#about","story"]
+ ];
+ const active=path==="index.html"&&location.hash==="#about"?"story":
+  path==="index.html"?"home":
+  path==="planner.html"?"planner":
+  path==="group-trips.html"?"group":
+  path==="travel-essentials.html"?"essentials":
+  path==="account.html"?"account":
+  ["destinations.html","destination.html","interlaken.html","inverness.html"].includes(path)?"explore":"";
+ const nodes=links.map(([label,href,key])=>{
+  const a=document.createElement("a");a.href=href;a.textContent=label;
+  if(key===active)a.setAttribute("aria-current","page");
+  return a;
+ });
+ nav.replaceChildren(...nodes,...(language?[language]:[]),authSlot);
+ nav.setAttribute("aria-label","Main navigation");
+}
+buildNavigation();
 const token=()=>sessionStorage.getItem(keys[0])||"";
 function claims(){try{const raw=sessionStorage.getItem(keys[1]);if(!raw)return{};return JSON.parse(atob(raw.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));}catch{return{};}}
 function initials(name){return String(name||"T").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"T";}
@@ -34,8 +63,23 @@ if(token()){
 }
 document.addEventListener("click",e=>{const wrap=e.target.closest(".travlzi-auth-slot");if(!wrap)slot.querySelector(".travlzi-profile-menu")?.setAttribute("hidden","");});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){const m=slot.querySelector(".travlzi-profile-menu");if(m)m.hidden=true;slot.querySelector(".travlzi-profile-button")?.setAttribute("aria-expanded","false");}});
-document.querySelector(".travlzi-menu-toggle")?.addEventListener("click",()=>{const open=nav.classList.toggle("open");document.querySelector(".travlzi-menu-toggle").setAttribute("aria-expanded",String(open));});
-nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{nav.classList.remove("open");document.querySelector(".travlzi-menu-toggle")?.setAttribute("aria-expanded","false");}));
+function closeNavigation(){
+ nav.classList.remove("open");
+ menuToggle?.setAttribute("aria-expanded","false");
+ menuToggle?.setAttribute("aria-label","Open navigation");
+}
+menuToggle?.addEventListener("click",()=>{
+ const open=nav.classList.toggle("open");
+ menuToggle.setAttribute("aria-expanded",String(open));
+ menuToggle.setAttribute("aria-label",open?"Close navigation":"Open navigation");
+});
+nav.addEventListener("click",event=>{
+ if(event.target.closest("a"))closeNavigation();
+});
+document.addEventListener("click",event=>{
+ if(!nav.contains(event.target)&&!menuToggle?.contains(event.target))closeNavigation();
+});
+window.addEventListener("resize",()=>{if(window.innerWidth>760)closeNavigation();});
 window.addEventListener("travlzi:auth-changed",()=>{
  const fallback=claims().name||claims().email?.split("@")[0]||"My profile";
  render(fallback);
