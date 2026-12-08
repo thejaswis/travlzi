@@ -1949,7 +1949,9 @@
         }
         if(!dictionaries[saved.language])saved.language="en";
         if(!Array.isArray(saved.ideas))saved.ideas=[];
-         if(!Array.isArray(saved.expenses))saved.expenses=[];\n        if(!saved.travelDetails||typeof saved.travelDetails!=="object")saved.travelDetails={flight:{},hotel:{}};\n        if(!saved.travelDetails.flight)saved.travelDetails.flight={};if(!saved.travelDetails.hotel)saved.travelDetails.hotel={};
+         if(!Array.isArray(saved.expenses))saved.expenses=[];
+        if(!saved.travelDetails||typeof saved.travelDetails!=="object")saved.travelDetails={flight:{},hotel:{}};
+        if(!saved.travelDetails.flight)saved.travelDetails.flight={};if(!saved.travelDetails.hotel)saved.travelDetails.hotel={};
         return dayTools.normalise(saved);
       }
     }catch(error){}
