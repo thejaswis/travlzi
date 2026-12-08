@@ -8,3 +8,10 @@
 .together-cta{padding:70px 22px;text-align:center;background:#17494b;color:white}.together-cta h2{font:750 clamp(2.3rem,4.5vw,3.8rem)/1.1 Manrope,sans-serif;letter-spacing:-.065em;margin:0}.together-cta h2 em{color:#bce8dc}.together-cta>p:not(.eyebrow){max-width:530px;margin:16px auto 24px;color:#d4e6df;line-height:1.8}.together-cta .eyebrow{color:#bce8dc}.light-button{background:#fff;color:#17494b}.light-button:hover{background:#e3f1e9}
 @media(max-width:760px){.together-hero{grid-template-columns:1fr;padding:54px 24px 38px;gap:30px}.together-hero-art{height:245px;max-width:360px;width:90%}.together-intro{padding:62px 24px 30px}.trip-status-section{padding:28px 20px}.trip-section-heading{align-items:flex-start;flex-direction:column;gap:10px}.trip-empty-card{padding:20px;gap:14px}.empty-symbol{width:40px;height:40px;flex-basis:40px}.past-trips{padding-bottom:60px}}
 @media(prefers-reduced-motion:reduce){.together-button{transition:none}}
+
+/* Travlzies planned-trip registration actions */
+.trip-actions{display:flex;flex-wrap:wrap;gap:18px;margin-top:5px}
+.trip-actions .inline-cta{align-items:center}
+.trip-actions .whatsapp-cta{color:#24785a}
+.planned-trip-card{background:linear-gradient(110deg,#fff 0%,#f5faf5 100%);border-color:#dce9df}
+@media(max-width:560px){.trip-actions{flex-direction:column;gap:12px}}
