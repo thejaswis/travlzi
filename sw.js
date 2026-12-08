@@ -1,8 +1,8 @@
-const CACHE="travlzi-shell-v2";
+const CACHE="travlzi-shell-v3";
 const FILES=[
-  "./","./index.html","./planner.html","./account.html","./destinations.html","./destination.html",
+  "./","./index.html","./planner.html","./account.html","./destinations.html","./destination.html","./group-trips.html","./interlaken.html","./inverness.html","./travel-essentials.html","./privacy-policy.html",
   "./style.css","./planner.css","./features.css","./travlzi-ui.css","./account.css",
-  "./script.js","./planner.js","./features.js","./auth-nav.js","./destination.js","./content.json",
+  "./script.js","./planner.js","./planner-destinations.js","./features.js","./auth-nav.js","./destination.js","./group-trips.css","./content.json",
   "./partners.json","./manifest.webmanifest","./images/travlzi-logo.svg"
 ];
 self.addEventListener("install",event=>{
