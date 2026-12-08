@@ -131,3 +131,14 @@
 .journey-story-gif{display:block;width:100%;height:auto;max-height:235px;object-fit:contain;object-position:center;margin:14px auto 16px;border-radius:12px;background:rgba(255,255,255,.08)}
 @media(max-width:1050px){.journey-story-gif{max-height:210px}}
 @media(max-width:760px){.journey-story-gif{max-height:230px}}
+
+
+/* Full-width animated Travlzi homepage banner */
+.hero-gif-banner{position:relative;min-height:620px;height:min(78vh,780px);overflow:hidden;display:flex;align-items:center;isolation:isolate;background:#173f43}
+.hero-gif-banner .hero-banner-gif{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:0}
+.hero-gif-banner .hero-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(4,25,29,.72) 0%,rgba(4,25,29,.38) 48%,rgba(4,25,29,.08) 100%),linear-gradient(0deg,rgba(4,25,29,.22),transparent 55%)}
+.hero-gif-banner .hero-content{position:relative;z-index:2;width:min(680px,70%);margin-left:clamp(24px,8vw,120px);padding:70px 18px 70px 0}
+.hero-gif-banner .hero .eyebrow,.hero-gif-banner .eyebrow{font-size:.58rem;letter-spacing:.14em}
+.hero-gif-banner h1{font-size:clamp(2.25rem,3.8vw,3.8rem);line-height:1.04;max-width:570px;letter-spacing:-.055em}
+.hero-gif-banner .hero-copy{max-width:430px;font-size:.88rem;line-height:1.65}
+@media(max-width:760px){.hero-gif-banner{min-height:620px;height:76vh;max-height:760px;align-items:flex-end}.hero-gif-banner .hero-banner-gif{object-position:center}.hero-gif-banner .hero-shade{background:linear-gradient(0deg,rgba(4,25,29,.82),rgba(4,25,29,.25) 72%,rgba(4,25,29,.08))}.hero-gif-banner .hero-content{width:auto;margin:0;padding:40px 25px 54px}.hero-gif-banner h1{font-size:clamp(2rem,8vw,2.9rem)}.hero-gif-banner .hero-copy{font-size:.82rem}}
