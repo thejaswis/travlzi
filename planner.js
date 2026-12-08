@@ -1638,6 +1638,40 @@
     disclaimer.textContent="Planning estimates only — not confirmed fares or hotel quotes. Flights are broad return-economy estimates from a major Indian gateway, not live origin/date-specific prices. Hotel costs assume shared rooms for two (single occupancy when travelling alone). Actual prices vary by route, dates, season, availability and room type. Check providers before booking.";
     container.append(disclaimer);
   }
+  function renderTravelArrangements(){
+    const root=$("travel-arrangements");if(!root)return;
+    const details=state.trip.travelDetails||(state.trip.travelDetails={flight:{},hotel:{}});
+    const flight=details.flight||(details.flight={}),hotel=details.hotel||(details.hotel={});
+    const estimate=state.pricingEstimate?.tripEstimate;
+    const flightHint=estimate?.flightsReturnPerPerson?money(estimate.flightsReturnPerPerson.min)+"–"+money(estimate.flightsReturnPerPerson.max)+" per person · indicative only":"No destination estimate loaded yet";
+    const hotelHint=estimate?.hotelPerPersonForTrip?money(estimate.hotelPerPersonForTrip.min)+"–"+money(estimate.hotelPerPersonForTrip.max)+" per person for the stay":"Add a manual stay estimate";
+    const rooms=estimate?.roomsNeeded||Math.ceil((Number(state.trip.travellers)||1)/2);
+    const field=(group,key,label,placeholder,type="text")=>{
+      const wrap=document.createElement("label");wrap.className="travel-detail-field";
+      const caption=document.createElement("span");caption.textContent=label;
+      const input=document.createElement("input");input.type=type;input.dataset.travelGroup=group;input.dataset.travelKey=key;input.placeholder=placeholder;input.value=String((group==="flight"?flight:hotel)[key]??"");
+      if(type==="number"){input.min="0";input.step="100";}
+      wrap.append(caption,input);return wrap;
+    };
+    root.replaceChildren();
+    const heading=document.createElement("div");heading.className="travel-arrangements-heading";
+    const title=document.createElement("h3");title.textContent="Getting there & staying";heading.append(title);
+    const note=document.createElement("p");note.textContent="Add or edit your own travel arrangements. These details are saved with this trip in your browser; Travlzi does not book flights or hotels.";heading.append(note);root.append(heading);
+    const grid=document.createElement("div");grid.className="travel-arrangements-grid";
+    const flightCard=document.createElement("section");flightCard.className="travel-detail-card";
+    const flightTitle=document.createElement("h4");flightTitle.textContent="✈ Flights";
+    const flightEstimate=document.createElement("p");flightEstimate.className="travel-detail-estimate";flightEstimate.textContent="Planning estimate: "+flightHint;
+    const flightFields=document.createElement("div");flightFields.className="travel-detail-fields";
+    flightFields.append(field("flight","route","Route","Bengaluru → Goa"),field("flight","provider","Airline / flight","Airline or flight number"),field("flight","departure","Departure","Departure details"),field("flight","return","Return","Return details"),field("flight","costPerPerson","Your return fare per person (₹)","Enter amount","number"));
+    flightCard.append(flightTitle,flightEstimate,flightFields);
+    const hotelCard=document.createElement("section");hotelCard.className="travel-detail-card";
+    const hotelTitle=document.createElement("h4");hotelTitle.textContent="⌂ Accommodation";
+    const hotelEstimate=document.createElement("p");hotelEstimate.className="travel-detail-estimate";hotelEstimate.textContent="Planning estimate: "+hotelHint;
+    const hotelFields=document.createElement("div");hotelFields.className="travel-detail-fields";
+    hotelFields.append(field("hotel","area","Area / neighbourhood","e.g. Candolim"),field("hotel","property","Hotel / stay name","Add a property or stay"),field("hotel","checkIn","Check-in","Check-in date","date"),field("hotel","checkOut","Check-out","Check-out date","date"),field("hotel","rooms","Rooms",""+rooms,"number"),field("hotel","costPerNight","Cost per room / night (₹)","Enter amount","number"));
+    hotelCard.append(hotelTitle,hotelEstimate,hotelFields);
+    grid.append(flightCard,hotelCard);root.append(grid);
+  }
   async function loadTripCostEstimate(options={}){
     const requestId=++state.pricingRequestId;
     const rebuildItinerary=options.rebuildItinerary===true;
@@ -1915,11 +1949,11 @@
         }
         if(!dictionaries[saved.language])saved.language="en";
         if(!Array.isArray(saved.ideas))saved.ideas=[];
-         if(!Array.isArray(saved.expenses))saved.expenses=[];
+         if(!Array.isArray(saved.expenses))saved.expenses=[];\n        if(!saved.travelDetails||typeof saved.travelDetails!=="object")saved.travelDetails={flight:{},hotel:{}};\n        if(!saved.travelDetails.flight)saved.travelDetails.flight={};if(!saved.travelDetails.hotel)saved.travelDetails.hotel={};
         return dayTools.normalise(saved);
       }
     }catch(error){}
-    const trip=defaultTrip();trip.days=buildDays(trip);return dayTools.normalise(trip);
+    const trip=defaultTrip();trip.travelDetails={flight:{},hotel:{}};trip.days=buildDays(trip);return dayTools.normalise(trip);
   }
   function setFormFromTrip(){
     const t=state.trip;
@@ -1950,7 +1984,7 @@
       next.ideas=destinationChanged?[]:(state.trip.ideas||[]);
       if(destinationChanged)next.expenses=[];
     }
-    state.trip=next;return true;
+    next.travelDetails=state.trip.travelDetails||{flight:{},hotel:{}};state.trip=next;return true;
   }
   function fmtDate(date){return new Intl.DateTimeFormat(localeByLanguage[state.trip?.language||"en"]||"en-IN",{weekday:"short",day:"numeric",month:"short"}).format(new Date(date+"T12:00:00"));}
   function styleLabel(value){return t(({balanced:"balancedStyle",relaxed:"relaxedStyle",adventure:"adventureStyle",culture:"cultureStyle",family:"familyStyle",budget:"budgetStyle"})[value]||"balancedStyle");}
@@ -2660,7 +2694,7 @@
     }
   }
 
-  $("trip-form").addEventListener("submit",event=>{event.preventDefault();smartBuild();});
+  $("trip-form").addEventListener("submit",event=>{event.preventDefault();smartBuild();});\n  $("travel-arrangements").addEventListener("input",event=>{const input=event.target;if(!input.matches("[data-travel-group][data-travel-key]"))return;const group=input.dataset.travelGroup,key=input.dataset.travelKey;state.trip.travelDetails=state.trip.travelDetails||{flight:{},hotel:{}};state.trip.travelDetails[group]=state.trip.travelDetails[group]||{};state.trip.travelDetails[group][key]=input.value;save(true);});
   $("expense-form").addEventListener("submit",addExpense);
   $("add-activity-button").addEventListener("click",openDialog);
   $("activity-form").addEventListener("submit",event=>{event.preventDefault();submitActivity(false);});
