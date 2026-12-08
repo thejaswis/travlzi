@@ -81,7 +81,7 @@
             <p class="component-disclaimer">Travlzi currently helps plan your itinerary and activities. Flights and hotels are not provided or booked.</p>
           </fieldset>
         </details>
-        <label class="field"><span id="budget-min-input-label">Minimum budget per person (INR)</span><input id="budget-min" name="budgetMin" type="number" min="0" step="100" value="10000" placeholder="10000" required></label>
+        <label class="field"><span id="budget-min-input-label">Minimum budget per person (INR)</span><input id="budget-min" name="budgetMin" type="number" min="1" step="100" value="10000" placeholder="10000" required></label>
         <label class="field"><span id="budget-max-input-label">Maximum budget per person (INR)</span><input id="budget-max" name="budgetMax" type="number" min="0" step="100" value="25000" placeholder="25000" required></label>
         <button class="button button-primary generate-button" type="submit"><span aria-hidden="true">✳</span> <span data-i18n="buildItinerary">Build my itinerary</span></button>
       </form>
@@ -133,12 +133,13 @@
         </section>
         <section class="budget-panel panel">
           <div class="budget-headline"><div><p class="eyebrow" data-i18n="keepItReal">KEEP IT REAL</p><h2 data-i18n="budgetSnapshot">Budget snapshot</h2></div><label class="currency-picker"><span data-i18n="currency">Currency</span><select id="currency-select" aria-label="Display currency"><option value="INR">INR ₹</option><option value="USD">USD $</option><option value="EUR">EUR €</option><option value="GBP">GBP £</option><option value="AED">AED د.إ</option><option value="SGD">SGD $</option><option value="AUD">AUD $</option><option value="CAD">CAD $</option><option value="JPY">JPY ¥</option><option value="THB">THB ฿</option><option value="LKR">LKR Rs</option><option value="MYR">MYR RM</option></select></label></div>
-          <div class="budget-total"><strong id="budget-total">₹50,000</strong><span data-i18n="groupBudget">Total budget for everyone</span></div>
+          <div class="budget-total"><strong id="budget-total">₹20,000–₹50,000</strong><span data-i18n="groupBudget">Group budget range</span></div>
           <div class="budget-progress-label"><span data-i18n="plannedSpend">Planned activity spend</span><strong id="budget-progress-text">₹0 / ₹50,000</strong></div>
           <div class="budget-bar"><span id="budget-bar-fill"></span></div>
           <div class="budget-metrics"><div><span data-i18n="plannedPerPerson">Planned per person</span><strong id="budget-planned">₹0</strong></div><div><span data-i18n="leftPerPerson">Left per person</span><strong id="budget-remaining">₹25,000</strong></div><div><span data-i18n="dailyAllowance">Daily allowance</span><strong id="budget-daily">₹8,333</strong></div></div>
           <div class="budget-category-list" id="budget-category-list"></div>
-          <p class="budget-note" data-i18n="budgetNote">Activity costs are treated as estimates per person. Add or edit activity costs to update this snapshot.</p>
+          <p class="budget-note" data-i18n="budgetNote">Activity costs are estimates per person. Flights and stays are not included in this estimate.</p>
+          <p class="budget-fit-status" id="budget-fit-status" role="status" aria-live="polite">Build your itinerary to check how the activities fit your budget range.</p>
           <p class="currency-note" id="currency-rate-note">Amounts are shown in INR.</p>
           <a class="rate-source" href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a>
         </section>
