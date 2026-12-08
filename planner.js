@@ -1734,7 +1734,7 @@
         render();save(true);
       }
     }finally{
-      if(requestId===state.pricingRequestId){state.pricingLoading=false;renderTripCostEstimate();}
+      if(requestId===state.pricingRequestId){state.pricingLoading=false;renderTripCostEstimate();renderTravelArrangements();}
     }
   }
   function syncCurrencyLabels(){
