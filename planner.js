@@ -2519,7 +2519,11 @@
   $("map-reset").addEventListener("click",()=>{if(state.map)state.map.setView(mapCenter(),mapZoom());});
   $("trip-form").addEventListener("change",event=>{
     if(event.target.name==="trip-interest"&&event.target.checked&&document.querySelectorAll('input[name="trip-interest"]:checked').length>3){event.target.checked=false;toast("Choose up to three interests.");}
-    if(updateTripFromForm()){render();save(true);resolveDestinationMapCenter();}
+    const budgetChanged=event.target.id==="budget-min"||event.target.id==="budget-max";
+    if(updateTripFromForm()){
+      if(budgetChanged){state.trip.days=buildDays(state.trip);state.trip.ideas=[];}
+      render();save(true);resolveDestinationMapCenter();
+    }
   });
   document.querySelectorAll('input[name="traveller-filter"]').forEach(input=>input.addEventListener("change",renderDays));
   $("language-select").addEventListener("change",event=>changeLanguage(event.target.value));
