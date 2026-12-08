@@ -1579,8 +1579,8 @@
       const unavailable=document.createElement("p");unavailable.className="trip-cost-muted";unavailable.textContent="A destination cost range is not available right now. Try again shortly; always check live fares and hotel prices before booking.";container.append(unavailable);return;
     }
     const rows=[
-      ["Return flights",estimate.flightsReturnPerPerson,"Economy estimate per person"],
-      ["Hotel",estimate.hotelPerPersonForTrip,estimate.roomsNeeded+" shared room"+(estimate.roomsNeeded===1?"":"s")+" · "+estimate.nights+" nights"],
+      ["Return flights",estimate.flightsReturnPerPerson,"Return economy estimate · per person · from an Indian gateway"],
+      ["Hotel",estimate.hotelPerPersonForTrip,estimate.roomsNeeded+" shared room"+(estimate.roomsNeeded===1?"":"s")+" · "+estimate.nights+" nights · "+money(estimate.hotelPerRoomPerNight.min)+"–"+money(estimate.hotelPerRoomPerNight.max)+" per room/night"],
       ["Activities & experiences",estimate.activitiesPerPersonForTrip,estimate.days+" days · per person"],
       ["Meals",estimate.mealsPerPersonForTrip,"Estimated food allowance"],
       ["Local transport",estimate.localTransportPerPersonForTrip,"Within the destination"],
@@ -1606,9 +1606,9 @@
     container.append(group);
     const budgetLimit=Number(state.trip?.budget)||0;
     const fit=document.createElement("p");fit.className="trip-cost-fit";
-    if(estimate.totalPerPerson.min>budgetLimit){fit.textContent="Even the lower estimate is above your maximum budget by about "+money(estimate.totalPerPerson.min-budgetLimit)+" per person. Increase your maximum budget or choose a closer destination, lower-cost stay or simpler itinerary.";
-    }else if(estimate.totalPerPerson.max>budgetLimit){fit.textContent="The upper estimate may exceed your maximum budget by about "+money(estimate.totalPerPerson.max-budgetLimit)+" per person. Increase your maximum or choose lower-cost flights, stays and activities.";
-    }else{fit.textContent="This whole-trip estimate is within your maximum budget. Keep a little extra room for price changes.";}container.append(fit);
+    if(estimate.totalPerPerson.min>budgetLimit){fit.classList.add("is-warning");fit.textContent="Even the lower estimate is above your maximum budget by about "+money(estimate.totalPerPerson.min-budgetLimit)+" per person. Increase your maximum budget or choose a closer destination, lower-cost stay or simpler itinerary.";
+    }else if(estimate.totalPerPerson.max>budgetLimit){fit.classList.add("is-warning");fit.textContent="The upper estimate may exceed your maximum budget by about "+money(estimate.totalPerPerson.max-budgetLimit)+" per person. Increase your maximum or choose lower-cost flights, stays and activities.";
+    }else{fit.classList.add("is-good");fit.textContent="This whole-trip estimate is within your maximum budget. Keep a little extra room for price changes.";}container.append(fit);
     const disclaimer=document.createElement("p");disclaimer.className="trip-cost-disclaimer";
     disclaimer.textContent="Planning estimate only — not live quotes. Flights use a broad return fare from a major Indian gateway, not your exact origin. Hotel pricing assumes shared rooms. Season, dates, occupancy and booking time can change prices.";
     container.append(disclaimer);
