@@ -251,3 +251,19 @@
 #budget-min[readonly]{background:#f3f1e9;color:#4d5c54;cursor:not-allowed}
 .trip-cost-line>span{min-width:0}
 .trip-cost-line small{display:block;line-height:1.45}
+
+/* Editable trip-level travel arrangements */
+.travel-arrangements{margin:0 0 22px;padding:18px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.travel-arrangements-heading h3{margin:0;font:800 1.12rem var(--font-head);letter-spacing:-.035em}
+.travel-arrangements-heading p{margin:4px 0 14px;color:var(--muted);font-size:.72rem;max-width:850px}
+.travel-arrangements-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.travel-detail-card{padding:14px;border:1px solid #e1e9e7;border-radius:12px;background:#fbfdfb;min-width:0}
+.travel-detail-card h4{margin:0;font:800 .92rem var(--font-head)}
+.travel-detail-estimate{margin:5px 0 11px;color:#52736e;font-size:.68rem}
+.travel-detail-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.travel-detail-field{display:grid;gap:4px;min-width:0}
+.travel-detail-field>span{font-size:.65rem;font-weight:750;color:#486166}
+.travel-detail-field input{width:100%;min-width:0;border:1px solid #dbe6e2;border-radius:7px;background:#fff;padding:9px 10px;color:var(--ink);font-size:.75rem}
+.travel-detail-field input:focus{outline:2px solid rgba(8,127,140,.18);border-color:var(--teal)}
+@media(max-width:760px){.travel-arrangements-grid{grid-template-columns:1fr}}
+@media(max-width:440px){.travel-detail-fields{grid-template-columns:1fr}}
