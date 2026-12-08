@@ -330,3 +330,19 @@
 .orbit-feature-inner{display:flex;align-items:center;gap:10px;animation:travlzi-counter-orbit 72s linear infinite}
 @media(max-width:1050px){.orbit-feature-inner{gap:7px}}
 @media(prefers-reduced-motion:reduce){.orbit-feature-inner{animation:none}}
+
+/* Homepage quick-start search: booking-site clarity, Travlzi personality */
+.homepage-trip-search{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:14px;border:1px solid rgba(255,255,255,.7);border-radius:16px;background:rgba(248,253,250,.97);box-shadow:0 18px 48px rgba(4,28,31,.2);color:#173d3b;max-width:570px}
+.home-search-field{display:grid;gap:4px;min-width:0;padding:7px 10px;border:1px solid #e1ebe5;border-radius:9px;background:#fff}
+.home-search-field span{font-size:.55rem;font-weight:800;letter-spacing:.14em;color:#668078}
+.home-search-field input,.home-search-field select{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#173d3b;font-size:.78rem;font-weight:600;padding:2px 0}
+.home-search-field input::placeholder{color:#9aaba4;font-weight:500}
+.home-search-submit{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:12px;min-height:44px;border:0;border-radius:9px;background:#236b55;color:#fff;font-weight:800;font-size:.84rem;cursor:pointer;transition:background .2s,transform .2s}
+.home-search-submit:hover{background:#185744;transform:translateY(-1px)}
+.home-search-note{grid-column:1/-1;margin:0;text-align:center;color:#71847c;font-size:.62rem}
+.home-search-travellers{grid-column:1/-1}
+.hero-static-banner .hero-content{width:48%;max-width:650px}
+.hero-static-banner .hero-copy{margin:16px 0 18px;font-size:.96rem;line-height:1.65}
+.hero-static-banner .hero-actions{margin-top:14px}
+@media(max-width:1050px){.hero-static-banner .hero-content{width:48%;margin-left:4vw}.homepage-trip-search{gap:7px;padding:11px}.home-search-field{padding:6px 8px}}
+@media(max-width:760px){.hero-static-banner .hero-content{width:auto;max-width:620px;margin:0;padding:0 4px 8px}.homepage-trip-search{max-width:100%;grid-template-columns:1fr 1fr}.home-search-travellers{grid-column:1/-1}.hero-static-banner .hero-copy{font-size:.9rem}}
