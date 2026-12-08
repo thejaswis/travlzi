@@ -1882,6 +1882,10 @@
         if(!Number.isFinite(Number(saved.budgetMin))||Number(saved.budgetMin)<=0)saved.budgetMin=Math.min(10000,Number(saved.budget));
         if(Number(saved.budgetMin)>Number(saved.budget))saved.budgetMin=Number(saved.budget);
         if(!saved.selectedComponents||typeof saved.selectedComponents!=="object")saved.selectedComponents={flight:true,hotel:true,activities:true};
+        else if(saved.selectedComponents.flight===false&&saved.selectedComponents.hotel===false){
+          // Older planner builds stored both as false because their controls were disabled.
+          saved.selectedComponents.flight=true;saved.selectedComponents.hotel=true;
+        }
         if(!dictionaries[saved.language])saved.language="en";
         if(!Array.isArray(saved.ideas))saved.ideas=[];
          if(!Array.isArray(saved.expenses))saved.expenses=[];
