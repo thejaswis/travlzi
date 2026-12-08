@@ -206,3 +206,18 @@
 @media(max-width:760px){
   .hero-gif-banner .hero-banner-gif{background:transparent!important;padding:0!important}
 }
+
+
+/* Static, full-bleed travel hero — no animation or image frame */
+.hero-static-banner{position:relative;min-height:590px;height:min(76vh,720px);max-height:720px;display:flex;align-items:center;overflow:hidden;isolation:isolate;background:#214e4b url("https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=2200&q=88") center 52%/cover no-repeat}
+.hero-static-banner:before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,rgba(12,39,40,.82) 0%,rgba(12,39,40,.66) 42%,rgba(12,39,40,.18) 100%),linear-gradient(0deg,rgba(12,39,40,.18),transparent 55%)}
+.hero-static-banner .hero-static-shade{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at 78% 20%,rgba(255,255,255,.12),transparent 38%)}
+.hero-static-banner .hero-content{position:relative;z-index:2;width:min(650px,58%);margin-left:clamp(28px,8vw,120px);padding:65px 20px 65px 0;color:#fff}
+.hero-static-banner .eyebrow{color:#d4eee5;font-size:.62rem;letter-spacing:.16em}
+.hero-static-banner .eyebrow-dot{background:#a7e5d3}
+.hero-static-banner h1{color:#fff;font-size:clamp(2.5rem,4.2vw,4.35rem);line-height:1.03;letter-spacing:-.045em;max-width:590px}
+.hero-static-banner h1 em{color:#c8eadc}
+.hero-static-banner .hero-copy{color:rgba(255,255,255,.9);max-width:490px;font-size:.95rem;line-height:1.75}
+.hero-static-banner .text-link{color:#fff}
+.hero-static-banner .button-primary{background:#c5f0e4;color:#173b3a}
+@media(max-width:760px){.hero-static-banner{min-height:590px;height:76vh;max-height:740px;background-position:58% center}.hero-static-banner:before{background:linear-gradient(0deg,rgba(12,39,40,.88) 0%,rgba(12,39,40,.52) 58%,rgba(12,39,40,.16) 100%)}.hero-static-banner .hero-content{width:auto;max-width:620px;margin:0;padding:45px 24px 48px;align-self:flex-end}.hero-static-banner h1{font-size:clamp(2.35rem,10vw,3.4rem)}.hero-static-banner .hero-copy{font-size:.88rem}}
