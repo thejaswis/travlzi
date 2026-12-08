@@ -1,6 +1,6 @@
 const fallbackContent = {
-  heroTitle: "Go beyond the usual. Make it yours.",
-  heroSubtitle: "Tell us what you love, who’s coming and your budget. We’ll turn it into a day-by-day getaway that feels unmistakably yours.",
+  heroTitle: "Less planning. More living.",
+  heroSubtitle: "Pick what you love. Set your budget. We’ll suggest the getaway — so you can spend less time planning and more time enjoying.",
   heroImage: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=2200&q=85",
   approachImage: "images/inverness-cover.webp",
   founderName: "Thejaswi",
