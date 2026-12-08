@@ -1546,8 +1546,10 @@
     ]
   }
 });
+  // Merge the separate catalogue so every Explore destination has a curated starter library.
+  Object.assign(destinations, window.TRAVLZI_CURATED_DESTINATIONS || {});
   const discoveredDestinations = Object.create(null);
-  const state = {trip:null,map:null,markers:[],route:null,dragId:null,toastTimer:null,customCenter:null,currencyRates:{INR:1},currencyRateDate:null,geoLookupFor:null,lastGeocodeAt:0,budgetLimitedDays:0,pricingEstimate:null,pricingLoading:false,pricingRequestId:0};
+  const state = {trip:null,map:null,markers:[],route:null,dragId:null,toastTimer:null,customCenter:null,currencyRates:{INR:1},currencyRateDate:null,geoLookupFor:null,lastGeocodeAt:0,budgetLimitedDays:0,pricingEstimate:null,pricingLoading:false,pricingRequestId:0,activityBudgetPerPerson:null,minimumRequiredPerPerson:null};
   const RATE_CACHE_KEY="travlzi.currencyRates.v1";
   const supportedCurrencies=["INR","USD","EUR","GBP","AED","SGD","AUD","CAD","JPY","THB","LKR","MYR"];
   const currencyNames={INR:"Indian Rupee",USD:"US Dollar",EUR:"Euro",GBP:"British Pound",AED:"UAE Dirham",SGD:"Singapore Dollar",AUD:"Australian Dollar",CAD:"Canadian Dollar",JPY:"Japanese Yen",THB:"Thai Baht",LKR:"Sri Lankan Rupee",MYR:"Malaysian Ringgit"};
@@ -1561,11 +1563,12 @@
   }
   function syncComponentEstimate(){
     const maxBudget=Number(state.trip?.budget)||0;
-    const selected=state.trip?.selectedComponents||{flight:false,hotel:false,activities:true};
-    const perPerson=selected.activities?maxBudget:0;
+    const selected=state.trip?.selectedComponents||{flight:true,hotel:true,activities:true};
+    const fallback=maxBudget*(selected.flight!==false&&selected.hotel!==false?0.35:(selected.flight!==false||selected.hotel!==false?0.5:0.7));
+    const perPerson=selected.activities===false?0:Math.max(0,Number(state.activityBudgetPerPerson??fallback));
     const travellers=Number(state.trip?.travellers)||1;
     const output=$("component-estimate");
-    if(output)output.textContent="Activity budget allowance: "+money(perPerson)+" per person · "+money(perPerson*travellers)+" for "+travellers+" traveller"+(travellers===1?"":"s");
+    if(output)output.textContent="Estimated activity allowance after travel, stay and essentials: "+money(perPerson)+" per person · "+money(perPerson*travellers)+" for "+travellers+" traveller"+(travellers===1?"":"s");
   }
   function renderTripCostEstimate(){
     const container=$("trip-cost-estimate");if(!container)return;
@@ -1576,45 +1579,102 @@
     }
     const estimate=state.pricingEstimate?.tripEstimate;
     if(!estimate){
-      const unavailable=document.createElement("p");unavailable.className="trip-cost-muted";unavailable.textContent="A destination cost range is not available right now. Try again shortly; always check live fares and hotel prices before booking.";container.append(unavailable);return;
+      state.minimumRequiredPerPerson=null;
+      const minimumField=$("budget-min");if(minimumField){minimumField.readOnly=false;minimumField.placeholder="Enter your minimum";}
+      const unavailable=document.createElement("p");unavailable.className="trip-cost-muted";unavailable.textContent=state.pricingError||"Cost estimates are temporarily unavailable. Your itinerary is still ready; try refreshing the estimate in a moment.";container.append(unavailable);syncCurrencyLabels();return;
     }
+    const selected=state.trip.selectedComponents||{flight:true,hotel:true,activities:true};
+    const travellers=Number(state.trip.travellers)||1;
+    const groupComponents=estimate.groupComponents||{};
     const rows=[
-      ["Return flights",estimate.flightsReturnPerPerson,"Return economy estimate · per person · from an Indian gateway"],
-      ["Hotel",estimate.hotelPerPersonForTrip,estimate.roomsNeeded+" shared room"+(estimate.roomsNeeded===1?"":"s")+" · "+estimate.nights+" nights · "+money(estimate.hotelPerRoomPerNight.min)+"–"+money(estimate.hotelPerRoomPerNight.max)+" per room/night"],
-      ["Activities & experiences",estimate.activitiesPerPersonForTrip,estimate.days+" days · per person"],
-      ["Meals",estimate.mealsPerPersonForTrip,"Estimated food allowance"],
-      ["Local transport",estimate.localTransportPerPersonForTrip,"Within the destination"],
-      ["Flexibility buffer",estimate.contingencyPerPerson,"For small price changes"]
+      {key:"flight",label:"Return flights",range:estimate.flightsReturnPerPerson,groupRange:groupComponents.flightsReturn,note:"Broad return-economy planning range · entered origin: "+(state.trip.origin||"major Indian gateway")+" (not route-specific)",included:selected.flight!==false},
+      {key:"hotel",label:"Hotel accommodation",range:estimate.hotelPerPersonForTrip,groupRange:groupComponents.accommodation,note:estimate.roomsNeeded+" room"+(estimate.roomsNeeded===1?"":"s")+" for "+travellers+" traveller"+(travellers===1?"":"s")+" · "+estimate.nights+" nights · "+money(estimate.hotelPerRoomPerNight.min)+"–"+money(estimate.hotelPerRoomPerNight.max)+" per room/night",included:selected.hotel!==false},
+      {key:"activities",label:"Activities & experiences",range:estimate.activitiesPerPersonForTrip,groupRange:groupComponents.activities,note:estimate.days+" days · per person",included:selected.activities!==false},
+      {key:"meals",label:"Meals",range:estimate.mealsPerPersonForTrip,groupRange:groupComponents.meals,note:"Estimated food allowance",included:true},
+      {key:"localTransport",label:"Local transport",range:estimate.localTransportPerPersonForTrip,groupRange:groupComponents.localTransport,note:"Within the destination",included:true},
+      {key:"contingency",label:"Flexibility buffer",range:estimate.contingencyPerPerson,groupRange:groupComponents.contingency,note:"For small price changes",included:true}
     ];
+    let totalMin=0,totalMax=0;
     const list=document.createElement("div");list.className="trip-cost-lines";
-    rows.forEach(([label,range,note])=>{
+    rows.forEach(item=>{
       const row=document.createElement("div");row.className="trip-cost-line";
+      if(!item.included)row.classList.add("is-excluded");
       const copy=document.createElement("span"),name=document.createElement("strong"),detail=document.createElement("small");
-      name.textContent=label;detail.textContent=note;copy.append(name,detail);
-      const amount=document.createElement("strong");amount.textContent=money(range.min)+"–"+money(range.max);
+      name.textContent=item.label+(item.included?"":" · not included");
+      const groupRange=item.groupRange||{min:(Number(item.range.min)||0)*travellers,max:(Number(item.range.max)||0)*travellers};
+      detail.textContent=item.note+" · Group: "+money(groupRange.min)+"–"+money(groupRange.max);copy.append(name,detail);
+      const amount=document.createElement("strong");amount.textContent=money(item.range.min)+"–"+money(item.range.max);
       row.append(copy,amount);list.append(row);
+      if(item.included){totalMin+=Number(item.range.min)||0;totalMax+=Number(item.range.max)||0;}
     });
     container.append(list);
     const total=document.createElement("div");total.className="trip-cost-total";
     const totalCopy=document.createElement("span"),totalLabel=document.createElement("strong"),totalNote=document.createElement("small");
-    totalLabel.textContent="Estimated total per person";totalNote.textContent="For "+estimate.days+" days / "+estimate.nights+" nights";
+    totalLabel.textContent="Estimated included total per person";totalNote.textContent="For "+estimate.days+" days / "+estimate.nights+" nights";
     totalCopy.append(totalLabel,totalNote);
-    const totalAmount=document.createElement("strong");totalAmount.textContent=money(estimate.totalPerPerson.min)+"–"+money(estimate.totalPerPerson.max);
+    const totalAmount=document.createElement("strong");totalAmount.textContent=money(totalMin)+"–"+money(totalMax);
     total.append(totalCopy,totalAmount);container.append(total);
+    state.minimumRequiredPerPerson=totalMin;
+    state.trip.budgetMin=totalMin;
+    const minimumField=$("budget-min");
+    if(minimumField){minimumField.readOnly=true;minimumField.value=Math.ceil(fromINR(totalMin));}
+    syncCurrencyLabels();
+    const minimum=document.createElement("p");minimum.className="trip-cost-group";
+    minimum.textContent="Minimum estimated trip budget: "+money(totalMin)+" per person · "+money(totalMin*travellers)+" for "+travellers+" traveller"+(travellers===1?"":"s");
+    container.append(minimum);
     const group=document.createElement("p");group.className="trip-cost-group";
-    group.textContent="Estimated group total ("+state.trip.travellers+" travellers): "+money(estimate.totalGroup.min)+"–"+money(estimate.totalGroup.max);
+    group.textContent="Estimated included group total ("+travellers+" travellers): "+money(totalMin*travellers)+"–"+money(totalMax*travellers);
     container.append(group);
     const budgetLimit=Number(state.trip?.budget)||0;
     const fit=document.createElement("p");fit.className="trip-cost-fit";
-    if(estimate.totalPerPerson.min>budgetLimit){fit.classList.add("is-warning");fit.textContent="Even the lower estimate is above your maximum budget by about "+money(estimate.totalPerPerson.min-budgetLimit)+" per person. Increase your maximum budget or choose a closer destination, lower-cost stay or simpler itinerary.";
-    }else if(estimate.totalPerPerson.max>budgetLimit){fit.classList.add("is-warning");fit.textContent="The upper estimate may exceed your maximum budget by about "+money(estimate.totalPerPerson.max-budgetLimit)+" per person. Increase your maximum or choose lower-cost flights, stays and activities.";
-    }else{fit.classList.add("is-good");fit.textContent="This whole-trip estimate is within your maximum budget. Keep a little extra room for price changes.";}container.append(fit);
+    if(totalMin>budgetLimit){fit.classList.add("is-warning");fit.textContent="Even the lower whole-trip estimate is above your maximum budget by about "+money(totalMin-budgetLimit)+" per person. Consider a lower-cost route or stay, or increase the budget.";
+    }else if(totalMax>budgetLimit){fit.classList.add("is-warning");fit.textContent="The upper whole-trip estimate may exceed your maximum budget by about "+money(totalMax-budgetLimit)+" per person. Keep some flexibility or choose lower-cost options.";
+    }else{fit.classList.add("is-good");fit.textContent="The included whole-trip estimate fits within your maximum budget. Keep a little extra room for price changes.";}
+    container.append(fit);
+    const allowance=document.createElement("p");allowance.className="trip-cost-muted";
+    allowance.textContent="Activity planning allowance after estimated flights, accommodation, meals, local transport and buffer: "+money(state.activityBudgetPerPerson||0)+" per person.";
+    container.append(allowance);
     const disclaimer=document.createElement("p");disclaimer.className="trip-cost-disclaimer";
-    disclaimer.textContent="Planning estimate only — not live quotes. Flights use a broad return fare from a major Indian gateway, not your exact origin. Hotel pricing assumes shared rooms. Season, dates, occupancy and booking time can change prices.";
+    disclaimer.textContent="Planning estimates only — not confirmed fares or hotel quotes. Flights are broad return-economy estimates from a major Indian gateway, not live origin/date-specific prices. Hotel costs assume shared rooms for two (single occupancy when travelling alone). Actual prices vary by route, dates, season, availability and room type. Check providers before booking.";
     container.append(disclaimer);
   }
-  async function loadTripCostEstimate(){
+  function renderTravelArrangements(){
+    const root=$("travel-arrangements");if(!root)return;
+    const details=state.trip.travelDetails||(state.trip.travelDetails={flight:{},hotel:{}});
+    const flight=details.flight||(details.flight={}),hotel=details.hotel||(details.hotel={});
+    const estimate=state.pricingEstimate?.tripEstimate;
+    const flightHint=estimate?.flightsReturnPerPerson?money(estimate.flightsReturnPerPerson.min)+"–"+money(estimate.flightsReturnPerPerson.max)+" per person · indicative only":"No destination estimate loaded yet";
+    const hotelHint=estimate?.hotelPerPersonForTrip?money(estimate.hotelPerPersonForTrip.min)+"–"+money(estimate.hotelPerPersonForTrip.max)+" per person for the stay":"Add a manual stay estimate";
+    const rooms=estimate?.roomsNeeded||Math.ceil((Number(state.trip.travellers)||1)/2);
+    const field=(group,key,label,placeholder,type="text")=>{
+      const wrap=document.createElement("label");wrap.className="travel-detail-field";
+      const caption=document.createElement("span");caption.textContent=label;
+      const input=document.createElement("input");input.type=type;input.dataset.travelGroup=group;input.dataset.travelKey=key;input.placeholder=placeholder;input.value=String((group==="flight"?flight:hotel)[key]??"");
+      if(type==="number"){input.min="0";input.step="100";}
+      wrap.append(caption,input);return wrap;
+    };
+    root.replaceChildren();
+    const heading=document.createElement("div");heading.className="travel-arrangements-heading";
+    const title=document.createElement("h3");title.textContent="Getting there & staying";heading.append(title);
+    const note=document.createElement("p");note.textContent="Add or edit your own travel arrangements. These details are saved with this trip in your browser; Travlzi does not book flights or hotels.";heading.append(note);root.append(heading);
+    const grid=document.createElement("div");grid.className="travel-arrangements-grid";
+    const flightCard=document.createElement("section");flightCard.className="travel-detail-card";
+    const flightTitle=document.createElement("h4");flightTitle.textContent="✈ Flights";
+    const flightEstimate=document.createElement("p");flightEstimate.className="travel-detail-estimate";flightEstimate.textContent="Planning estimate: "+flightHint;
+    const flightFields=document.createElement("div");flightFields.className="travel-detail-fields";
+    flightFields.append(field("flight","route","Route","Bengaluru → Goa"),field("flight","provider","Airline / flight","Airline or flight number"),field("flight","departure","Departure","Departure details"),field("flight","return","Return","Return details"),field("flight","costPerPerson","Your return fare per person (₹)","Enter amount","number"));
+    flightCard.append(flightTitle,flightEstimate,flightFields);
+    const hotelCard=document.createElement("section");hotelCard.className="travel-detail-card";
+    const hotelTitle=document.createElement("h4");hotelTitle.textContent="⌂ Accommodation";
+    const hotelEstimate=document.createElement("p");hotelEstimate.className="travel-detail-estimate";hotelEstimate.textContent="Planning estimate: "+hotelHint;
+    const hotelFields=document.createElement("div");hotelFields.className="travel-detail-fields";
+    hotelFields.append(field("hotel","area","Area / neighbourhood","e.g. Candolim"),field("hotel","property","Hotel / stay name","Add a property or stay"),field("hotel","checkIn","Check-in","Check-in date","date"),field("hotel","checkOut","Check-out","Check-out date","date"),field("hotel","rooms","Rooms",""+rooms,"number"),field("hotel","costPerNight","Cost per room / night (₹)","Enter amount","number"));
+    hotelCard.append(hotelTitle,hotelEstimate,hotelFields);
+    grid.append(flightCard,hotelCard);root.append(grid);
+  }
+  async function loadTripCostEstimate(options={}){
     const requestId=++state.pricingRequestId;
+    const rebuildItinerary=options.rebuildItinerary===true;
     state.pricingLoading=true;renderTripCostEstimate();
     const trip=state.trip;
     try{
@@ -1623,25 +1683,64 @@
         body:JSON.stringify({
           destination:trip.destination,origin:trip.origin||"",startDate:trip.startDate,endDate:trip.endDate,
           travellers:Number(trip.travellers)||1,style:trip.travelStyle||"balanced",
-          budgetPerPerson:Number(trip.budget)||0,roomSharing:2
+          budgetPerPerson:Number(trip.budget)||0,roomSharing:Math.min(2,Math.max(1,Number(trip.travellers)||1))
         })
       });
       if(!response.ok)throw new Error("Pricing service returned "+response.status);
       const payload=await response.json();
       if(requestId!==state.pricingRequestId)return;
-      state.pricingEstimate=payload.estimate||null;
+      state.pricingEstimate=payload.estimate||null;state.pricingError=null;
+      const estimate=state.pricingEstimate?.tripEstimate;
+      const selected=state.trip.selectedComponents||{flight:true,hotel:true,activities:true};
+      if(estimate){
+        const minimum=range=>Math.max(0,Number(range?.min)||0);
+        const minimumRequired=(selected.flight!==false?minimum(estimate.flightsReturnPerPerson):0)
+          +(selected.hotel!==false?minimum(estimate.hotelPerPersonForTrip):0)
+          +(selected.activities!==false?minimum(estimate.activitiesPerPersonForTrip):0)
+          +minimum(estimate.mealsPerPersonForTrip)
+          +minimum(estimate.localTransportPerPersonForTrip)
+          +minimum(estimate.contingencyPerPerson);
+        state.minimumRequiredPerPerson=minimumRequired;
+        state.trip.budgetMin=minimumRequired;
+        const minimumField=$("budget-min");
+        if(minimumField){minimumField.readOnly=true;minimumField.value=Math.ceil(fromINR(minimumRequired));}
+        const fixedCosts=(selected.flight!==false?minimum(estimate.flightsReturnPerPerson):0)
+          +(selected.hotel!==false?minimum(estimate.hotelPerPersonForTrip):0)
+          +minimum(estimate.mealsPerPersonForTrip)
+          +minimum(estimate.localTransportPerPersonForTrip)
+          +minimum(estimate.contingencyPerPerson);
+        state.activityBudgetPerPerson=selected.activities===false?0:Math.max(0,(Number(state.trip.budget)||0)-fixedCosts);
+      }else{
+        state.activityBudgetPerPerson=selected.activities===false?0:Math.max(0,(Number(state.trip.budget)||0)*(selected.flight!==false&&selected.hotel!==false?0.35:(selected.flight!==false||selected.hotel!==false?0.5:0.7)));
+      }
+      syncComponentEstimate();
+      if(rebuildItinerary&&(state.minimumRequiredPerPerson!==null?Number(state.trip.budget)>=state.minimumRequiredPerPerson:!tripKey(state.trip.destination))){
+        state.trip.days=buildDays(state.trip);
+        state.trip.ideas=[];
+        render();save(true);
+      }
     }catch(error){
       if(requestId!==state.pricingRequestId)return;
       console.info("Whole-trip planning estimate unavailable.",error);
       state.pricingEstimate=null;
+      state.minimumRequiredPerPerson=null;
+      const minimumField=$("budget-min");if(minimumField){minimumField.readOnly=false;minimumField.placeholder="Enter your minimum";}
+      const selected=state.trip.selectedComponents||{flight:true,hotel:true,activities:true};
+      state.activityBudgetPerPerson=selected.activities===false?0:Math.max(0,(Number(state.trip.budget)||0)*(selected.flight!==false&&selected.hotel!==false?0.35:(selected.flight!==false||selected.hotel!==false?0.5:0.7)));
+      syncComponentEstimate();
+      if(rebuildItinerary&&!tripKey(state.trip.destination)){
+        state.trip.days=buildDays(state.trip);
+        state.trip.ideas=[];
+        render();save(true);
+      }
     }finally{
-      if(requestId===state.pricingRequestId){state.pricingLoading=false;renderTripCostEstimate();}
+      if(requestId===state.pricingRequestId){state.pricingLoading=false;renderTripCostEstimate();renderTravelArrangements();}
     }
   }
   function syncCurrencyLabels(){
     const requested=state.trip?.currency||"INR";
     const code=state.currencyRates?.[requested]?requested:"INR";
-    $("budget-min-input-label").textContent="Minimum budget per person ("+code+")";
+    $("budget-min-input-label").textContent=(state.minimumRequiredPerPerson===null?"Your minimum budget (":"Estimated minimum required per person (")+code+")";
     $("budget-max-input-label").textContent="Maximum budget per person ("+code+")";
     $("activity-cost-label").textContent=t("estimatedCost")+" ("+code+")";
     if($("expense-amount-label"))$("expense-amount-label").textContent=t("expenseAmount")+" ("+code+")";
@@ -1705,10 +1804,10 @@
     return {destination:"Goa",origin:"Bengaluru",startDate:start,endDate:end,travellers:2,travelStyle:"balanced",travelParty:"mixed",interests:[],budgetMin:10000,budget:25000,selectedComponents:{flight:true,hotel:true,activities:true},currency:"INR",language:"en",days:[],ideas:[],expenses:[],updatedAt:null};
   }
   function tripKey(destination){
-    const key=String(destination||"").trim().toLowerCase();
+    const key=String(destination||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
     if(!key)return null;
     if(key.includes("pondicherry")||key.includes("puducherry"))return "pondicherry";
-    return Object.keys(destinations).find(k=>key===k||key.includes(k)||destinations[k].name.toLowerCase()===key)||null;
+    return Object.keys(destinations).find(k=>key===k||key.includes(k)||destinations[k].name.toLowerCase().replace(/[^a-z0-9]+/g,"-")===key)||null;
   }
   function customPlaces(){return [];}
   const dayTools={defaults:{Food:60,Transport:45,Stay:30,Nature:90,Culture:90,Attraction:90,"Free time":60},defaultFor(c){return this.defaults[c]||90;},format(n){n=Math.max(0,Math.round(Number(n)||0));const h=Math.floor(n/60),m=n%60;return h?(m?h+"h "+m+"m":h+"h"):m+"m";},normalise(trip){(trip.days||[]).forEach((d,i)=>{if(!Array.isArray(d.activities))d.activities=[];d.activities.forEach(a=>{const n=Number(a.durationMinutes);a.durationMinutes=Number.isFinite(n)&&n>=15?Math.min(720,Math.round(n/15)*15):this.defaultFor(a.category);a.day=i;});});(trip.ideas||[]).forEach(a=>{const n=Number(a.durationMinutes);a.durationMinutes=Number.isFinite(n)&&n>=15?Math.min(720,Math.round(n/15)*15):this.defaultFor(a.category);a.day=-1;});return trip;},total(d){return (d.activities||[]).reduce((n,a)=>n+(Number(a.durationMinutes)||this.defaultFor(a.category)),0);}};
@@ -1771,7 +1870,7 @@
       }
       return score;
     }
-    let remainingBudget=Math.max(0,Number(trip.budget)||0);
+    let remainingBudget=Math.max(0,Number(state.activityBudgetPerPerson ?? trip.budget)||0);
     state.budgetLimitedDays=0;
     const rank=(a,b)=>{
       const priceA=Math.max(0,Number(a[4])||0),priceB=Math.max(0,Number(b[4])||0);
@@ -1844,13 +1943,19 @@
         if(!Number.isFinite(Number(saved.budgetMin))||Number(saved.budgetMin)<=0)saved.budgetMin=Math.min(10000,Number(saved.budget));
         if(Number(saved.budgetMin)>Number(saved.budget))saved.budgetMin=Number(saved.budget);
         if(!saved.selectedComponents||typeof saved.selectedComponents!=="object")saved.selectedComponents={flight:true,hotel:true,activities:true};
+        else if(saved.selectedComponents.flight===false&&saved.selectedComponents.hotel===false){
+          // Older planner builds stored both as false because their controls were disabled.
+          saved.selectedComponents.flight=true;saved.selectedComponents.hotel=true;
+        }
         if(!dictionaries[saved.language])saved.language="en";
         if(!Array.isArray(saved.ideas))saved.ideas=[];
          if(!Array.isArray(saved.expenses))saved.expenses=[];
+        if(!saved.travelDetails||typeof saved.travelDetails!=="object")saved.travelDetails={flight:{},hotel:{}};
+        if(!saved.travelDetails.flight)saved.travelDetails.flight={};if(!saved.travelDetails.hotel)saved.travelDetails.hotel={};
         return dayTools.normalise(saved);
       }
     }catch(error){}
-    const trip=defaultTrip();trip.days=buildDays(trip);return dayTools.normalise(trip);
+    const trip=defaultTrip();trip.travelDetails={flight:{},hotel:{}};trip.days=buildDays(trip);return dayTools.normalise(trip);
   }
   function setFormFromTrip(){
     const t=state.trip;
@@ -1858,9 +1963,9 @@
     $("travellers").value=String(t.travellers);$("travel-style").value=t.travelStyle;$("travel-party").value=t.travelParty||"mixed";const selectedInterests=new Set(Array.isArray(t.interests)?t.interests:[]);document.querySelectorAll('input[name="trip-interest"]').forEach(input=>{input.checked=selectedInterests.has(input.value);});
     $("budget-min").value=Math.round(fromINR(t.budgetMin||0));
     $("budget-max").value=Math.round(fromINR(t.budget));
-    const components=t.selectedComponents||{flight:false,hotel:false,activities:true};
-    $("include-flight").checked=false;
-    $("include-hotel").checked=false;
+    const components=t.selectedComponents||{flight:true,hotel:true,activities:true};
+    $("include-flight").checked=components.flight!==false;
+    $("include-hotel").checked=components.hotel!==false;
     $("include-activities").checked=components.activities!==false;
     syncComponentEstimate();
     if($("currency-select"))$("currency-select").value=t.currency||"INR";
@@ -1872,8 +1977,7 @@
     if(!start||!end||end<start){toast("Please choose a valid trip date range.");return false;}
     const minBudget=Number($("budget-min").value)||0,maxBudget=Number($("budget-max").value)||0;
     if(!Number.isFinite(minBudget)||!Number.isFinite(maxBudget)||minBudget<=0||maxBudget<=0){toast("Enter a valid minimum and maximum budget greater than zero.");return false;}
-    if(minBudget>maxBudget){toast("Your minimum is higher than your maximum. Lower the minimum or raise the maximum.");return false;}
-    const next={destination:$("destination").value.trim(),origin:$("origin").value.trim(),startDate:start,endDate:end,travellers:Number($("travellers").value),travelStyle:$("travel-style").value,travelParty:$("travel-party").value,interests:Array.from(document.querySelectorAll('input[name="trip-interest"]:checked')).map(input=>input.value),budgetMin:toINR(minBudget),budget:toINR(maxBudget),selectedComponents:{flight:false,hotel:false,activities:$("include-activities").checked},currency:state.trip.currency||"INR",language:state.trip.language||"en",days:state.trip.days,ideas:state.trip.ideas||[],expenses:state.trip.expenses||[],updatedAt:null};
+    const next={destination:$("destination").value.trim(),origin:$("origin").value.trim(),startDate:start,endDate:end,travellers:Number($("travellers").value),travelStyle:$("travel-style").value,travelParty:$("travel-party").value,interests:Array.from(document.querySelectorAll('input[name="trip-interest"]:checked')).map(input=>input.value),budgetMin:toINR(minBudget),budget:toINR(maxBudget),selectedComponents:{flight:$("include-flight").checked,hotel:$("include-hotel").checked,activities:$("include-activities").checked},currency:state.trip.currency||"INR",language:state.trip.language||"en",days:state.trip.days,ideas:state.trip.ideas||[],expenses:state.trip.expenses||[],updatedAt:null};
     if(!next.destination){toast("Add a destination to build your trip.");return false;}
     const oldCount=state.trip.days.length,newCount=Math.min(14,Math.round((new Date(end+"T12:00:00")-new Date(start+"T12:00:00"))/86400000)+1);
     const destinationChanged=next.destination.toLowerCase()!==String(state.trip.destination||"").toLowerCase();
@@ -1882,7 +1986,7 @@
       next.ideas=destinationChanged?[]:(state.trip.ideas||[]);
       if(destinationChanged)next.expenses=[];
     }
-    state.trip=next;return true;
+    next.travelDetails=state.trip.travelDetails||{flight:{},hotel:{}};state.trip=next;return true;
   }
   function fmtDate(date){return new Intl.DateTimeFormat(localeByLanguage[state.trip?.language||"en"]||"en-IN",{weekday:"short",day:"numeric",month:"short"}).format(new Date(date+"T12:00:00"));}
   function styleLabel(value){return t(({balanced:"balancedStyle",relaxed:"relaxedStyle",adventure:"adventureStyle",culture:"cultureStyle",family:"familyStyle",budget:"budgetStyle"})[value]||"balancedStyle");}
@@ -2447,6 +2551,20 @@
   }
   async function smartBuild(){
     if(!updateTripFromForm())return;
+    // Refresh the estimate for the selected destination, dates and party before accepting the budget.
+    await loadTripCostEstimate();
+    if(!updateTripFromForm())return;
+    const maxBudgetInr=toINR(Number($("budget-max").value)||0);
+    const minimumRequired=Number(state.minimumRequiredPerPerson)||0;
+    if(!minimumRequired&&tripKey(state.trip.destination)){
+      toast("We could not calculate this destination’s minimum trip cost. Please try again before building the itinerary.");
+      return;
+    }
+    if(minimumRequired>0&&maxBudgetInr<minimumRequired){
+      toast("This trip needs at least "+money(minimumRequired)+" per person for the selected travel, stay and essentials. Increase your maximum budget or change the trip details.");
+      $("budget-max").focus();
+      return;
+    }
     const normalized=String(state.trip.destination||"").trim().toLowerCase();
     let discovered=false;
     if(!tripKey(state.trip.destination)&&!discoveredDestinations[normalized]){
@@ -2457,7 +2575,7 @@
       }catch(error){console.warn("OpenStreetMap place discovery unavailable.",error);}
     }
     state.trip.days=buildDays(state.trip);state.trip.ideas=[];state.customCenter=null;
-    render();save(true);await loadTripCostEstimate();await resolveDestinationMapCenter();
+    render();save(true);renderTripCostEstimate();await resolveDestinationMapCenter();
     if(state.budgetLimitedDays>0)toast("Some days have no suitable options within your maximum budget. Increase the maximum or choose a budget-conscious style.");
     else toast(discovered?"Found real places from OpenStreetMap. Check local hours and prices before you go.":(tripKey(state.trip.destination)?"Your destination itinerary is ready. Adjust your stops any time.":"No verified places were found for this destination. Try another spelling or add stops manually."));
   }
@@ -2568,7 +2686,7 @@
       state.trip.days=buildDays(state.trip);
       render();
       save(true);
-      loadTripCostEstimate();
+      loadTripCostEstimate({rebuildItinerary:true});
       resolveDestinationMapCenter();
       if(!state.trip.days.some(day=>day.activities.length)){
         toast("Your "+name+" plan is ready to customise. No verified place list was available yet, so you can add stops manually.");
@@ -2579,6 +2697,7 @@
   }
 
   $("trip-form").addEventListener("submit",event=>{event.preventDefault();smartBuild();});
+  $("travel-arrangements").addEventListener("input",event=>{const input=event.target;if(!input.matches("[data-travel-group][data-travel-key]"))return;const group=input.dataset.travelGroup,key=input.dataset.travelKey;state.trip.travelDetails=state.trip.travelDetails||{flight:{},hotel:{}};state.trip.travelDetails[group]=state.trip.travelDetails[group]||{};state.trip.travelDetails[group][key]=input.value;save(true);});
   $("expense-form").addEventListener("submit",addExpense);
   $("add-activity-button").addEventListener("click",openDialog);
   $("activity-form").addEventListener("submit",event=>{event.preventDefault();submitActivity(false);});
@@ -2593,18 +2712,18 @@
   $("map-reset").addEventListener("click",()=>{if(state.map)state.map.setView(mapCenter(),mapZoom());});
   $("trip-form").addEventListener("change",event=>{
     if(event.target.name==="trip-interest"&&event.target.checked&&document.querySelectorAll('input[name="trip-interest"]:checked').length>3){event.target.checked=false;toast("Choose up to three interests.");}
-    const budgetChanged=event.target.id==="budget-min"||event.target.id==="budget-max";
-    if(budgetChanged){
-      const minField=$("budget-min"),maxField=$("budget-max");
-      const minValue=Number(minField.value),maxValue=Number(maxField.value);
-      if(Number.isFinite(minValue)&&Number.isFinite(maxValue)&&minValue>0&&maxValue>0){
-        if(event.target.id==="budget-min"&&minValue>maxValue)maxField.value=String(minValue);
-        if(event.target.id==="budget-max"&&maxValue<minValue)minField.value=String(maxValue);
-      }
-    }
+    const previousBudget=Number(state.trip.budget)||0;
     if(updateTripFromForm()){
-      if(budgetChanged){state.trip.days=buildDays(state.trip);state.trip.ideas=[];}
-      render();save(true);loadTripCostEstimate();resolveDestinationMapCenter();
+      const budgetCapChanged=(Number(state.trip.budget)||0)!==previousBudget;
+      const itineraryChanged=budgetCapChanged||["destination","start-date","end-date","travellers","travel-style","travel-party","include-flight","include-hotel","include-activities"].includes(event.target.id)||event.target.name==="trip-interest";
+      if(itineraryChanged){
+        state.trip.ideas=[];
+        render();save(true);
+        loadTripCostEstimate({rebuildItinerary:true});
+        resolveDestinationMapCenter();
+      }else{
+        render();save(true);
+      }
     }
   });
   document.querySelectorAll('input[name="traveller-filter"]').forEach(input=>input.addEventListener("change",renderDays));
@@ -2616,5 +2735,5 @@
     const number="918147728538";const text="Hi Travlzi! I'd like help planning a "+state.trip.days.length+"-day trip to "+state.trip.destination+" from "+state.trip.origin+".";
     event.currentTarget.href="https://wa.me/"+number+"?text="+encodeURIComponent(text);
   });
-  state.trip=load();const requestedDestination=new URLSearchParams(window.location.search).get("destination");if(requestedDestination){state.trip.destination=requestedDestination.trim().slice(0,80);state.trip.days=[];state.trip.ideas=[];}setFormFromTrip();$("expense-date").value=iso(today);applyLanguage();renderStats();initMap();render();save(true);resolveDestinationMapCenter();loadCurrencyRates();loadSponsoredPartners();loadTripCostEstimate();loadDestinationStory(requestedDestination);
+  state.trip=load();const requestedDestination=new URLSearchParams(window.location.search).get("destination");if(requestedDestination){const chosen=requestedDestination.trim().slice(0,80);const changed=chosen.toLowerCase()!==String(state.trip.destination||"").trim().toLowerCase();state.trip.destination=chosen;if(changed){state.trip.days=buildDays(state.trip);state.trip.ideas=[];state.trip.expenses=[];state.trip.travelDetails={flight:{},hotel:{}};state.trip.budgetMin=10000;state.trip.budget=25000;}}else if(!Array.isArray(state.trip.days)||!state.trip.days.length){state.trip.days=buildDays(state.trip);}setFormFromTrip();$("expense-date").value=iso(today);applyLanguage();renderStats();initMap();render();save(true);resolveDestinationMapCenter();loadCurrencyRates();loadSponsoredPartners();loadTripCostEstimate();loadDestinationStory(requestedDestination);
 })();

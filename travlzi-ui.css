@@ -133,3 +133,21 @@ body{background:var(--cream)}
 .traveller-fit-tags{display:inline-flex;gap:5px;flex-wrap:wrap;margin-left:3px}
 .traveller-fit-tag{display:inline-flex;align-items:center;border:1px solid #d8e8e1;border-radius:999px;padding:3px 7px;background:#f2f8f4;color:#456c5c;font-size:.58rem;font-weight:700;white-space:nowrap}
 @media(max-width:560px){.traveller-filter-dropdown .traveller-filter-picker{grid-template-columns:1fr 1fr}}
+
+
+/* Shared responsive navigation used by every Travlzi page. */
+.travlzi-nav>a[aria-current="page"]{color:var(--teal-dark);font-weight:850;position:relative}
+.travlzi-nav>a[aria-current="page"]:after{content:"";position:absolute;left:0;right:0;bottom:3px;height:2px;border-radius:2px;background:#9bd9cb}
+@media(max-width:760px){
+ .travlzi-header{position:sticky;top:0;min-height:70px;height:70px}
+ .travlzi-menu-toggle{display:block}
+ .travlzi-nav{display:none;position:absolute;top:69px;left:0;right:0;z-index:110;max-height:calc(100vh - 70px);overflow:auto;padding:18px 22px 22px;background:rgba(255,255,255,.98);box-shadow:0 16px 28px rgba(15,50,48,.13);flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px}
+ .travlzi-nav.open{display:flex}
+ .travlzi-nav>a{display:block;padding:11px 4px!important;border-bottom:1px solid #edf2ee}
+ .travlzi-nav>a[aria-current="page"]:after{display:none}
+ .travlzi-nav .language-control{display:flex;justify-content:space-between;padding:9px 2px}
+ .travlzi-nav [data-auth-slot]{padding-top:8px}
+ .travlzi-nav .travlzi-auth-slot{display:flex;width:100%}
+ .travlzi-nav .travlzi-profile-button,.travlzi-nav .travlzi-signin{width:100%;justify-content:center}
+ .travlzi-nav .travlzi-profile-menu{right:0;left:0}
+}
