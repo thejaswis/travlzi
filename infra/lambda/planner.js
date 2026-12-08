@@ -75,7 +75,7 @@ const DESTINATION_DAILY_COSTS_INR = {
   "los angeles": 21500, "sydney": 19500
 };
 function destinationCostFor(name) {
-  const key = String(name || "").trim().toLowerCase().replace(/\\s+/g, " ");
+  const key = String(name || "").trim().toLowerCase().replace(/\s+/g, " ");
   if (DESTINATION_DAILY_COSTS_INR[key]) return DESTINATION_DAILY_COSTS_INR[key];
   // Accept a few common city/country variants while keeping unknown destinations explicit.
   const aliases = { "mysuru, india": "mysuru", "mysore, india": "mysore", "agatti": "agatti island", "new york, usa": "new york city" };
@@ -103,14 +103,15 @@ const EUROPE_DESTINATIONS = new Set([
 ]);
 function roundHundred(value) { return Math.max(0, Math.round(value / 100) * 100); }
 function estimateBudget(input) {
-  const nights = Math.max(1, Math.round((Date.parse(input.endDate + "T00:00:00Z") - Date.parse(input.startDate + "T00:00:00Z")) / 86400000));
+  const nights = Math.max(0, Math.round((Date.parse(input.endDate + "T00:00:00Z") - Date.parse(input.startDate + "T00:00:00Z")) / 86400000));
   const days = nights + 1;
   const travellers = input.travellers;
   const roomSharing = Number.isInteger(input.roomSharing) ? Math.max(1, Math.min(4, input.roomSharing)) : 2;
   const rooms = Math.ceil(travellers / roomSharing);
   const perPersonBudget = input.budgetPerPerson;
   const styleFactor = ({ budget: 0.78, relaxed: 1.12, adventure: 1.08, culture: 1, family: 1.15, balanced: 1 })[input.style] || 1;
-  const key = String(input.destination || "").trim().toLowerCase().replace(/\\s+/g, " ");
+  const normalizedKey = String(input.destination || "").trim().toLowerCase().replace(/\s+/g, " ");
+  const key = ({ "agatti": "agatti island", "new york, usa": "new york city", "mysore, india": "mysore", "mysuru, india": "mysuru" })[normalizedKey] || normalizedKey;
   const baseDaily = destinationCostFor(input.destination);
   const flightBand = DESTINATION_FLIGHT_BANDS[key] || (EUROPE_DESTINATIONS.has(key) ? "europe" : "domestic");
   const flightRange = DESTINATION_FLIGHT_RANGES_INR[flightBand];
