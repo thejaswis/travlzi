@@ -78,10 +78,10 @@
             <label class="component-option unavailable"><input type="checkbox" id="include-hotel" disabled> <span>Hotel <small>Not offered yet</small></span></label>
             <label class="component-option"><input type="checkbox" id="include-activities" checked> <span>Activities &amp; experiences</span></label>
             <p class="component-estimate" id="component-estimate" aria-live="polite">Activity budget allowance: —</p>
-            <p class="component-disclaimer">Travlzi currently helps plan your itinerary and activities. Flights and hotels are not provided or booked.</p>
+            <p class="component-disclaimer">Travlzi estimates typical flight and hotel costs for planning; it does not book flights or accommodation.</p>
           </fieldset>
         </details>
-        <label class="field"><span id="budget-min-input-label">Minimum budget per person (INR)</span><input id="budget-min" name="budgetMin" type="number" min="0" step="100" value="10000" placeholder="10000" required></label>
+        <label class="field"><span id="budget-min-input-label">Minimum budget per person (INR)</span><input id="budget-min" name="budgetMin" type="number" min="1" step="100" value="10000" placeholder="10000" required></label>
         <label class="field"><span id="budget-max-input-label">Maximum budget per person (INR)</span><input id="budget-max" name="budgetMax" type="number" min="0" step="100" value="25000" placeholder="25000" required></label>
         <button class="button button-primary generate-button" type="submit"><span aria-hidden="true">✳</span> <span data-i18n="buildItinerary">Build my itinerary</span></button>
       </form>
@@ -90,7 +90,7 @@
 
     <section class="planner-toolbar" aria-label="Trip actions">
       <div><span class="trip-kicker" data-i18n="itinerary">YOUR ITINERARY</span><h2 id="trip-title">Goa getaway</h2><p id="trip-subtitle">A thoughtful plan for 2 travellers</p></div>
-      <div class="toolbar-actions"><button class="button button-soft" id="add-activity-button" type="button"><span data-i18n="addActivity">＋ Add activity</span></button><button class="button button-soft" id="export-button" type="button"><span>↓ Export trip · ₹299</span></button></div>
+      <div class="toolbar-actions"><button class="button button-soft" id="add-activity-button" type="button"><span data-i18n="addActivity">＋ Add activity</span></button><div class="export-feature"><div class="export-feature-copy"><span class="export-feature-kicker">TAKE YOUR TRIP WITH YOU</span><span class="export-feature-note">One-time fee · PDF download</span></div><button class="button export-feature-button" id="export-button" type="button"><span>↓ Export PDF · ₹299</span></button><span class="export-feature-status">Secure checkout coming soon</span></div></div>
     </section>
 
     <section class="itinerary-refresh-bar" aria-label="Itinerary options"><div><strong>Make this trip yours</strong><span>Refresh the plan around your traveller type and interests. Your saved preferences stay with this trip.</span></div><div class="itinerary-refresh-actions"><button class="button button-soft" id="regenerate-trip" type="button">↻ Regenerate trip</button><button class="button button-primary" id="surprise-trip" type="button">✦ Surprise me</button></div></section>
@@ -133,12 +133,14 @@
         </section>
         <section class="budget-panel panel">
           <div class="budget-headline"><div><p class="eyebrow" data-i18n="keepItReal">KEEP IT REAL</p><h2 data-i18n="budgetSnapshot">Budget snapshot</h2></div><label class="currency-picker"><span data-i18n="currency">Currency</span><select id="currency-select" aria-label="Display currency"><option value="INR">INR ₹</option><option value="USD">USD $</option><option value="EUR">EUR €</option><option value="GBP">GBP £</option><option value="AED">AED د.إ</option><option value="SGD">SGD $</option><option value="AUD">AUD $</option><option value="CAD">CAD $</option><option value="JPY">JPY ¥</option><option value="THB">THB ฿</option><option value="LKR">LKR Rs</option><option value="MYR">MYR RM</option></select></label></div>
-          <div class="budget-total"><strong id="budget-total">₹50,000</strong><span data-i18n="groupBudget">Total budget for everyone</span></div>
+          <div class="budget-total"><strong id="budget-total">₹20,000–₹50,000</strong><span data-i18n="groupBudget">Group budget range</span></div>
           <div class="budget-progress-label"><span data-i18n="plannedSpend">Planned activity spend</span><strong id="budget-progress-text">₹0 / ₹50,000</strong></div>
           <div class="budget-bar"><span id="budget-bar-fill"></span></div>
           <div class="budget-metrics"><div><span data-i18n="plannedPerPerson">Planned per person</span><strong id="budget-planned">₹0</strong></div><div><span data-i18n="leftPerPerson">Left per person</span><strong id="budget-remaining">₹25,000</strong></div><div><span data-i18n="dailyAllowance">Daily allowance</span><strong id="budget-daily">₹8,333</strong></div></div>
           <div class="budget-category-list" id="budget-category-list"></div>
-          <p class="budget-note" data-i18n="budgetNote">Activity costs are treated as estimates per person. Add or edit activity costs to update this snapshot.</p>
+          <p class="budget-note" data-i18n="budgetNote">Activity costs are estimates per person. Flights and stays are not included in this estimate.</p>
+          <section class="trip-cost-estimate" id="trip-cost-estimate" aria-live="polite"><h3>Indicative whole-trip estimate</h3><p class="trip-cost-muted">Build your trip to estimate flights, shared-room stays, activities, meals and local transport.</p></section>
+          <p class="budget-fit-status" id="budget-fit-status" role="status" aria-live="polite">Build your itinerary to check how the activities fit your budget range.</p>
           <p class="currency-note" id="currency-rate-note">Amounts are shown in INR.</p>
           <a class="rate-source" href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a>
         </section>

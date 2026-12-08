@@ -48,6 +48,7 @@ function validRequest(input) {
   if (!Number.isInteger(input.travellers) || input.travellers < 1 || input.travellers > 20) return false;
   if (typeof input.style !== "string" || input.style.length > 40) return false;
   if (input.interests !== undefined && (typeof input.interests !== "string" || input.interests.length > 500)) return false;
+  if (input.roomSharing !== undefined && (!Number.isInteger(input.roomSharing) || input.roomSharing < 1 || input.roomSharing > 4)) return false;
   if (!Number.isFinite(input.budgetPerPerson) || input.budgetPerPerson < 0 || input.budgetPerPerson > 100000000) return false;
   const days = (Date.parse(input.endDate + "T00:00:00Z") - Date.parse(input.startDate + "T00:00:00Z")) / 86400000;
   return days >= 0 && days <= 30;
@@ -74,46 +75,130 @@ const DESTINATION_DAILY_COSTS_INR = {
   "los angeles": 21500, "sydney": 19500
 };
 function destinationCostFor(name) {
-  const key = String(name || "").trim().toLowerCase().replace(/\\s+/g, " ");
+  const key = String(name || "").trim().toLowerCase().replace(/\s+/g, " ");
   if (DESTINATION_DAILY_COSTS_INR[key]) return DESTINATION_DAILY_COSTS_INR[key];
   // Accept a few common city/country variants while keeping unknown destinations explicit.
   const aliases = { "mysuru, india": "mysuru", "mysore, india": "mysore", "agatti": "agatti island", "new york, usa": "new york city" };
   return DESTINATION_DAILY_COSTS_INR[aliases[key]] || null;
 }
+const DESTINATION_FLIGHT_RANGES_INR = {
+  // Indicative return economy fares from a major Indian gateway, not a live route quote.
+  domestic: [4500, 12000], island: [10000, 24000],
+  southeastAsia: [18000, 36000], eastAsia: [28000, 52000],
+  middleEast: [22000, 45000], cairo: [32000, 58000],
+  europe: [42000, 80000], africa: [50000, 95000],
+  northAmerica: [70000, 125000], oceania: [55000, 100000]
+};
+const DESTINATION_FLIGHT_BANDS = {
+  "agatti island":"island",
+  "bali":"southeastAsia","singapore":"southeastAsia","bangkok":"southeastAsia","kuala lumpur":"southeastAsia",
+  "kyoto":"eastAsia","tokyo":"eastAsia","seoul":"eastAsia","hong kong":"eastAsia",
+  "dubai":"middleEast","istanbul":"middleEast","cairo":"cairo",
+  "cape town":"africa",
+  "new york city":"northAmerica","new york":"northAmerica","san francisco":"northAmerica","los angeles":"northAmerica",
+  "sydney":"oceania"
+};
+const EUROPE_DESTINATIONS = new Set([
+  "interlaken","inverness","london","paris","rome","barcelona","amsterdam","prague","vienna"
+]);
+function roundHundred(value) { return Math.max(0, Math.round(value / 100) * 100); }
 function estimateBudget(input) {
-  const days = Math.max(1, Math.round((Date.parse(input.endDate + "T00:00:00Z") - Date.parse(input.startDate + "T00:00:00Z")) / 86400000) + 1);
-  const perPerson = input.budgetPerPerson;
-  const factor = ({ budget: 0.78, relaxed: 1.12, adventure: 1.08, culture: 1, family: 1.15, balanced: 1 })[input.style] || 1;
+  const nights = Math.max(0, Math.round((Date.parse(input.endDate + "T00:00:00Z") - Date.parse(input.startDate + "T00:00:00Z")) / 86400000));
+  const days = nights + 1;
+  const travellers = input.travellers;
+  const roomSharing = Number.isInteger(input.roomSharing) ? Math.max(1, Math.min(4, input.roomSharing)) : 2;
+  const rooms = Math.ceil(travellers / roomSharing);
+  const perPersonBudget = input.budgetPerPerson;
+  const styleFactor = ({ budget: 0.78, relaxed: 1.12, adventure: 1.08, culture: 1, family: 1.15, balanced: 1 })[input.style] || 1;
+  const normalizedKey = String(input.destination || "").trim().toLowerCase().replace(/\s+/g, " ");
+  const key = ({ "agatti": "agatti island", "new york, usa": "new york city", "mysore, india": "mysore", "mysuru, india": "mysuru" })[normalizedKey] || normalizedKey;
   const baseDaily = destinationCostFor(input.destination);
-  const estimatedDaily = baseDaily === null ? null : Math.round(baseDaily * factor);
-  const estimatedTrip = estimatedDaily === null ? null : estimatedDaily * days;
-  const categorySplit = estimatedDaily === null ? null : {
-    accommodation: Math.round(estimatedDaily * 0.38),
-    food: Math.round(estimatedDaily * 0.27),
-    localTransport: Math.round(estimatedDaily * 0.15),
-    activities: Math.round(estimatedDaily * 0.20)
+  const flightBand = DESTINATION_FLIGHT_BANDS[key] || (EUROPE_DESTINATIONS.has(key) ? "europe" : "domestic");
+  const flightRange = DESTINATION_FLIGHT_RANGES_INR[flightBand];
+  if (baseDaily === null) {
+    return {
+      currency: "INR", travellers, days, nights, budgetPerPerson: Math.round(perPersonBudget),
+      groupBudget: Math.round(perPersonBudget * travellers),
+      destinationEstimate: null, tripEstimate: null,
+      pricingType: "planning-estimate",
+      disclaimer: "No curated baseline is available for this destination yet. These estimates are not live prices or booking quotes."
+    };
+  }
+  const daily = baseDaily * styleFactor;
+  // Existing destination daily baseline is per person and assumes a shared room.
+  const hotelPerRoomNight = daily * 0.38 * roomSharing;
+  const hotelNightLow = roundHundred(hotelPerRoomNight * 0.82);
+  const hotelNightHigh = roundHundred(hotelPerRoomNight * 1.28);
+  const hotelGroupLow = hotelNightLow * nights * rooms;
+  const hotelGroupHigh = hotelNightHigh * nights * rooms;
+  const hotelPerPersonLow = Math.round(hotelGroupLow / travellers);
+  const hotelPerPersonHigh = Math.round(hotelGroupHigh / travellers);
+  const activitiesDailyLow = roundHundred(daily * 0.20 * 0.75);
+  const activitiesDailyHigh = roundHundred(daily * 0.20 * 1.35);
+  const mealsDailyLow = roundHundred(daily * 0.27 * 0.85);
+  const mealsDailyHigh = roundHundred(daily * 0.27 * 1.2);
+  const localDailyLow = roundHundred(daily * 0.15 * 0.8);
+  const localDailyHigh = roundHundred(daily * 0.15 * 1.25);
+  const flights = { min: flightRange[0], max: flightRange[1] };
+  const hotel = { min: hotelPerPersonLow, max: hotelPerPersonHigh };
+  const activities = { min: activitiesDailyLow * days, max: activitiesDailyHigh * days };
+  const meals = { min: mealsDailyLow * days, max: mealsDailyHigh * days };
+  const localTransport = { min: localDailyLow * days, max: localDailyHigh * days };
+  const subtotalLow = flights.min + hotel.min + activities.min + meals.min + localTransport.min;
+  const subtotalHigh = flights.max + hotel.max + activities.max + meals.max + localTransport.max;
+  const buffer = { min: roundHundred(subtotalLow * 0.08), max: roundHundred(subtotalHigh * 0.10) };
+  const total = { min: subtotalLow + buffer.min, max: subtotalHigh + buffer.max };
+  const estimatedDaily = Math.round(daily);
+  const categorySplit = {
+    accommodation: roundHundred(estimatedDaily * 0.38),
+    food: roundHundred(estimatedDaily * 0.27),
+    localTransport: roundHundred(estimatedDaily * 0.15),
+    activities: roundHundred(estimatedDaily * 0.20)
   };
+  const groupRange = range => ({ min: range.min * travellers, max: range.max * travellers });
   return {
-    currency: "INR", travellers: input.travellers, days,
-    budgetPerPerson: Math.round(perPerson), groupBudget: Math.round(perPerson * input.travellers),
-    dailyAllowancePerPerson: Math.round(perPerson / days),
-    destinationEstimate: estimatedDaily === null ? null : {
+    currency: "INR", travellers, days, nights,
+    budgetPerPerson: Math.round(perPersonBudget), groupBudget: Math.round(perPersonBudget * travellers),
+    dailyAllowancePerPerson: Math.round(perPersonBudget / days),
+    destinationEstimate: {
       destination: input.destination,
       perPersonPerDay: estimatedDaily,
-      perPersonForTrip: estimatedTrip,
-      groupForTrip: estimatedTrip * input.travellers,
+      perPersonForTrip: estimatedDaily * days,
+      groupForTrip: estimatedDaily * days * travellers,
       categoryBreakdownPerPersonPerDay: categorySplit,
       basis: "indicative-mid-range",
-      includes: ["accommodation (shared room)", "food", "local transport", "ordinary sightseeing"],
-      excludes: ["international and intercity travel", "flights", "visas", "insurance", "major premium experiences"]
+      includes: ["shared-room accommodation", "food", "local transport", "ordinary sightseeing"],
+      excludes: ["visas", "insurance", "premium experiences"]
+    },
+    tripEstimate: {
+      basis: "indicative-planning-range",
+      flightOriginBasis: "Return economy airfare from a major Indian gateway; not origin-specific",
+      roomSharing, roomsNeeded: rooms,
+      flightsReturnPerPerson: flights,
+      hotelPerRoomPerNight: { min: hotelNightLow, max: hotelNightHigh },
+      hotelPerPersonForTrip: hotel,
+      activitiesPerPersonForTrip: activities,
+      mealsPerPersonForTrip: meals,
+      localTransportPerPersonForTrip: localTransport,
+      contingencyPerPerson: buffer,
+      totalPerPerson: total,
+      totalGroup: groupRange(total),
+      groupComponents: {
+        flightsReturn: groupRange(flights),
+        accommodation: groupRange(hotel),
+        activities: groupRange(activities),
+        meals: groupRange(meals),
+        localTransport: groupRange(localTransport),
+        contingency: groupRange(buffer)
+      }
     },
     suggestedAllocationPerPerson: {
-      stay: Math.round(perPerson * 0.35 * factor), transport: Math.round(perPerson * 0.2),
-      food: Math.round(perPerson * 0.2 * factor), activities: Math.round(perPerson * 0.15),
-      buffer: Math.round(perPerson * 0.1),
+      stay: Math.round(perPersonBudget * 0.35 * styleFactor), transport: Math.round(perPersonBudget * 0.2),
+      food: Math.round(perPersonBudget * 0.2 * styleFactor), activities: Math.round(perPersonBudget * 0.15),
+      buffer: Math.round(perPersonBudget * 0.1)
     },
     pricingType: "planning-estimate",
-    disclaimer: "Destination averages are indicative planning estimates in INR per person. They are not live prices or booking quotes; season, dates, room sharing and travel style can change actual costs."
+    disclaimer: "Indicative INR planning ranges only, not live fares, hotel quotes or booking availability. Flights use a broad return-economy fare from a major Indian gateway. Hotel estimates assume shared rooms; actual prices vary by origin, dates, season, room type, occupancy and booking lead time. Check current prices before booking."
   };
 }
 function userClaims(event) {
