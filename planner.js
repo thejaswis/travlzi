@@ -2,6 +2,7 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const STORE_KEY = "travlzi.trip.v1";
+  const PRICING_API = "https://fpaaenz7i5.execute-api.ap-south-1.amazonaws.com/api/pricing/estimate";
   let sponsoredPartners = [];
   const today = new Date();
   const iso = date => { const d=new Date(date); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
@@ -1546,7 +1547,7 @@
   }
 });
   const discoveredDestinations = Object.create(null);
-  const state = {trip:null,map:null,markers:[],route:null,dragId:null,toastTimer:null,customCenter:null,currencyRates:{INR:1},currencyRateDate:null,geoLookupFor:null,lastGeocodeAt:0,budgetLimitedDays:0};
+  const state = {trip:null,map:null,markers:[],route:null,dragId:null,toastTimer:null,customCenter:null,currencyRates:{INR:1},currencyRateDate:null,geoLookupFor:null,lastGeocodeAt:0,budgetLimitedDays:0,pricingEstimate:null,pricingLoading:false,pricingRequestId:0};
   const RATE_CACHE_KEY="travlzi.currencyRates.v1";
   const supportedCurrencies=["INR","USD","EUR","GBP","AED","SGD","AUD","CAD","JPY","THB","LKR","MYR"];
   const currencyNames={INR:"Indian Rupee",USD:"US Dollar",EUR:"Euro",GBP:"British Pound",AED:"UAE Dirham",SGD:"Singapore Dollar",AUD:"Australian Dollar",CAD:"Canadian Dollar",JPY:"Japanese Yen",THB:"Thai Baht",LKR:"Sri Lankan Rupee",MYR:"Malaysian Ringgit"};
@@ -1565,6 +1566,72 @@
     const travellers=Number(state.trip?.travellers)||1;
     const output=$("component-estimate");
     if(output)output.textContent="Activity budget allowance: "+money(perPerson)+" per person · "+money(perPerson*travellers)+" for "+travellers+" traveller"+(travellers===1?"":"s");
+  }
+  function renderTripCostEstimate(){
+    const container=$("trip-cost-estimate");if(!container)return;
+    container.replaceChildren();
+    const heading=document.createElement("h3");heading.textContent="Indicative whole-trip estimate";container.append(heading);
+    if(state.pricingLoading){
+      const loading=document.createElement("p");loading.className="trip-cost-muted";loading.textContent="Calculating flights, shared-room stays and on-ground costs…";container.append(loading);return;
+    }
+    const estimate=state.pricingEstimate?.tripEstimate;
+    if(!estimate){
+      const unavailable=document.createElement("p");unavailable.className="trip-cost-muted";unavailable.textContent="A destination cost range is not available right now. Try again shortly; always check live fares and hotel prices before booking.";container.append(unavailable);return;
+    }
+    const rows=[
+      ["Return flights",estimate.flightsReturnPerPerson,"Economy estimate per person"],
+      ["Hotel",estimate.hotelPerPersonForTrip,estimate.roomsNeeded+" shared room"+(estimate.roomsNeeded===1?"":"s")+" · "+estimate.nights+" nights"],
+      ["Activities & experiences",estimate.activitiesPerPersonForTrip,estimate.days+" days · per person"],
+      ["Meals",estimate.mealsPerPersonForTrip,"Estimated food allowance"],
+      ["Local transport",estimate.localTransportPerPersonForTrip,"Within the destination"],
+      ["Flexibility buffer",estimate.contingencyPerPerson,"For small price changes"]
+    ];
+    const list=document.createElement("div");list.className="trip-cost-lines";
+    rows.forEach(([label,range,note])=>{
+      const row=document.createElement("div");row.className="trip-cost-line";
+      const copy=document.createElement("span"),name=document.createElement("strong"),detail=document.createElement("small");
+      name.textContent=label;detail.textContent=note;copy.append(name,detail);
+      const amount=document.createElement("strong");amount.textContent=money(range.min)+"–"+money(range.max);
+      row.append(copy,amount);list.append(row);
+    });
+    container.append(list);
+    const total=document.createElement("div");total.className="trip-cost-total";
+    const totalCopy=document.createElement("span"),totalLabel=document.createElement("strong"),totalNote=document.createElement("small");
+    totalLabel.textContent="Estimated total per person";totalNote.textContent="For "+estimate.days+" days / "+estimate.nights+" nights";
+    totalCopy.append(totalLabel,totalNote);
+    const totalAmount=document.createElement("strong");totalAmount.textContent=money(estimate.totalPerPerson.min)+"–"+money(estimate.totalPerPerson.max);
+    total.append(totalCopy,totalAmount);container.append(total);
+    const group=document.createElement("p");group.className="trip-cost-group";
+    group.textContent="Estimated group total ("+state.trip.travellers+" travellers): "+money(estimate.totalGroup.min)+"–"+money(estimate.totalGroup.max);
+    container.append(group);
+    const disclaimer=document.createElement("p");disclaimer.className="trip-cost-disclaimer";
+    disclaimer.textContent="Planning estimate only — not live quotes. Flights use a broad return fare from a major Indian gateway, not your exact origin. Hotel pricing assumes shared rooms. Season, dates, occupancy and booking time can change prices.";
+    container.append(disclaimer);
+  }
+  async function loadTripCostEstimate(){
+    const requestId=++state.pricingRequestId;
+    state.pricingLoading=true;renderTripCostEstimate();
+    const trip=state.trip;
+    try{
+      const response=await fetch(PRICING_API,{
+        method:"POST",headers:{"content-type":"application/json"},
+        body:JSON.stringify({
+          destination:trip.destination,origin:trip.origin||"",startDate:trip.startDate,endDate:trip.endDate,
+          travellers:Number(trip.travellers)||1,style:trip.travelStyle||"balanced",
+          budgetPerPerson:Number(trip.budget)||0,roomSharing:2
+        })
+      });
+      if(!response.ok)throw new Error("Pricing service returned "+response.status);
+      const payload=await response.json();
+      if(requestId!==state.pricingRequestId)return;
+      state.pricingEstimate=payload.estimate||null;
+    }catch(error){
+      if(requestId!==state.pricingRequestId)return;
+      console.info("Whole-trip planning estimate unavailable.",error);
+      state.pricingEstimate=null;
+    }finally{
+      if(requestId===state.pricingRequestId){state.pricingLoading=false;renderTripCostEstimate();}
+    }
   }
   function syncCurrencyLabels(){
     const requested=state.trip?.currency||"INR";
@@ -2063,6 +2130,7 @@
     const tTrip=state.trip,stops=tTrip.days.reduce((sum,d)=>sum+d.activities.length,0),days=tTrip.days.length;
     const budgetMinPerPerson=Number(tTrip.budgetMin)||0,budgetPerPerson=Number(tTrip.budget)||0,groupBudget=budgetPerPerson*(Number(tTrip.travellers)||1);
     syncComponentEstimate();
+    renderTripCostEstimate();
     const scheduledActivities=tTrip.days.flatMap(day=>day.activities);
     const plannedPerPerson=scheduledActivities.reduce((sum,a)=>sum+(Number(a.cost)||0),0);
     const groupSpend=plannedPerPerson*(Number(tTrip.travellers)||1),remaining=budgetPerPerson-plannedPerPerson;
@@ -2384,7 +2452,7 @@
       }catch(error){console.warn("OpenStreetMap place discovery unavailable.",error);}
     }
     state.trip.days=buildDays(state.trip);state.trip.ideas=[];state.customCenter=null;
-    render();save(true);await resolveDestinationMapCenter();
+    render();save(true);await loadTripCostEstimate();await resolveDestinationMapCenter();
     if(state.budgetLimitedDays>0)toast("Some days have no suitable options within your maximum budget. Increase the maximum or choose a budget-conscious style.");
     else toast(discovered?"Found real places from OpenStreetMap. Check local hours and prices before you go.":(tripKey(state.trip.destination)?"Your destination itinerary is ready. Adjust your stops any time.":"No verified places were found for this destination. Try another spelling or add stops manually."));
   }
@@ -2495,6 +2563,7 @@
       state.trip.days=buildDays(state.trip);
       render();
       save(true);
+      loadTripCostEstimate();
       resolveDestinationMapCenter();
       if(!state.trip.days.some(day=>day.activities.length)){
         toast("Your "+name+" plan is ready to customise. No verified place list was available yet, so you can add stops manually.");
@@ -2522,7 +2591,7 @@
     const budgetChanged=event.target.id==="budget-min"||event.target.id==="budget-max";
     if(updateTripFromForm()){
       if(budgetChanged){state.trip.days=buildDays(state.trip);state.trip.ideas=[];}
-      render();save(true);resolveDestinationMapCenter();
+      render();save(true);loadTripCostEstimate();resolveDestinationMapCenter();
     }
   });
   document.querySelectorAll('input[name="traveller-filter"]').forEach(input=>input.addEventListener("change",renderDays));
@@ -2534,5 +2603,5 @@
     const number="918147728538";const text="Hi Travlzi! I'd like help planning a "+state.trip.days.length+"-day trip to "+state.trip.destination+" from "+state.trip.origin+".";
     event.currentTarget.href="https://wa.me/"+number+"?text="+encodeURIComponent(text);
   });
-  state.trip=load();const requestedDestination=new URLSearchParams(window.location.search).get("destination");if(requestedDestination){state.trip.destination=requestedDestination.trim().slice(0,80);state.trip.days=[];state.trip.ideas=[];}setFormFromTrip();$("expense-date").value=iso(today);applyLanguage();renderStats();initMap();render();save(true);resolveDestinationMapCenter();loadCurrencyRates();loadSponsoredPartners();loadDestinationStory(requestedDestination);
+  state.trip=load();const requestedDestination=new URLSearchParams(window.location.search).get("destination");if(requestedDestination){state.trip.destination=requestedDestination.trim().slice(0,80);state.trip.days=[];state.trip.ideas=[];}setFormFromTrip();$("expense-date").value=iso(today);applyLanguage();renderStats();initMap();render();save(true);resolveDestinationMapCenter();loadCurrencyRates();loadSponsoredPartners();loadTripCostEstimate();loadDestinationStory(requestedDestination);
 })();
