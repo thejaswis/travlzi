@@ -1604,6 +1604,11 @@
     const group=document.createElement("p");group.className="trip-cost-group";
     group.textContent="Estimated group total ("+state.trip.travellers+" travellers): "+money(estimate.totalGroup.min)+"–"+money(estimate.totalGroup.max);
     container.append(group);
+    const budgetLimit=Number(state.trip?.budget)||0;
+    const fit=document.createElement("p");fit.className="trip-cost-fit";
+    if(estimate.totalPerPerson.min>budgetLimit){fit.textContent="Even the lower estimate is above your maximum budget by about "+money(estimate.totalPerPerson.min-budgetLimit)+" per person. Increase your maximum budget or choose a closer destination, lower-cost stay or simpler itinerary.";
+    }else if(estimate.totalPerPerson.max>budgetLimit){fit.textContent="The upper estimate may exceed your maximum budget by about "+money(estimate.totalPerPerson.max-budgetLimit)+" per person. Increase your maximum or choose lower-cost flights, stays and activities.";
+    }else{fit.textContent="This whole-trip estimate is within your maximum budget. Keep a little extra room for price changes.";}container.append(fit);
     const disclaimer=document.createElement("p");disclaimer.className="trip-cost-disclaimer";
     disclaimer.textContent="Planning estimate only — not live quotes. Flights use a broad return fare from a major Indian gateway, not your exact origin. Hotel pricing assumes shared rooms. Season, dates, occupancy and booking time can change prices.";
     container.append(disclaimer);
