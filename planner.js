@@ -1581,7 +1581,7 @@
     if(!estimate){
       state.minimumRequiredPerPerson=null;
       const minimumField=$("budget-min");if(minimumField){minimumField.readOnly=false;minimumField.placeholder="Enter your minimum";}
-      const unavailable=document.createElement("p");unavailable.className="trip-cost-muted";unavailable.textContent="A curated cost baseline is not available for this destination yet. Enter a manual minimum; flights and hotel costs cannot be verified here.";container.append(unavailable);syncCurrencyLabels();return;
+      const unavailable=document.createElement("p");unavailable.className="trip-cost-muted";unavailable.textContent=state.pricingError||"Cost estimates are temporarily unavailable. Your itinerary is still ready; try refreshing the estimate in a moment.";container.append(unavailable);syncCurrencyLabels();return;
     }
     const selected=state.trip.selectedComponents||{flight:true,hotel:true,activities:true};
     const travellers=Number(state.trip.travellers)||1;
@@ -1689,7 +1689,7 @@
       if(!response.ok)throw new Error("Pricing service returned "+response.status);
       const payload=await response.json();
       if(requestId!==state.pricingRequestId)return;
-      state.pricingEstimate=payload.estimate||null;
+      state.pricingEstimate=payload.estimate||null;state.pricingError=null;
       const estimate=state.pricingEstimate?.tripEstimate;
       const selected=state.trip.selectedComponents||{flight:true,hotel:true,activities:true};
       if(estimate){
@@ -2732,5 +2732,5 @@
     const number="918147728538";const text="Hi Travlzi! I'd like help planning a "+state.trip.days.length+"-day trip to "+state.trip.destination+" from "+state.trip.origin+".";
     event.currentTarget.href="https://wa.me/"+number+"?text="+encodeURIComponent(text);
   });
-  state.trip=load();const requestedDestination=new URLSearchParams(window.location.search).get("destination");if(requestedDestination){state.trip.destination=requestedDestination.trim().slice(0,80);state.trip.days=[];state.trip.ideas=[];}setFormFromTrip();$("expense-date").value=iso(today);applyLanguage();renderStats();initMap();render();save(true);resolveDestinationMapCenter();loadCurrencyRates();loadSponsoredPartners();loadTripCostEstimate();loadDestinationStory(requestedDestination);
+  state.trip=load();const requestedDestination=new URLSearchParams(window.location.search).get("destination");if(requestedDestination){const chosen=requestedDestination.trim().slice(0,80);const changed=chosen.toLowerCase()!==String(state.trip.destination||"").trim().toLowerCase();state.trip.destination=chosen;if(changed){state.trip.days=buildDays(state.trip);state.trip.ideas=[];state.trip.expenses=[];state.trip.travelDetails={flight:{},hotel:{}};state.trip.budgetMin=10000;state.trip.budget=25000;}}else if(!Array.isArray(state.trip.days)||!state.trip.days.length){state.trip.days=buildDays(state.trip);}setFormFromTrip();$("expense-date").value=iso(today);applyLanguage();renderStats();initMap();render();save(true);resolveDestinationMapCenter();loadCurrencyRates();loadSponsoredPartners();loadTripCostEstimate();loadDestinationStory(requestedDestination);
 })();
