@@ -142,3 +142,13 @@
 .hero-gif-banner h1{font-size:clamp(2.25rem,3.8vw,3.8rem);line-height:1.04;max-width:570px;letter-spacing:-.055em}
 .hero-gif-banner .hero-copy{max-width:430px;font-size:.88rem;line-height:1.65}
 @media(max-width:760px){.hero-gif-banner{min-height:620px;height:76vh;max-height:760px;align-items:flex-end}.hero-gif-banner .hero-banner-gif{object-position:center}.hero-gif-banner .hero-shade{background:linear-gradient(0deg,rgba(4,25,29,.82),rgba(4,25,29,.25) 72%,rgba(4,25,29,.08))}.hero-gif-banner .hero-content{width:auto;margin:0;padding:40px 25px 54px}.hero-gif-banner h1{font-size:clamp(2rem,8vw,2.9rem)}.hero-gif-banner .hero-copy{font-size:.82rem}}
+
+
+/* Keep the storyboard crisp and give it breathing room */
+.hero-gif-banner{min-height:540px;height:min(68vh,650px);background:radial-gradient(ellipse at 76% 48%,rgba(194,229,214,.24),transparent 42%),linear-gradient(115deg,#123d40 0%,#245b58 54%,#d5e4d8 100%)}
+.hero-gif-banner .hero-banner-gif{inset:50% 4% auto auto;transform:translateY(-50%);width:56%;height:76%;max-height:430px;object-fit:contain;object-position:center;border-radius:22px;background:rgba(247,247,237,.94);padding:12px;box-shadow:0 22px 60px rgba(3,25,27,.2)}
+.hero-gif-banner .hero-shade{background:linear-gradient(90deg,rgba(5,30,34,.24) 0%,rgba(5,30,34,.08) 45%,transparent 70%)}
+.hero-gif-banner .hero-content{width:42%;max-width:560px;margin-left:clamp(24px,7vw,104px);padding:55px 10px 55px 0}
+.hero-gif-banner h1{font-size:clamp(2.15rem,3.4vw,3.45rem)}
+@media(max-width:1050px){.hero-gif-banner .hero-banner-gif{right:3%;width:54%;height:70%}.hero-gif-banner .hero-content{width:44%;margin-left:5vw}}
+@media(max-width:760px){.hero-gif-banner{height:auto;min-height:0;max-height:none;display:flex;flex-direction:column;align-items:stretch;padding:42px 18px 30px;gap:20px}.hero-gif-banner .hero-banner-gif{position:relative;inset:auto;transform:none;width:100%;height:auto;max-height:300px;max-width:100%;object-fit:contain;padding:8px;margin:0 auto;order:0}.hero-gif-banner .hero-shade{background:linear-gradient(180deg,rgba(5,30,34,.08),rgba(5,30,34,.2))}.hero-gif-banner .hero-content{width:auto;max-width:none;margin:0;padding:0 8px 12px;order:1}.hero-gif-banner h1{font-size:clamp(2rem,8vw,2.8rem)}}
