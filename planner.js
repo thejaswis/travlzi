@@ -2295,7 +2295,7 @@
     $("activity-dialog").close();render();save(true);
   }
   function exportTrip(){
-    toast("Trip export costs ₹299. Secure payment is not connected yet, so your trip has not been exported.");
+    toast("PDF export is a ₹299 paid feature. Secure checkout is coming soon — no payment has been taken.");
   }
   async function discoverOpenStreetMapPlaces(destination){
     const clean=String(destination||"").trim().replace(/[^a-zA-Z0-9 -]/g,"").slice(0,80);
