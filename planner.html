@@ -81,7 +81,7 @@
             <p class="component-disclaimer">These are planning estimates, not live fares or hotel quotes. Travlzi does not book flights or accommodation.</p>
           </fieldset>
         </details>
-        <label class="field"><span id="budget-min-input-label">Minimum budget per person (INR)</span><input id="budget-min" name="budgetMin" type="number" min="1" step="1" value="10000" placeholder="8000" inputmode="numeric" required></label>
+        <label class="field"><span id="budget-min-input-label">Estimated minimum required per person (INR)</span><input id="budget-min" name="budgetMin" type="number" min="1" step="1" value="10000" placeholder="Calculating…" inputmode="numeric" readonly aria-readonly="true" required></label>
         <label class="field"><span id="budget-max-input-label">Maximum budget per person (INR)</span><input id="budget-max" name="budgetMax" type="number" min="1" step="1" value="25000" placeholder="25000" inputmode="numeric" required></label>
         <button class="button button-primary generate-button" type="submit"><span aria-hidden="true">✳</span> <span data-i18n="buildItinerary">Build my itinerary</span></button>
       </form>
