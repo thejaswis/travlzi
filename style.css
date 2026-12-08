@@ -221,3 +221,10 @@
 .hero-static-banner .text-link{color:#fff}
 .hero-static-banner .button-primary{background:#c5f0e4;color:#173b3a}
 @media(max-width:760px){.hero-static-banner{min-height:590px;height:76vh;max-height:740px;background-position:58% center}.hero-static-banner:before{background:linear-gradient(0deg,rgba(12,39,40,.88) 0%,rgba(12,39,40,.52) 58%,rgba(12,39,40,.16) 100%)}.hero-static-banner .hero-content{width:auto;max-width:620px;margin:0;padding:45px 24px 48px;align-self:flex-end}.hero-static-banner h1{font-size:clamp(2.35rem,10vw,3.4rem)}.hero-static-banner .hero-copy{font-size:.88rem}}
+
+
+/* Keep the scenic static hero and show the animated story in a compact framed panel */
+.hero-static-banner .hero-content{width:43%;max-width:600px;margin-left:clamp(28px,7vw,104px);padding-right:18px}
+.hero-static-banner .hero-story-gif{position:absolute;z-index:3;right:clamp(28px,6vw,92px);top:50%;transform:translateY(-50%);display:block;width:42%;max-width:590px;max-height:430px;height:auto;object-fit:contain;padding:12px;border:1px solid rgba(255,255,255,.78);border-radius:22px;background:rgba(255,255,255,.78);box-shadow:0 20px 52px rgba(9,30,31,.22)}
+@media(max-width:1050px){.hero-static-banner .hero-content{width:44%;margin-left:5vw}.hero-static-banner .hero-story-gif{right:3%;width:46%;max-height:360px;padding:10px}}
+@media(max-width:760px){.hero-static-banner{height:auto;min-height:0;max-height:none;display:flex;flex-direction:column;align-items:stretch;padding:34px 20px 38px;gap:22px}.hero-static-banner .hero-story-gif{position:relative;inset:auto;transform:none;order:0;width:min(100%,420px);max-height:320px;margin:0 auto;padding:9px;border-radius:18px}.hero-static-banner .hero-content{order:1;width:auto;max-width:620px;margin:0;padding:0 4px 8px;align-self:stretch}.hero-static-banner .hero-copy{max-width:520px}}
