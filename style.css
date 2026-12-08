@@ -126,3 +126,8 @@
 @media(max-width:1050px){.hero-content{width:min(600px,58%)}.hero-journey-card{width:270px;padding:19px}.journey-scenes{min-height:135px}}
 @media(max-width:760px){.hero{min-height:820px}.hero-content{width:auto;padding:72px 25px 20px}.hero-journey-card{width:auto;margin:8px 24px 34px;padding:19px 21px}.journey-scenes{min-height:128px}.hero-note{margin-top:28px}}
 @media(prefers-reduced-motion:reduce){.hero-scene,.journey-scene,.journey-progress i:after{animation:none!important}.scene-beach{opacity:1;transform:none}.journey-pick{opacity:1;transform:none}.hero-image{display:none}}
+
+/* Main Travlzi trip-planning storyboard GIF */
+.journey-story-gif{display:block;width:100%;height:auto;max-height:235px;object-fit:contain;object-position:center;margin:14px auto 16px;border-radius:12px;background:rgba(255,255,255,.08)}
+@media(max-width:1050px){.journey-story-gif{max-height:210px}}
+@media(max-width:760px){.journey-story-gif{max-height:230px}}
