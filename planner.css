@@ -228,3 +228,8 @@
 .export-feature-button:hover{background:#23666a}
 .export-feature-status{grid-column:1/-1;font-size:.59rem;color:#88785b}
 @media(max-width:800px){.toolbar-actions{align-items:stretch}.toolbar-actions>.button{flex:0 0 auto}.toolbar-actions .export-feature{flex:1;min-width:0}.export-feature-button{font-size:.72rem;padding:10px}}
+
+/* Budget-range guidance and fit feedback */
+.budget-fit-status{margin:12px 0 0;padding:11px 12px;border:1px solid #dce9e3;border-radius:9px;background:#f5faf7;color:#315b55;font-size:.69rem;line-height:1.55}
+.budget-fit-status.is-good{border-color:#cfe6d8;background:#f1f8f2;color:#276044}
+.budget-fit-status.is-warning{border-color:#ead8b6;background:#fff8ec;color:#805d24}
