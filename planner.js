@@ -1871,8 +1871,8 @@
     const start=$("start-date").value,end=$("end-date").value;
     if(!start||!end||end<start){toast("Please choose a valid trip date range.");return false;}
     const minBudget=Number($("budget-min").value)||0,maxBudget=Number($("budget-max").value)||0;
-    if(minBudget<=0||maxBudget<=0){toast("Enter a minimum and maximum budget greater than zero.");return false;}
-    if(minBudget>maxBudget){toast("Minimum budget cannot be higher than maximum budget.");return false;}
+    if(!Number.isFinite(minBudget)||!Number.isFinite(maxBudget)||minBudget<=0||maxBudget<=0){toast("Enter a valid minimum and maximum budget greater than zero.");return false;}
+    if(minBudget>maxBudget){toast("Your minimum is higher than your maximum. Lower the minimum or raise the maximum.");return false;}
     const next={destination:$("destination").value.trim(),origin:$("origin").value.trim(),startDate:start,endDate:end,travellers:Number($("travellers").value),travelStyle:$("travel-style").value,travelParty:$("travel-party").value,interests:Array.from(document.querySelectorAll('input[name="trip-interest"]:checked')).map(input=>input.value),budgetMin:toINR(minBudget),budget:toINR(maxBudget),selectedComponents:{flight:false,hotel:false,activities:$("include-activities").checked},currency:state.trip.currency||"INR",language:state.trip.language||"en",days:state.trip.days,ideas:state.trip.ideas||[],expenses:state.trip.expenses||[],updatedAt:null};
     if(!next.destination){toast("Add a destination to build your trip.");return false;}
     const oldCount=state.trip.days.length,newCount=Math.min(14,Math.round((new Date(end+"T12:00:00")-new Date(start+"T12:00:00"))/86400000)+1);
@@ -2594,6 +2594,14 @@
   $("trip-form").addEventListener("change",event=>{
     if(event.target.name==="trip-interest"&&event.target.checked&&document.querySelectorAll('input[name="trip-interest"]:checked').length>3){event.target.checked=false;toast("Choose up to three interests.");}
     const budgetChanged=event.target.id==="budget-min"||event.target.id==="budget-max";
+    if(budgetChanged){
+      const minField=$("budget-min"),maxField=$("budget-max");
+      const minValue=Number(minField.value),maxValue=Number(maxField.value);
+      if(Number.isFinite(minValue)&&Number.isFinite(maxValue)&&minValue>0&&maxValue>0){
+        if(event.target.id==="budget-min"&&minValue>maxValue)maxField.value=String(minValue);
+        if(event.target.id==="budget-max"&&maxValue<minValue)minField.value=String(maxValue);
+      }
+    }
     if(updateTripFromForm()){
       if(budgetChanged){state.trip.days=buildDays(state.trip);state.trip.ideas=[];}
       render();save(true);loadTripCostEstimate();resolveDestinationMapCenter();
