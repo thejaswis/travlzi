@@ -20,18 +20,18 @@
   <main>
     <section class="hero hero-static-banner" id="home">
       <div class="hero-static-shade"></div>
-      <div class="hero-orbit-experience" aria-label="Travlzi at the centre, with Explore, Personalise, Itinerary, Budget and Save and share orbiting around it">
+      <div class="hero-orbit-experience" aria-label="Travlzi at the centre, with traveller-first itineraries, food finds, group trips, budget-smart planning and flexible itineraries orbiting around it">
         <div class="orbit-halo orbit-halo-one"></div><div class="orbit-halo orbit-halo-two"></div>
         <div class="orbit-track">
-          <div class="orbit-feature"><div class="orbit-feature-inner"><span class="orbit-icon">⌕</span><span><strong>Explore</strong><small>Places & hidden gems</small></span></div></div>
-          <div class="orbit-feature"><div class="orbit-feature-inner"><span class="orbit-icon">✳</span><span><strong>Personalise</strong><small>Your travel style</small></span></div></div>
-          <div class="orbit-feature"><div class="orbit-feature-inner"><span class="orbit-icon">⌖</span><span><strong>Itinerary</strong><small>Day-by-day plans</small></span></div></div>
-          <div class="orbit-feature"><div class="orbit-feature-inner"><span class="orbit-icon">₹</span><span><strong>Smart budget</strong><small>Spend thoughtfully</small></span></div></div>
-          <div class="orbit-feature"><div class="orbit-feature-inner"><span class="orbit-icon">♡</span><span><strong>Save & share</strong><small>Trips in one place</small></span></div></div>
+          <div class="orbit-feature"><div class="orbit-feature-inner"><span class="orbit-icon">⌕</span><span><strong>Who’s travelling?</strong><small>Family, couple, friends & solo</small></span></div></div>
+          <div class="orbit-feature"><div class="orbit-feature-inner"><span class="orbit-icon">✳</span><span><strong>Food & local finds</strong><small>Flavours worth discovering</small></span></div></div>
+          <div class="orbit-feature"><div class="orbit-feature-inner"><span class="orbit-icon">⌖</span><span><strong>Group trips</strong><small>Make memories together</small></span></div></div>
+          <div class="orbit-feature"><div class="orbit-feature-inner"><span class="orbit-icon">₹</span><span><strong>Budget-smart</strong><small>More trip, less spend</small></span></div></div>
+          <div class="orbit-feature"><div class="orbit-feature-inner"><span class="orbit-icon">♡</span><span><strong>Flexible itineraries</strong><small>Plans that move with you</small></span></div></div>
         </div>
         <div class="orbit-centre">
           <span class="orbit-centre-spark">✦</span>
-          <strong>travlzi</strong>
+          <strong>Travlzi</strong>
           <span class="orbit-centre-rule"></span>
           <small>LESS PLANNING<br>MORE LIVING</small>
         </div>
@@ -39,7 +39,16 @@
       </div>     <div class="hero-content">
         <p class="eyebrow"><span class="eyebrow-dot"></span> YOUR TRIP, YOUR PICKS, YOUR WAY</p>
         <h1 id="hero-title">Less planning.<br><em>More living.</em></h1>
-        <p class="hero-copy" id="hero-subtitle">Pick what you love. Set your budget. We’ll suggest the getaway — so you can spend less time planning and more time enjoying.</p>
+        <p class="hero-copy" id="hero-subtitle">Trips shaped around your people, your tastes and your budget. Start with the basics — we’ll help with the good stuff.</p>
+        <form class="homepage-trip-search" id="homepage-trip-search" action="planner.html" method="get" aria-label="Start planning a trip">
+          <label class="home-search-field"><span>FROM</span><input name="origin" type="text" placeholder="Your city" autocomplete="address-level2"></label>
+          <label class="home-search-field"><span>GOING TO</span><input name="destination" type="text" placeholder="Where to?" list="home-destination-options" required><datalist id="home-destination-options"><option value="Goa"><option value="Kerala"><option value="Bali"><option value="Kyoto"><option value="Pondicherry"><option value="Mysuru"><option value="Jaipur"><option value="Singapore"></datalist></label>
+          <label class="home-search-field"><span>START</span><input name="startDate" id="home-start-date" type="date"></label>
+          <label class="home-search-field"><span>END</span><input name="endDate" id="home-end-date" type="date"></label>
+          <label class="home-search-field home-search-travellers"><span>TRAVELLERS</span><select name="travellers"><option value="1">1 traveller</option><option value="2" selected>2 travellers</option><option value="3">3 travellers</option><option value="4">4 travellers</option><option value="5">5 travellers</option><option value="6">6 travellers</option><option value="7">7+ travellers</option></select></label>
+          <button class="home-search-submit" type="submit">Plan my trip <span>↗</span></button>
+          <p class="home-search-note">Not sure about dates yet? Leave them open and decide in the planner.</p>
+        </form>
         <div class="hero-actions">
           <a class="button button-primary" href="planner.html">Build my trip <span>↗</span></a>
           <a class="text-link" href="#approach">See how it works <span>↓</span></a>
@@ -136,5 +145,6 @@
   <script src="auth-nav.js" defer></script>
   <script src="script.js" defer></script>
   <script src="features.js" defer></script>
+  <script src="homepage-search.js" defer></script>
 </body>
 </html>
