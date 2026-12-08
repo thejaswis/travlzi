@@ -53,3 +53,33 @@
     max-width: calc(100vw - 76px);
   }
 }
+
+
+/* Editorial hero treatment */
+.hero{isolation:isolate}
+.hero-shade{background:linear-gradient(90deg,rgba(5,30,34,.82) 0%,rgba(5,30,34,.62) 42%,rgba(5,30,34,.18) 100%),linear-gradient(0deg,rgba(5,30,34,.38),transparent 58%)}
+.hero-content{width:min(650px,58%);margin-left:clamp(24px,8vw,120px);padding-right:18px}
+.hero h1{font-size:clamp(3.2rem,6.2vw,6.2rem);line-height:.98;text-wrap:balance}
+.hero-copy{max-width:490px;font-size:1.02rem}
+.hero-discovery-card{position:absolute;z-index:2;right:clamp(28px,8vw,118px);top:50%;transform:translateY(-42%);width:min(340px,28vw);min-width:260px;padding:27px 27px 24px;border:1px solid rgba(255,255,255,.42);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.09));box-shadow:0 24px 70px rgba(3,24,27,.24);backdrop-filter:blur(18px);color:#fff}
+.hero-card-kicker{display:block;font-size:.59rem;font-weight:800;letter-spacing:.19em;color:#c5f2e9}
+.hero-card-mark{position:absolute;right:23px;top:18px;color:#c5f2e9;font-size:1.7rem}
+.hero-card-title{margin:25px 0 10px;font:750 clamp(1.35rem,2.2vw,1.85rem)/1.12 Manrope,sans-serif;letter-spacing:-.055em}
+.hero-card-title em{font:italic 400 1.08em Georgia,serif;color:#c5f2e9}
+.hero-card-copy{margin:0;color:rgba(255,255,255,.84);font-size:.78rem;line-height:1.7}
+.hero-card-tags{display:flex;flex-wrap:wrap;gap:7px;margin:19px 0 20px}
+.hero-card-tags span{padding:6px 9px;border:1px solid rgba(255,255,255,.3);border-radius:99px;background:rgba(255,255,255,.1);font-size:.62rem;color:#fff}
+.hero-card-link{display:flex;align-items:center;justify-content:space-between;padding-top:14px;border-top:1px solid rgba(255,255,255,.28);font-size:.78rem;font-weight:800;color:#d0f8ef}
+.hero-card-link span{font-size:1rem}
+@media(max-width:1050px){.hero-content{width:min(620px,64%);margin-left:6vw}.hero-discovery-card{right:4vw;width:265px;min-width:0;padding:22px}.hero-card-title{font-size:1.4rem}}
+@media(max-width:760px){.hero{min-height:790px;height:auto;align-items:flex-start}.hero-content{width:auto;margin:0;padding:78px 25px 20px}.hero h1{font-size:clamp(3.2rem,13vw,4.7rem)}.hero-discovery-card{position:relative;top:auto;right:auto;transform:none;width:auto;min-width:0;margin:8px 24px 34px;padding:20px 22px}.hero-card-title{margin-top:16px}.hero-note{margin-top:34px}.hero-side-label{display:none}}
+
+/* Reliable, cross-fading homepage hero slideshow */
+.hero-image{opacity:1;transition:opacity 1.25s ease;will-change:opacity}
+.hero-image-next{opacity:0;z-index:0}
+.hero-image:not(.hero-image-next){z-index:0}
+.hero-image.is-visible{opacity:1;z-index:0}
+.hero-image.is-hidden{opacity:0;z-index:0}
+.hero-shade{z-index:1}
+.hero-content,.hero-side-label,.hero-discovery-card{z-index:2}
+@media(prefers-reduced-motion:reduce){.hero-image{transition:none}}

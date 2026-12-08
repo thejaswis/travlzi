@@ -1,16 +1,17 @@
 const fallbackContent = {
-  heroTitle: "Travel that feels like you.",
-  heroSubtitle: "Thoughtfully planned journeys, shaped around your kind of adventure — with real-world tips and better-value finds.",
+  heroTitle: "Your kind of trip. More time to enjoy it.",
+  heroSubtitle: "Tell us where you’re going, who’s coming, what you love and your budget. Travlzi shapes it into a flexible day-by-day itinerary you can make your own.",
   heroImage: "images/inverness-cover.webp",
   approachImage: "images/inverness-cover.webp",
   founderName: "Thejaswi",
   founderBio: "I believe the best journeys feel personal. Travlzi brings together destination know-how, thoughtful planning, and little details that turn a holiday into your story.",
   whatsappNumber: "918147728538",
-  email: "",
+  email: "supporttravlzi@amazon.com",
   destinations: [
     { name: "Kerala", country: "India", tag: "Slow & scenic", description: "Backwater mornings, misty tea gardens, and a slower kind of escape.", image: "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=900&q=85" },
     { name: "Bali", country: "Indonesia", tag: "Island energy", description: "Waterfalls, green rice terraces, beach sunsets, and hidden local gems.", image: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=900&q=85" },
     { name: "Kyoto", country: "Japan", tag: "Culture & calm", description: "Quiet lanes, beautiful temples, seasonal colour, and unforgettable food.", image: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=85" },
+    { name: "Tokyo", country: "Japan", tag: "City lights & culture", description: "Neon-lit neighbourhoods, peaceful gardens, tiny ramen counters and a city that never runs out of surprises.", image: "https://images.unsplash.com/photo-1540959733332-eab4deaea20e?auto=format&fit=crop&w=1000&q=85" },
     { name: "Swiss Alps", country: "Switzerland", tag: "Mountain air", description: "Panoramic train rides, alpine villages, and big-sky mountain views.", image: "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=900&q=85" },
     { name: "Interlaken", country: "Switzerland", tag: "Christmas escape", description: "A three-day Swiss getaway with snowy peaks, festive lights, scenic mountain trains, and local winter treats.", image: "https://raw.githubusercontent.com/thejaswis/travlzi/feature/modern-travlzi-landing/Interlaken/IMG4.JPG", detailsUrl: "interlaken.html" },
     { name: "Inverness", country: "Scotland", tag: "Calm & relaxed", description: "A gentle Highland escape of riverside walks, misty scenery, historic streets and an unhurried pace.", image: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/Inverness.jpg/960px-Inverness.jpg", detailsUrl: "inverness.html" }
@@ -27,6 +28,7 @@ function setContactLinks() {
   const whatsappLink = byId("contact-whatsapp");
   const emailLink = byId("contact-email-link");
   const hint = byId("contact-hint");
+  if (!whatsappLink || !emailLink || !hint) return;
   if (number) {
     whatsappLink.href = "https://wa.me/" + number + "?text=" + encodeURIComponent("Hi Travlzi! I'd love help planning a trip.");
     whatsappLink.target = "_blank";
@@ -39,7 +41,7 @@ function setContactLinks() {
     emailLink.href = "mailto:" + email;
     emailLink.textContent = "Or send an email ↗";
   } else {
-    emailLink.href = "mailto:hello@travlzi.com";
+    emailLink.href = "mailto:supporttravlzi@amazon.com";
   }
   if (number && email) hint.textContent = "We'd love to hear what kind of trip you're dreaming of.";
   else if (number && !email) hint.textContent = "WhatsApp is ready. Add an email in content.json if you'd like to offer email contact too.";
@@ -48,49 +50,98 @@ function setContactLinks() {
 function renderDestinations() {
   const grid = byId("destination-grid");
   grid.replaceChildren();
-  (content.destinations || []).forEach((destination) => {
-    const card = document.createElement("article");
-    card.className = "destination-card";
-    const imageWrap = document.createElement("div");
-    imageWrap.className = "destination-photo-wrap";
+  const featuredNames = ["Kerala", "Tokyo", "Bali", "Kyoto", "Swiss Alps"];
+  const featured = featuredNames.map(name => (content.destinations || []).find(d => d.name === name)).filter(Boolean);
+  featured.forEach((destination) => {
+    const card = document.createElement("a");
+    card.className = "destination-orbit-card";
+    const slug = safeText(destination.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    card.href = "destination.html?destination=" + encodeURIComponent(slug);
+    card.setAttribute("aria-label", "Explore " + safeText(destination.name));
     const image = document.createElement("img");
-    image.className = "destination-photo";
+    image.className = "destination-orbit-image";
     image.src = destination.image || fallbackContent.destinations[0].image;
-    image.alt = "Travel inspiration in " + safeText(destination.name);
+    image.alt = safeText(destination.name) + " travel inspiration";
     image.loading = "lazy";
-    imageWrap.append(image);
-    const tag = document.createElement("span");
-    tag.className = "destination-tag";
-    tag.textContent = safeText(destination.tag || destination.country || "Explore");
-    imageWrap.append(tag);
-    const body = document.createElement("div");
-    body.className = "destination-card-body";
-    const title = document.createElement("h3");
-    title.textContent = safeText(destination.name);
-    const description = document.createElement("p");
-    description.textContent = safeText(destination.description);
-    const link = document.createElement("a");
-    link.className = "destination-link";
-    link.href = destination.detailsUrl || "#contact";
-    link.textContent = destination.detailsUrl ? "Explore itinerary ↗" : "Plan this trip ↗";
-    link.addEventListener("click", () => {
-      window.setTimeout(() => {
-        const input = byId("chat-input");
-        if (input) input.value = "I'd like to plan a trip to " + safeText(destination.name);
-      }, 0);
-    });
-    body.append(title, description, link);
-    card.append(imageWrap, body);
+    image.onerror = () => {
+      image.onerror = null;
+      image.src = "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80";
+    };
+    const shade = document.createElement("span");
+    shade.className = "destination-orbit-shade";
+    const label = document.createElement("span");
+    label.className = "destination-orbit-label";
+    label.innerHTML = "<strong></strong><small></small>";
+    label.querySelector("strong").textContent = safeText(destination.name);
+    label.querySelector("small").textContent = safeText(destination.country);
+    const arrow = document.createElement("span");
+    arrow.className = "destination-orbit-arrow";
+    arrow.textContent = "↗";
+    card.append(image, shade, label, arrow);
     grid.append(card);
   });
 }
 
+const HERO_FALLBACK_IMAGE = "https://images.unsplash.com/photo-1500530850857-b586d89ba3ee?auto=format&fit=crop&w=2200&q=85";
+let heroSlideTimer = null;
+function initHeroSlideshow(pageContent) {
+  const front = byId("hero-image");
+  const back = byId("hero-image-next");
+  if (!front || !back) return;
+  if (heroSlideTimer) window.clearInterval(heroSlideTimer);
+  const imageList = (pageContent.destinations || fallbackContent.destinations || [])
+    .map(item => item && item.image)
+    .filter(url => typeof url === "string" && /^https:\/\/images\.unsplash\.com\//.test(url));
+  const slides = [...new Set([HERO_FALLBACK_IMAGE, ...imageList])];
+  front.src = HERO_FALLBACK_IMAGE;
+  front.classList.remove("is-hidden");
+  front.classList.add("is-visible");
+  back.classList.remove("is-visible");
+  back.classList.add("is-hidden");
+  let current = 0;
+  let showingFront = true;
+  let busy = false;
+  const showNext = () => {
+    if (busy || slides.length < 2 || document.hidden) return;
+    busy = true;
+    let attempts = 0;
+    const trySlide = () => {
+      current = (current + 1) % slides.length;
+      const url = slides[current];
+      const preload = new Image();
+      preload.onload = () => {
+        const incoming = showingFront ? back : front;
+        const outgoing = showingFront ? front : back;
+        incoming.src = url;
+        incoming.classList.remove("is-hidden");
+        incoming.classList.add("is-visible");
+        outgoing.classList.remove("is-visible");
+        outgoing.classList.add("is-hidden");
+        showingFront = !showingFront;
+        busy = false;
+      };
+      preload.onerror = () => {
+        attempts += 1;
+        if (attempts >= slides.length - 1) { busy = false; return; }
+        trySlide();
+      };
+      preload.src = url;
+    };
+    trySlide();
+  };
+  heroSlideTimer = window.setInterval(showNext, 7000);
+}
+
 function applyContent() {
-  byId("hero-title").innerHTML = safeText(content.heroTitle || fallbackContent.heroTitle)
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    .replace(/\.(\s|$)/, ".<br><em>").replace(/\.$/, "</em>");
+  const heroTitle = safeText(content.heroTitle || fallbackContent.heroTitle);
+  const splitAt = heroTitle.indexOf(". ");
+  const escapeTitle = value => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  byId("hero-title").innerHTML = splitAt >= 0
+    ? escapeTitle(heroTitle.slice(0, splitAt + 1)) + "<br><em>" + escapeTitle(heroTitle.slice(splitAt + 2)) + "</em>"
+    : escapeTitle(heroTitle);
   byId("hero-subtitle").textContent = safeText(content.heroSubtitle || fallbackContent.heroSubtitle);
-  byId("hero-image").src = content.heroImage || fallbackContent.heroImage;
+  initHeroSlideshow(content);
+
   byId("approach-image").src = content.approachImage || fallbackContent.approachImage;
   byId("founder-name").textContent = safeText(content.founderName || fallbackContent.founderName) + ".";
   byId("founder-bio").textContent = safeText(content.founderBio || fallbackContent.founderBio);
@@ -109,17 +160,7 @@ async function loadContent() {
   applyContent();
 }
 
-const menuToggle = byId("menu-toggle");
-const navLinks = byId("nav-links");
-menuToggle.addEventListener("click", () => {
-  const isOpen = navLinks.classList.toggle("open");
-  menuToggle.setAttribute("aria-expanded", String(isOpen));
-  menuToggle.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
-});
-navLinks.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
-  navLinks.classList.remove("open");
-  menuToggle.setAttribute("aria-expanded", "false");
-}));
+// Shared responsive navigation and account state are handled by auth-nav.js.
 
 const launcher = byId("chat-launcher");
 const panel = byId("chat-panel");

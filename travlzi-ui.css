@@ -1,0 +1,135 @@
+:root{--ink:#173b3d;--muted:#687d79;--teal:#087f8c;--teal-dark:#075e66;--aqua:#dff1eb;--cream:#f7f5ef;--line:#e4e8df;--white:#fff;--sand:#eee9dc;--coral:#d58b68}
+body{background:var(--cream)}
+.travlzi-header{height:78px;min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 clamp(20px,6vw,88px);background:rgba(255,255,255,.94);border-bottom:1px solid rgba(23,59,61,.09);position:sticky;top:0;z-index:100;backdrop-filter:blur(16px)}
+.travlzi-header .brand{display:flex;align-items:center;flex:0 0 auto}
+.travlzi-header .brand-logo{display:block;width:168px;height:auto;max-height:none;object-fit:contain}
+.travlzi-nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(14px,2.2vw,30px);font-size:.84rem;font-weight:650;color:#355658}
+.travlzi-nav>a:not(.nav-cta):not(.header-cta){padding:10px 0;transition:color .2s}
+.travlzi-nav>a:hover{color:var(--teal-dark)}
+.travlzi-nav .nav-cta,.travlzi-nav .header-cta,.travlzi-signin{background:var(--ink);color:#fff!important;border:0;border-radius:999px;padding:11px 18px;font-weight:750;white-space:nowrap}
+.travlzi-nav .nav-cta:hover,.travlzi-nav .header-cta:hover,.travlzi-signin:hover{background:#24585a;color:#fff!important}
+.travlzi-auth-slot{display:inline-flex;align-items:center;position:relative}
+.travlzi-profile-button{display:inline-flex;align-items:center;gap:9px;border:1px solid #dce7e1;background:#fff;color:var(--ink);border-radius:999px;padding:5px 12px 5px 5px;font:700 .82rem "DM Sans",sans-serif;cursor:pointer;max-width:190px}
+.travlzi-avatar{width:31px;height:31px;flex:0 0 31px;display:grid;place-items:center;border-radius:50%;background:#dcefe8;color:#145b5c;font-size:.72rem;font-weight:850}
+.travlzi-profile-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:112px}
+.travlzi-chevron{font-size:.72rem;color:#718783}
+.travlzi-profile-menu{position:absolute;right:0;top:calc(100% + 12px);z-index:120;min-width:190px;padding:7px;background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(14,48,48,.15)}
+.travlzi-profile-menu[hidden]{display:none}
+.travlzi-profile-menu a,.travlzi-profile-menu button{display:flex;width:100%;padding:11px 12px;border:0;border-radius:9px;background:transparent;text-align:left;color:var(--ink);font:650 .82rem "DM Sans",sans-serif;cursor:pointer}
+.travlzi-profile-menu a:hover,.travlzi-profile-menu button:hover{background:#f0f6f2}
+.travlzi-profile-menu button{color:#a34e43}
+.travlzi-menu-toggle{display:none;border:0;background:transparent;color:var(--ink);font-size:1.55rem;padding:7px;cursor:pointer}
+.account-shell{background:radial-gradient(ellipse at 12% 12%,#e4f0e8 0,transparent 38%),linear-gradient(120deg,#f7f5ef,#f4f7f2)}
+.account-intro h1{color:var(--ink)}
+.account-intro h1 em{color:var(--teal)}
+.account-panel{border:1px solid rgba(23,59,61,.1);border-radius:22px;box-shadow:0 24px 70px rgba(23,59,61,.09)}
+.account-panel-heading{padding-bottom:18px;border-bottom:1px solid #edf0e9}
+.account-mark{background:#e2f0e9;color:var(--teal-dark);border-radius:16px}
+.account-form input,.account-form textarea{border-color:#dce5dc;border-radius:11px;background:#fdfdfb;padding:13px 14px}
+.account-form input:focus,.account-form textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(8,127,140,.1)}
+.account-form .button,.account-panel .button{border-radius:999px;min-height:46px}
+.account-switch{justify-self:center;margin-top:4px;border:0;background:transparent;color:var(--teal-dark);font:700 .8rem "DM Sans",sans-serif;cursor:pointer;padding:8px}
+.account-switch:hover{text-decoration:underline}
+.account-tabs{display:none!important}
+.account-status{border-radius:10px}
+.account-panel .saved-trips{border-top:1px solid #e8ede5}
+.account-panel .trip-item{border-radius:12px;background:#fcfcf9}
+.planner-header{position:sticky;top:0;z-index:100}
+.planner-header .travlzi-nav{gap:clamp(10px,1.7vw,23px)}
+.planner-header .language-control{display:flex;align-items:center;gap:7px;font-size:.75rem;color:#56706d}
+.planner-header .language-control select{border:1px solid #dce7e1;border-radius:999px;padding:8px 10px;background:#fff;color:var(--ink);font:600 .76rem "DM Sans",sans-serif}
+.panel,.day-card,.map-panel,.budget-panel,.stat-card,.destination-card,.account-panel{box-shadow:0 12px 35px rgba(23,59,61,.045)}
+.panel,.day-card,.map-panel,.budget-panel{border-color:#e3e8df}
+.planner-intro{padding-top:56px}
+.planner-intro h1,.planner-toolbar h2{color:var(--ink)}
+.planner-shell{padding-bottom:90px}
+.hero{background-color:#315b58}
+.hero-shade{background:linear-gradient(90deg,rgba(12,42,42,.78),rgba(12,42,42,.35) 50%,rgba(12,42,42,.08)),linear-gradient(0deg,rgba(12,42,42,.25),transparent 50%)}
+.hero h1{letter-spacing:-.07em}
+.destination-card{border-radius:18px;border-color:#e7e8df}
+.destination-photo-wrap{background:#e4ebe4}
+.button,.nav-cta,.header-cta{transition:transform .2s,background .2s,box-shadow .2s}
+.button:hover,.nav-cta:hover,.header-cta:hover{transform:translateY(-1px)}
+.site-footer{border-top:1px solid #e6e9e1}
+@media(max-width:900px){.travlzi-header{padding-inline:22px}.travlzi-nav{gap:14px;font-size:.78rem}}
+@media(max-width:760px){
+ .travlzi-header{height:70px;min-height:70px;padding-inline:18px}
+ .travlzi-header .brand-logo{width:145px}
+ .travlzi-menu-toggle{display:block}
+ .travlzi-nav{display:none;position:absolute;top:69px;left:0;right:0;padding:18px 20px 22px;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 18px 28px rgba(14,48,48,.1);flex-direction:column;align-items:stretch;gap:8px}
+ .travlzi-nav.open{display:flex}
+ .travlzi-nav>a:not(.nav-cta):not(.header-cta){padding:11px 8px}
+ .travlzi-nav .nav-cta,.travlzi-nav .header-cta,.travlzi-signin{text-align:center}
+ .travlzi-auth-slot{display:flex;justify-content:flex-start;padding:6px 0}
+ .travlzi-profile-menu{left:0;right:auto}
+ .planner-header .language-control{justify-content:space-between;padding:8px}
+ .planner-header .language-control span{display:inline}
+ .planner-header .language-control select{max-width:160px}
+}
+@media(max-width:600px){.account-shell{padding-top:40px}.account-intro h1{font-size:2.8rem}.account-panel{padding:23px 19px}}
+
+.trust-strip{background:#eaf0e7;border-bottom:1px solid #dfe7dc}
+.approach-section{background:#e9f0e8}
+.about-card{background:#e6efe6;border:1px solid #dce8dc;border-radius:22px;box-shadow:0 18px 40px rgba(23,59,61,.06)}
+.contact-section{background:#17494b}
+.section-heading h2,.approach-copy h2,.about-copy h2{color:#173b3d}
+.destination-card{box-shadow:0 10px 28px rgba(23,59,61,.045)}
+.destination-card-body{padding:22px}
+.destination-tag{border-radius:999px;letter-spacing:.04em}
+.account-intro .eyebrow{color:#9b674e}
+.account-intro>p:last-child{font-size:1rem;line-height:1.85}
+.account-panel-heading h2{letter-spacing:-.045em}
+.account-privacy{line-height:1.75}
+@media(max-width:760px){.travlzi-nav{max-height:calc(100vh - 70px);overflow:auto}}
+
+/* Shared navigation and profile menu styling. */
+
+/* Destination inspiration circles */
+.inspiration-note{display:inline-block;margin-top:10px;color:#9a755d;font:italic 1rem Georgia,serif}
+.destinations-section .destination-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(18px,3vw,42px);max-width:1050px;margin-inline:auto}
+.destinations-section .destination-card{background:transparent;border:0;box-shadow:none;overflow:visible;text-align:center}
+.destinations-section .destination-card:hover{transform:translateY(-5px);box-shadow:none}
+.destinations-section .destination-photo-wrap{width:clamp(150px,18vw,220px);height:auto;aspect-ratio:1;border-radius:50%;margin:0 auto 18px;overflow:hidden;box-shadow:0 14px 35px rgba(23,59,61,.12)}
+.destinations-section .destination-tag{top:auto;left:50%;bottom:12px;transform:translateX(-50%);white-space:nowrap}
+.destinations-section .destination-card-body{padding:0 8px}
+.destinations-section .destination-card h3{font-size:1.35rem}
+.destinations-section .destination-card p{min-height:0;max-width:245px;margin:0 auto 12px}
+.inspiration-actions{display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap}
+.inspiration-actions .button{font-size:.82rem;padding:12px 19px}
+@media(max-width:760px){.destinations-section .destination-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}.destinations-section .destination-photo-wrap{width:min(38vw,190px)}}
+
+/* Clickable circular destination inspiration cards */
+.destination-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(16px,3vw,34px);align-items:start}
+.destination-orbit-card{position:relative;display:block;aspect-ratio:1/1;border-radius:50%;overflow:hidden;background:#dcebe7;isolation:isolate;box-shadow:0 14px 34px rgba(21,67,71,.12);transition:transform .25s,box-shadow .25s}
+.destination-orbit-card:hover,.destination-orbit-card:focus-visible{transform:translateY(-7px) scale(1.025);box-shadow:0 20px 42px rgba(21,67,71,.2);outline:3px solid #a9ded4;outline-offset:4px}
+.destination-orbit-image,.destination-orbit-shade{position:absolute;inset:0;width:100%;height:100%}.destination-orbit-image{object-fit:cover;transition:transform .5s}.destination-orbit-card:hover .destination-orbit-image{transform:scale(1.09)}
+.destination-orbit-shade{background:linear-gradient(0deg,rgba(8,35,39,.76),rgba(8,35,39,.02) 75%);z-index:1}
+.destination-orbit-label{position:absolute;z-index:2;left:12%;right:12%;bottom:17%;text-align:center;color:white;text-shadow:0 2px 12px rgba(0,0,0,.35)}.destination-orbit-label strong,.destination-orbit-label small{display:block}.destination-orbit-label strong{font:800 clamp(1rem,2vw,1.55rem)/1.15 Manrope,sans-serif;letter-spacing:-.04em}.destination-orbit-label small{font-size:.72rem;opacity:.9;margin-top:5px}
+.destination-orbit-arrow{position:absolute;z-index:2;right:13%;top:13%;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#173b3d;font-weight:800}
+.inspiration-actions{display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap}
+@media(max-width:850px){.destination-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:650px;margin:auto;gap:22px}.destination-orbit-card{width:100%}}
+@media(max-width:430px){.destination-grid{gap:13px}.destination-orbit-label strong{font-size:1rem}.destination-orbit-label small{font-size:.62rem}.destination-orbit-arrow{width:28px;height:28px;right:10%;top:10%}}
+
+
+/* Keep traveller interests and trip components beside the traveller selector. */
+.trip-form>.preference-dropdown{grid-column:span 1;align-self:start;min-width:0;border:1px solid #dbe6e2;border-radius:9px;background:#fbfdfc;overflow:visible}
+.trip-form>.preference-dropdown>summary{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:43px;padding:9px 10px;cursor:pointer;list-style:none;color:#31565b;font-size:.72rem;font-weight:800}
+.trip-form>.preference-dropdown>summary::-webkit-details-marker{display:none}
+.trip-form>.preference-dropdown>summary:after{content:"＋";font-size:.9rem;color:var(--teal-dark);flex:0 0 auto}
+.trip-form>.preference-dropdown[open]>summary:after{content:"−"}
+.trip-form>.preference-dropdown>summary small{font-size:.58rem;font-weight:600;color:#879894;text-align:right}
+.trip-form>.interest-options[open],.trip-form>.component-options[open]{grid-column:span 2}
+.trip-form>.interest-options .traveller-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:11px;border:0;border-top:1px solid #e5eeea;border-radius:0;background:transparent}
+.trip-form>.interest-options .traveller-picker label{font-size:.68rem;min-width:0}
+.trip-form>.component-options .component-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0;padding:11px;border-top:1px solid #e5eeea}
+.trip-form>.component-options .component-picker legend,.trip-form>.component-options .component-estimate,.trip-form>.component-options .component-disclaimer{grid-column:1/-1}
+@media(max-width:800px){.trip-form>.preference-dropdown>summary{padding:8px}.trip-form>.preference-dropdown>summary small{font-size:.54rem}}
+@media(max-width:560px){.trip-form>.preference-dropdown{grid-column:span 1}.trip-form>.preference-dropdown[open]{grid-column:1/-1}.trip-form>.preference-dropdown>summary{font-size:.68rem}.trip-form>.interest-options .traveller-picker{grid-template-columns:1fr 1fr}}
+
+/* Traveller-fit labels and optional itinerary filters. */
+.traveller-filter-dropdown .traveller-filter-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0;padding:12px;border-top:1px solid #e5eeea}
+.traveller-filter-picker legend,.traveller-filter-picker p{grid-column:1/-1;color:#718783;font-size:.68rem}
+.traveller-filter-picker label{display:flex;align-items:center;gap:7px;font-size:.72rem;color:#31565b}
+.traveller-fit-tags{display:inline-flex;gap:5px;flex-wrap:wrap;margin-left:3px}
+.traveller-fit-tag{display:inline-flex;align-items:center;border:1px solid #d8e8e1;border-radius:999px;padding:3px 7px;background:#f2f8f4;color:#456c5c;font-size:.58rem;font-weight:700;white-space:nowrap}
+@media(max-width:560px){.traveller-filter-dropdown .traveller-filter-picker{grid-template-columns:1fr 1fr}}

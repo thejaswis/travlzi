@@ -37,12 +37,12 @@
     $("auth-view").hidden = false;
     $("profile-view").hidden = true;
     $("verify-start").hidden = id === "verify-form" || id === "reset-form";
-    document.querySelectorAll(".account-tabs button").forEach(button => {
-      const active = (id === "signup-form" && button.dataset.mode === "signup") ||
-        (id === "signin-form" && button.dataset.mode === "signin");
-      button.classList.toggle("active", active);
-      button.setAttribute("aria-selected", String(active));
-    });
+    const switcher = $("account-mode-toggle");
+    if (switcher) {
+      const simpleMode = id === "signup-form" || id === "signin-form";
+      switcher.hidden = !simpleMode;
+      switcher.textContent = id === "signin-form" ? "New to Travlzi? Create an account" : "Already have an account? Sign in";
+    }
   }
   async function cognito(target, payload) {
     const response = await fetch("https://cognito-idp." + REGION + ".amazonaws.com/", {
@@ -105,6 +105,7 @@
     status("");
     loadProfile();
     loadTrips();
+    window.dispatchEvent(new CustomEvent("travlzi:auth-changed"));
   }
   async function loadProfile() {
     try {
@@ -144,11 +145,10 @@
     } catch (error) { status(error.message, true); }
   }
 
-  document.querySelectorAll(".account-tabs button").forEach(button => {
-    button.addEventListener("click", () => {
-      showForm(button.dataset.mode === "signup" ? "signup-form" : "signin-form");
-      status("");
-    });
+  $("account-mode-toggle").addEventListener("click", () => {
+    const showingSignIn = !$("signin-form").hidden;
+    showForm(showingSignIn ? "signup-form" : "signin-form");
+    status("");
   });
   bindSubmit("signup-form", async event => {
     event.preventDefault();
@@ -258,6 +258,7 @@
     try {
       await api("/api/profile", "PUT", { displayName: event.currentTarget.elements.displayName.value });
       status("Profile saved.");
+      window.dispatchEvent(new CustomEvent("travlzi:auth-changed"));
     } catch (error) { status(error.message, true); }
   });
   bindSubmit("save-trip-form", async event => {
@@ -277,10 +278,17 @@
   $("refresh-trips").addEventListener("click", loadTrips);
   $("signout-button").addEventListener("click", () => {
     clearSession();
+    window.dispatchEvent(new CustomEvent("travlzi:auth-changed",{detail:{signedOut:true}}));
     showForm("signin-form");
     status("You have signed out.");
   });
 
+  window.addEventListener("travlzi:auth-changed", event => {
+    if (event.detail?.signedOut) {
+      showForm("signin-form");
+      status("You have signed out.");
+    }
+  });
   if (!configured) status("Account service will be available after the AWS stack is deployed.");
   if (accessToken() && configured) showProfile();
   else showForm("signup-form");

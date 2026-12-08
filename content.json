@@ -1,12 +1,12 @@
 {
-  "heroTitle": "Travel that feels like you.",
-  "heroSubtitle": "Thoughtfully planned journeys, shaped around your kind of adventure — with real-world tips and better-value finds.",
-  "heroImage": "images/inverness-cover.webp",
+  "heroTitle": "Your kind of trip. More time to enjoy it.",
+  "heroSubtitle": "Tell us where you’re going, who’s coming, what you love and your budget. Travlzi shapes it into a flexible day-by-day itinerary you can make your own.",
+  "heroImage": "https://images.unsplash.com/photo-1500530850857-b586d89ba3ee?auto=format&fit=crop&w=2200&q=85",
   "approachImage": "images/inverness-cover.webp",
   "founderName": "Thejaswi",
   "founderBio": "I believe the best journeys feel personal. Travlzi brings together destination know-how, thoughtful planning, and little details that turn a holiday into your story.",
   "whatsappNumber": "918147728538",
-  "email": "",
+  "email": "supporttravlzi@amazon.com",
   "destinations": [
     {
       "name": "Kerala",
@@ -21,6 +21,14 @@
       "tag": "Island energy",
       "description": "Waterfalls, green rice terraces, beach sunsets, and hidden local gems.",
       "image": "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=900&q=85"
+    },
+    {
+      "name": "Tokyo",
+      "country": "Japan",
+      "tag": "City lights & culture",
+      "description": "Neon-lit neighbourhoods, peaceful gardens, tiny ramen counters and a city that never runs out of surprises.",
+      "image": "https://images.unsplash.com/photo-1540959733332-eab4deaea20e?auto=format&fit=crop&w=1000&q=85",
+      "detailsUrl": "destination.html?destination=tokyo"
     },
     {
       "name": "Kyoto",
