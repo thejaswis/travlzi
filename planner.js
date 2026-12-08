@@ -1587,7 +1587,7 @@
     const travellers=Number(state.trip.travellers)||1;
     const groupComponents=estimate.groupComponents||{};
     const rows=[
-      {key:"flight",label:"Return flights",range:estimate.flightsReturnPerPerson,groupRange:groupComponents.flightsReturn,note:"Broad return-economy estimate · "+(state.trip.origin||"major Indian gateway")+" · not a live route fare",included:selected.flight!==false},
+      {key:"flight",label:"Return flights",range:estimate.flightsReturnPerPerson,groupRange:groupComponents.flightsReturn,note:"Broad return-economy planning range · entered origin: "+(state.trip.origin||"major Indian gateway")+" (not route-specific)",included:selected.flight!==false},
       {key:"hotel",label:"Hotel accommodation",range:estimate.hotelPerPersonForTrip,groupRange:groupComponents.accommodation,note:estimate.roomsNeeded+" room"+(estimate.roomsNeeded===1?"":"s")+" for "+travellers+" traveller"+(travellers===1?"":"s")+" · "+estimate.nights+" nights · "+money(estimate.hotelPerRoomPerNight.min)+"–"+money(estimate.hotelPerRoomPerNight.max)+" per room/night",included:selected.hotel!==false},
       {key:"activities",label:"Activities & experiences",range:estimate.activitiesPerPersonForTrip,groupRange:groupComponents.activities,note:estimate.days+" days · per person",included:selected.activities!==false},
       {key:"meals",label:"Meals",range:estimate.mealsPerPersonForTrip,groupRange:groupComponents.meals,note:"Estimated food allowance",included:true},
@@ -1680,7 +1680,7 @@
         state.activityBudgetPerPerson=selected.activities===false?0:Math.max(0,(Number(state.trip.budget)||0)*(selected.flight!==false&&selected.hotel!==false?0.35:(selected.flight!==false||selected.hotel!==false?0.5:0.7)));
       }
       syncComponentEstimate();
-      if(rebuildItinerary&&(!state.minimumRequiredPerPerson||Number(state.trip.budget)>=state.minimumRequiredPerPerson)){
+      if(rebuildItinerary&&(state.minimumRequiredPerPerson!==null?Number(state.trip.budget)>=state.minimumRequiredPerPerson:!tripKey(state.trip.destination))){
         state.trip.days=buildDays(state.trip);
         state.trip.ideas=[];
         render();save(true);
@@ -1694,7 +1694,7 @@
       const selected=state.trip.selectedComponents||{flight:true,hotel:true,activities:true};
       state.activityBudgetPerPerson=selected.activities===false?0:Math.max(0,(Number(state.trip.budget)||0)*(selected.flight!==false&&selected.hotel!==false?0.35:(selected.flight!==false||selected.hotel!==false?0.5:0.7)));
       syncComponentEstimate();
-      if(rebuildItinerary){
+      if(rebuildItinerary&&!tripKey(state.trip.destination)){
         state.trip.days=buildDays(state.trip);
         state.trip.ideas=[];
         render();save(true);
@@ -1706,7 +1706,7 @@
   function syncCurrencyLabels(){
     const requested=state.trip?.currency||"INR";
     const code=state.currencyRates?.[requested]?requested:"INR";
-    $("budget-min-input-label").textContent=(state.minimumRequiredPerPerson===null?"Your minimum budget (":"Estimated minimum required (")+code+")";
+    $("budget-min-input-label").textContent=(state.minimumRequiredPerPerson===null?"Your minimum budget (":"Estimated minimum required per person (")+code+")";
     $("budget-max-input-label").textContent="Maximum budget per person ("+code+")";
     $("activity-cost-label").textContent=t("estimatedCost")+" ("+code+")";
     if($("expense-amount-label"))$("expense-amount-label").textContent=t("expenseAmount")+" ("+code+")";
@@ -2520,6 +2520,10 @@
     if(!updateTripFromForm())return;
     const maxBudgetInr=toINR(Number($("budget-max").value)||0);
     const minimumRequired=Number(state.minimumRequiredPerPerson)||0;
+    if(!minimumRequired&&tripKey(state.trip.destination)){
+      toast("We could not calculate this destination’s minimum trip cost. Please try again before building the itinerary.");
+      return;
+    }
     if(minimumRequired>0&&maxBudgetInr<minimumRequired){
       toast("This trip needs at least "+money(minimumRequired)+" per person for the selected travel, stay and essentials. Increase your maximum budget or change the trip details.");
       $("budget-max").focus();
