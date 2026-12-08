@@ -279,3 +279,48 @@
  .difference-proof-grid span{font-size:.58rem}
 }
 @media(prefers-reduced-motion:reduce){.hero-journey-card{animation:none}}
+
+
+/* Travlzi at the centre: a slow, calm orbit of the product's real features */
+.hero-static-banner .hero-content{width:43%;max-width:600px;margin-left:clamp(28px,7vw,104px);padding-right:18px}
+.hero-orbit-experience{position:absolute;z-index:3;right:clamp(22px,5vw,78px);top:50%;transform:translateY(-50%);width:min(48vw,590px);aspect-ratio:1;display:grid;place-items:center;color:#173d3b}
+.orbit-halo{position:absolute;border:1px solid rgba(230,250,241,.5);border-radius:50%;pointer-events:none}
+.orbit-halo-one{width:70%;height:70%;box-shadow:0 0 0 14px rgba(255,255,255,.035),0 0 50px rgba(215,247,234,.12)}
+.orbit-halo-two{width:91%;height:91%;border-style:dashed;border-color:rgba(232,249,241,.34)}
+.orbit-track{position:absolute;width:100%;height:100%;animation:travlzi-orbit 72s linear infinite}
+.orbit-feature{position:absolute;display:flex;align-items:center;gap:10px;min-width:158px;padding:10px 13px;border:1px solid rgba(255,255,255,.8);border-radius:15px;background:rgba(250,254,251,.96);box-shadow:0 12px 32px rgba(9,35,32,.16);animation:travlzi-counter-orbit 72s linear infinite;backdrop-filter:blur(8px)}
+.orbit-feature:nth-child(1){left:50%;top:0;transform:translate(-50%,-15%)}
+.orbit-feature:nth-child(2){right:-1%;top:27%;transform:translate(5%,-50%)}
+.orbit-feature:nth-child(3){right:8%;bottom:4%;transform:translate(5%,0)}
+.orbit-feature:nth-child(4){left:8%;bottom:4%;transform:translate(-5%,0)}
+.orbit-feature:nth-child(5){left:-1%;top:27%;transform:translate(-5%,-50%)}
+.orbit-icon{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:#e4f3eb;color:#247d70;font-size:1.12rem;font-weight:700}
+.orbit-feature strong,.orbit-feature small{display:block;white-space:nowrap}
+.orbit-feature strong{font:700 .78rem var(--font-head);color:#1a4944}
+.orbit-feature small{margin-top:2px;font-size:.62rem;color:#6b827b}
+.orbit-centre{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;width:36%;aspect-ratio:1;border:1px solid rgba(255,255,255,.85);border-radius:50%;background:radial-gradient(circle at 36% 25%,#ffffff 0%,#eff9f3 58%,#dcefe6 100%);box-shadow:0 18px 55px rgba(8,37,34,.22),inset 0 0 0 8px rgba(255,255,255,.48);text-align:center}
+.orbit-centre-spark{font-size:1rem;color:#bd8952;margin-bottom:2px}
+.orbit-centre strong{font:700 clamp(1.8rem,3.2vw,2.8rem)/1 var(--font-head);letter-spacing:-.08em;color:#164e48}
+.orbit-centre-rule{width:35px;height:1px;background:#a9cfc0;margin:10px 0 8px}
+.orbit-centre small{font-size:.52rem;line-height:1.55;letter-spacing:.17em;font-weight:800;color:#55766e}
+.orbit-caption{position:absolute;bottom:1%;margin:0;color:rgba(255,255,255,.85);font-size:.55rem;letter-spacing:.19em;font-weight:800;text-align:center}
+@keyframes travlzi-orbit{to{transform:rotate(360deg)}}
+@keyframes travlzi-counter-orbit{to{transform:rotate(-360deg)}}
+@media(max-width:1050px){
+ .hero-orbit-experience{right:1%;width:51vw}
+ .orbit-feature{min-width:142px;padding:8px 10px;gap:7px}
+ .orbit-feature small{font-size:.57rem}
+ .orbit-icon{width:30px;height:30px;flex-basis:30px}
+}
+@media(max-width:760px){
+ .hero-static-banner{height:auto;min-height:0;max-height:none;display:flex;flex-direction:column;align-items:stretch;padding:35px 18px 38px;gap:20px}
+ .hero-orbit-experience{position:relative;inset:auto;transform:none;order:0;width:min(100%,470px);margin:0 auto;aspect-ratio:1}
+ .hero-static-banner .hero-content{order:1;width:auto;max-width:620px;margin:0;padding:0 4px 8px;align-self:stretch}
+ .orbit-feature{min-width:137px;padding:8px 9px}
+ .orbit-feature strong{font-size:.7rem}
+ .orbit-feature small{font-size:.55rem}
+ .orbit-caption{bottom:0;font-size:.48rem}
+}
+@media(prefers-reduced-motion:reduce){
+ .orbit-track,.orbit-feature{animation:none}
+}
