@@ -324,3 +324,9 @@
 @media(prefers-reduced-motion:reduce){
  .orbit-track,.orbit-feature{animation:none}
 }
+
+/* Orbit cards stay upright while their positions travel around the centre */
+.orbit-feature{animation:none;transform-origin:center}
+.orbit-feature-inner{display:flex;align-items:center;gap:10px;animation:travlzi-counter-orbit 72s linear infinite}
+@media(max-width:1050px){.orbit-feature-inner{gap:7px}}
+@media(prefers-reduced-motion:reduce){.orbit-feature-inner{animation:none}}
