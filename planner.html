@@ -93,6 +93,12 @@
       <div class="toolbar-actions"><button class="button button-soft" id="add-activity-button" type="button"><span data-i18n="addActivity">＋ Add activity</span></button><div class="export-feature"><div class="export-feature-copy"><span class="export-feature-kicker">TAKE YOUR TRIP WITH YOU</span><span class="export-feature-note">One-time fee · PDF download</span></div><button class="button export-feature-button" id="export-button" type="button"><span>↓ Export PDF · ₹299</span></button><span class="export-feature-status">Secure checkout coming soon</span></div></div>
     </section>
 
+    <section class="trip-cost-overview" aria-label="Whole-trip estimated costs">
+<section class="trip-cost-estimate" id="trip-cost-estimate" aria-live="polite"><h3>Indicative whole-trip estimate</h3><p class="trip-cost-muted">Build your trip to estimate flights, shared-room stays, activities, meals and local transport.</p></section>
+<p class="budget-fit-status" id="budget-fit-status" role="status" aria-live="polite">Build your itinerary to check how the activities fit your budget range.</p>
+
+    </section>
+
     <section class="itinerary-refresh-bar" aria-label="Itinerary options"><div><strong>Make this trip yours</strong><span>Refresh the plan around your traveller type and interests. Your saved preferences stay with this trip.</span></div><div class="itinerary-refresh-actions"><button class="button button-soft" id="regenerate-trip" type="button">↻ Regenerate trip</button><button class="button button-primary" id="surprise-trip" type="button">✦ Surprise me</button></div></section>
     <section class="stats-row" aria-label="Trip summary">
       <article class="stat-card"><span class="stat-icon">◷</span><div><strong id="stat-days">3 days</strong><small data-i18n="tripDuration">Trip duration</small></div></article>
@@ -139,8 +145,6 @@
           <div class="budget-metrics"><div><span data-i18n="plannedPerPerson">Planned per person</span><strong id="budget-planned">₹0</strong></div><div><span data-i18n="leftPerPerson">Left per person</span><strong id="budget-remaining">₹25,000</strong></div><div><span data-i18n="dailyAllowance">Daily allowance</span><strong id="budget-daily">₹8,333</strong></div></div>
           <div class="budget-category-list" id="budget-category-list"></div>
           <p class="budget-note" data-i18n="budgetNote">The whole-trip estimate can include flights, accommodation, activities, meals, local transport and a flexibility buffer. All amounts are indicative.</p>
-          <section class="trip-cost-estimate" id="trip-cost-estimate" aria-live="polite"><h3>Indicative whole-trip estimate</h3><p class="trip-cost-muted">Build your trip to estimate flights, shared-room stays, activities, meals and local transport.</p></section>
-          <p class="budget-fit-status" id="budget-fit-status" role="status" aria-live="polite">Build your itinerary to check how the activities fit your budget range.</p>
           <p class="currency-note" id="currency-rate-note">Amounts are shown in INR.</p>
           <a class="rate-source" href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a>
         </section>
