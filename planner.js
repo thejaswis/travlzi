@@ -1574,31 +1574,32 @@
     container.replaceChildren();
     const estimate=state.pricingEstimate?.tripEstimate;
     if(state.pricingLoading){
-      const note=document.createElement("p");note.className="itinerary-travel-costs-note";note.textContent="Calculating estimated flight and accommodation costs…";container.append(note);return;
+      const note=document.createElement("p");note.className="itinerary-travel-costs-note";note.textContent="Calculating flight and hotel prices…";container.append(note);return;
     }
     if(!estimate){
-      const note=document.createElement("p");note.className="itinerary-travel-costs-note";note.textContent="Flight and accommodation estimates are not available yet.";container.append(note);return;
+      const note=document.createElement("p");note.className="itinerary-travel-costs-note";note.textContent="Flight and hotel prices will appear here when an estimate is available.";container.append(note);return;
     }
     const group=estimate.groupComponents||{};
-    const makeItem=(title,range,groupRange,note)=>{
-      const card=document.createElement("div");card.className="itinerary-travel-cost-item";
-      const label=document.createElement("strong");label.textContent=title;
-      const amount=document.createElement("span");amount.textContent=money(range?.min)+"–"+money(range?.max)+" per person";
-      const groupAmount=document.createElement("small");
-      const people=Number(estimate.travellers)||Number(state.trip.travellers)||1;
-      const total=groupRange||{min:(Number(range?.min)||0)*people,max:(Number(range?.max)||0)*people};
-      groupAmount.textContent="Group: "+money(total.min)+"–"+money(total.max)+(note?" · "+note:"");
-      card.append(label,amount,groupAmount);return card;
-    };
+    const people=Number(estimate.travellers)||Number(state.trip.travellers)||1;
+    const rangeText=range=>money(range?.min)+"–"+money(range?.max);
+    const groupText=(range,perPerson)=>rangeText(range||{min:(Number(perPerson?.min)||0)*people,max:(Number(perPerson?.max)||0)*people});
     const heading=document.createElement("div");heading.className="itinerary-travel-costs-heading";
-    const title=document.createElement("strong");title.textContent="Travel costs included in your plan";
-    const note=document.createElement("small");note.textContent="Indicative estimates · no extra forms";
+    const title=document.createElement("strong");title.textContent="Flight & hotel prices";
+    const note=document.createElement("small");note.textContent="Automatic estimates for this trip";
     heading.append(title,note);
     const cards=document.createElement("div");cards.className="itinerary-travel-cost-grid";
-    cards.append(
-      makeItem("✈ Return flights",estimate.flightsReturnPerPerson,group.flightsReturn,"broad gateway estimate"),
-      makeItem("⌂ Accommodation",estimate.hotelPerPersonForTrip,group.accommodation,(estimate.nights||0)+" nights · "+(estimate.roomsNeeded||1)+" room"+(estimate.roomsNeeded===1?"":"s"))
-    );
+    const flight=document.createElement("div");flight.className="itinerary-travel-cost-item";
+    const flightLabel=document.createElement("strong");flightLabel.textContent="✈ Return flight · per person";
+    const flightAmount=document.createElement("span");flightAmount.textContent=rangeText(estimate.flightsReturnPerPerson);
+    const flightGroup=document.createElement("small");flightGroup.textContent="Group total: "+groupText(group.flightsReturn,estimate.flightsReturnPerPerson);
+    flight.append(flightLabel,flightAmount,flightGroup);
+    const hotel=document.createElement("div");hotel.className="itinerary-travel-cost-item";
+    const hotelLabel=document.createElement("strong");hotelLabel.textContent="⌂ Hotel · per room / night";
+    const hotelAmount=document.createElement("span");hotelAmount.textContent=rangeText(estimate.hotelPerRoomPerNight);
+    const hotelStay=document.createElement("small");hotelStay.textContent="Stay total: "+rangeText(estimate.hotelPerPersonForTrip)+" per person · "+groupText(group.accommodation,estimate.hotelPerPersonForTrip)+" for the group";
+    const hotelMeta=document.createElement("small");hotelMeta.textContent=(estimate.nights||0)+" nights · "+(estimate.roomsNeeded||1)+" room"+(estimate.roomsNeeded===1?"":"s");
+    hotel.append(hotelLabel,hotelAmount,hotelStay,hotelMeta);
+    cards.append(flight,hotel);
     container.append(heading,cards);
   }
   function renderTripCostEstimate(){
