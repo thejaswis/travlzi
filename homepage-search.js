@@ -45,12 +45,14 @@
     syncParty();
   });
   syncParty();
-  document.addEventListener("click",event=>{
+  // Open the browser date picker from anywhere inside the date field.
+  // pointerdown preserves the user's activation so showPicker() is allowed.
+  document.addEventListener("pointerdown",event=>{
     const field=event.target.closest(".home-search-field");
     const dateInput=event.target.matches('input[type="date"]')?event.target:field?.querySelector('input[type="date"]');
     if(!dateInput)return;
-    event.preventDefault();try{if(typeof dateInput.showPicker==="function")dateInput.showPicker();else dateInput.focus();}catch(error){dateInput.focus();}
-  });
+    try{if(typeof dateInput.showPicker==="function")dateInput.showPicker();else dateInput.focus();}catch(error){dateInput.focus();}
+  },true);
   document.addEventListener("click",event=>{if(!guestDetails.contains(event.target))guestDetails.open=false;});
   document.addEventListener("keydown",event=>{if(event.key==="Escape")guestDetails.open=false;});
 })()
