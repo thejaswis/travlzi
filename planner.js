@@ -1808,7 +1808,8 @@
     const safeAdults=Math.max(1,Math.min(9,Math.round(Number(adults)||1))),safeAges=normaliseChildAges(ages);
     $('adults').value=String(safeAdults);$('child-ages').value=safeAges.join(',');$('travellers').value=String(safeAdults+safeAges.length);
     $('planner-adults-count').textContent=String(safeAdults);$('planner-children-count').textContent=String(safeAges.length);
-    $('party-total').textContent=(safeAdults+safeAges.length)+' traveller'+(safeAdults+safeAges.length===1?'':'s');
+    const partySummary=safeAdults+' adult'+(safeAdults===1?'':'s')+(safeAges.length?' · '+safeAges.length+' child'+(safeAges.length===1?'':'ren'):'');
+    $('party-picker-summary').textContent=partySummary;
     $('planner-child-age-fields').innerHTML=safeAges.map((age,index)=>'<label class="planner-child-age"><span>Child '+(index+1)+' age</span><select data-planner-child-age="'+index+'" aria-label="Child '+(index+1)+' age">'+partyAgeOptions(age)+'</select></label>').join('');
     document.querySelectorAll('[data-planner-adjust]').forEach(button=>{const kind=button.dataset.plannerAdjust,step=Number(button.dataset.step);button.disabled=kind==='adults'?(safeAdults+step<1||safeAdults+safeAges.length+step>12):(safeAges.length+step<0||safeAges.length+step>8||safeAdults+safeAges.length+step>12);});
   }
