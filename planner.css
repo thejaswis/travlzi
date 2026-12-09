@@ -878,3 +878,83 @@
 .itinerary-trip-grand-total>strong{font:800 1.55rem var(--font-head);color:#174d43}
 .itinerary-trip-grand-total>small{font-size:.7rem;color:#657d72}
 @media(max-width:620px){.itinerary-trip-cost-breakdown{grid-template-columns:1fr}}
+
+
+/* Travlzi dropdown polish — keep popovers compact and visually consistent. */
+.trip-form{position:relative;isolation:isolate}
+#planner-party-picker,
+.trip-form>.advanced-preferences{position:relative;align-self:start;overflow:visible}
+#planner-party-picker[open],
+.trip-form>.advanced-preferences[open]{z-index:120}
+#planner-party-picker>.party-picker-trigger,
+.trip-form>.advanced-preferences>summary.advanced-preferences-trigger{
+  min-height:46px;height:46px;padding:0 15px;border:1px solid #dce7e2;
+  border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(20,55,54,.025);
+  transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
+}
+#planner-party-picker>.party-picker-trigger:hover,
+.trip-form>.advanced-preferences>summary.advanced-preferences-trigger:hover{
+  border-color:#a9cec2;background:#fcfefd;box-shadow:0 3px 12px rgba(20,55,54,.055);
+}
+#planner-party-picker[open]>.party-picker-trigger,
+.trip-form>.advanced-preferences[open]>summary.advanced-preferences-trigger{
+  border-color:#9fc8b9;background:#fbfefc;box-shadow:0 0 0 3px rgba(8,127,140,.07);
+}
+#planner-party-picker>.party-picker-panel{
+  position:absolute;top:calc(100% + 8px);left:0;z-index:130;
+  display:grid;width:min(340px,calc(100vw - 36px));max-height:min(65vh,390px);
+  overflow:auto;gap:10px;margin:0;padding:14px;
+  border:1px solid #dce8e2;border-radius:13px;background:#fff;
+  box-shadow:0 18px 42px rgba(20,55,54,.16);
+}
+#planner-party-picker .party-picker-panel-heading strong{font-size:.84rem}
+#planner-party-picker .party-picker-panel-heading small{font-size:.67rem;line-height:1.45}
+#planner-party-picker .party-picker-counters{display:grid;grid-template-columns:1fr;gap:8px}
+#planner-party-picker .party-counter{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-width:0;padding:10px 11px;border:1px solid #e8efeb;border-radius:10px;background:#fbfdfc;
+}
+#planner-party-picker .party-counter strong{font-size:.76rem}
+#planner-party-picker .party-counter small{font-size:.62rem}
+#planner-party-picker .guest-stepper{
+  display:inline-flex;align-items:center;gap:9px;padding:3px;
+  border:1px solid #e2ebe6;border-radius:999px;background:#fff;
+}
+#planner-party-picker .guest-stepper button{
+  display:grid;place-items:center;width:27px;height:27px;min-width:27px;padding:0;
+  border:0!important;border-radius:50%!important;background:#eaf5ef!important;
+  color:#236b57!important;font:700 .95rem/1 var(--font-body)!important;
+  box-shadow:none!important;transition:background .15s ease,transform .15s ease;
+}
+#planner-party-picker .guest-stepper button:hover{background:#d8eee3!important;transform:scale(1.04)}
+#planner-party-picker .guest-stepper output{min-width:14px;color:#244b45;font-size:.78rem;font-weight:800;text-align:center}
+#planner-party-picker .planner-child-ages{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+#planner-party-picker .planner-child-age select{
+  min-height:38px;border:1px solid #dce8e2;border-radius:8px;background:#fbfdfc;
+}
+#planner-party-picker .party-picker-note{margin:0;font-size:.63rem;line-height:1.45}
+.trip-form>.advanced-preferences>.advanced-preferences-grid{
+  position:absolute;top:calc(100% + 8px);left:0;z-index:130;
+  display:none;grid-template-columns:1fr;width:min(440px,calc(100vw - 36px));
+  max-height:min(72vh,520px);overflow:auto;margin:0;padding:13px;gap:10px;
+  border:1px solid #dce8e2;border-radius:13px;background:#fff;
+  box-shadow:0 18px 42px rgba(20,55,54,.16);
+}
+.trip-form>.advanced-preferences[open]>.advanced-preferences-grid{display:grid}
+.trip-form>.advanced-preferences .advanced-preference-group{
+  padding:12px;border:1px solid #e8efeb;border-radius:10px;background:#fbfdfc;
+}
+.trip-form>.advanced-preferences .advanced-group-heading{margin-bottom:9px}
+.trip-form>.advanced-preferences .advanced-group-heading h3{font-size:.8rem}
+.trip-form>.advanced-preferences .advanced-group-heading p{font-size:.62rem}
+.trip-form>.advanced-preferences .field select,
+.trip-form>.advanced-preferences .field input{
+  min-height:40px;border-radius:9px;background:#fff;
+}
+@media(max-width:560px){
+  #planner-party-picker>.party-picker-panel,
+  .trip-form>.advanced-preferences>.advanced-preferences-grid{
+    left:0;width:min(360px,calc(100vw - 36px));max-height:68vh;
+  }
+  #planner-party-picker .party-counter{padding:9px}
+}
