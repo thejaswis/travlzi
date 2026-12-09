@@ -63,23 +63,41 @@ if(token()){
 }
 document.addEventListener("click",e=>{const wrap=e.target.closest(".travlzi-auth-slot");if(!wrap)slot.querySelector(".travlzi-profile-menu")?.setAttribute("hidden","");});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){const m=slot.querySelector(".travlzi-profile-menu");if(m)m.hidden=true;slot.querySelector(".travlzi-profile-button")?.setAttribute("aria-expanded","false");}});
-function closeNavigation(){
- nav.classList.remove("open");
- menuToggle?.setAttribute("aria-expanded","false");
- menuToggle?.setAttribute("aria-label","Open navigation");
+const mobileNavigation=()=>window.matchMedia("(max-width: 900px)").matches;
+function setNavigation(open,{restoreFocus=false}={}){
+ const isOpen=Boolean(open)&&mobileNavigation();
+ nav.classList.toggle("open",isOpen);
+ nav.hidden=mobileNavigation()&&!isOpen;
+ if(!mobileNavigation())nav.hidden=false;
+ menuToggle?.setAttribute("aria-expanded",String(isOpen));
+ menuToggle?.setAttribute("aria-label",isOpen?"Close navigation":"Open navigation");
+ if(menuToggle)menuToggle.textContent=isOpen?"×":"☰";
+ if(restoreFocus)menuToggle?.focus();
 }
-menuToggle?.addEventListener("click",()=>{
- const open=nav.classList.toggle("open");
- menuToggle.setAttribute("aria-expanded",String(open));
- menuToggle.setAttribute("aria-label",open?"Close navigation":"Open navigation");
-});
+function closeNavigation(options){
+ setNavigation(false,options);
+}
+if(menuToggle){
+ menuToggle.setAttribute("aria-controls","travlzi-main-navigation");
+ nav.id=nav.id||"travlzi-main-navigation";
+ setNavigation(false);
+ menuToggle.addEventListener("click",()=>{
+  setNavigation(nav.hidden||!nav.classList.contains("open"));
+ });
+}
 nav.addEventListener("click",event=>{
  if(event.target.closest("a"))closeNavigation();
 });
-document.addEventListener("click",event=>{
+document.addEventListener("pointerdown",event=>{
  if(!nav.contains(event.target)&&!menuToggle?.contains(event.target))closeNavigation();
 });
-window.addEventListener("resize",()=>{if(window.innerWidth>900)closeNavigation();});
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape"&&nav.classList.contains("open"))closeNavigation({restoreFocus:true});
+});
+window.addEventListener("resize",()=>{
+ if(!mobileNavigation())setNavigation(false);
+ else if(!nav.classList.contains("open"))setNavigation(false);
+});
 window.addEventListener("travlzi:auth-changed",()=>{
  const fallback=claims().name||claims().email?.split("@")[0]||"My profile";
  render(fallback);
