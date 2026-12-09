@@ -1162,3 +1162,79 @@
     grid-column: 1 / -1 !important;
   }
 }
+
+
+/* Compact destination context when arriving from Explore.
+   Keep the destination cue, but let the trip form stay near the top. */
+.destination-story {
+  grid-template-columns: 190px minmax(0,1fr);
+  min-height: 132px;
+  height: 132px;
+  margin: 0 0 22px;
+  border-radius: 16px;
+  box-shadow: 0 6px 20px rgba(18,52,59,.045);
+}
+.destination-story-image-wrap,
+.destination-story-image-wrap img {
+  min-height: 132px;
+  height: 132px;
+}
+.destination-story-image-wrap:after {
+  background: linear-gradient(90deg,transparent 55%,rgba(234,244,241,.2));
+}
+.destination-story-copy {
+  align-self: center;
+  min-width: 0;
+  padding: 14px 24px;
+}
+.destination-story-copy .eyebrow {
+  margin: 0 0 5px;
+  font-size: .58rem;
+  letter-spacing: .14em;
+}
+.destination-story-copy h1 {
+  margin: 0 0 5px;
+  font-size: clamp(1.45rem,2.5vw,2.1rem);
+  line-height: 1.05;
+  letter-spacing: -.055em;
+}
+.destination-story-copy>p:not(.eyebrow) {
+  max-width: 760px;
+  margin: 0;
+  font-size: .76rem;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.destination-story-fact { display: none !important; }
+.destination-story-back {
+  margin-top: 5px;
+  font-size: .66rem;
+}
+@media(max-width:760px) {
+  .destination-story {
+    grid-template-columns: 104px minmax(0,1fr);
+    min-height: 116px;
+    height: auto;
+    margin-bottom: 18px;
+  }
+  .destination-story-image-wrap,
+  .destination-story-image-wrap img {
+    min-height: 116px;
+    height: 100%;
+  }
+  .destination-story-copy { padding: 12px 14px; }
+  .destination-story-copy h1 { font-size: 1.45rem; }
+  .destination-story-copy>p:not(.eyebrow) {
+    font-size: .68rem;
+    -webkit-line-clamp: 2;
+  }
+  .destination-story-back { font-size: .61rem; }
+}
+@media(max-width:420px) {
+  .destination-story { grid-template-columns: 84px minmax(0,1fr); }
+  .destination-story-copy { padding: 10px 11px; }
+  .destination-story-copy h1 { font-size: 1.25rem; }
+}
