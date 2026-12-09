@@ -1013,3 +1013,73 @@
     max-width: 100%;
   }
 }
+
+
+/* Final dropdown layout: compact controls share a row; expanded menus take
+   their own full-width row in document flow so they never cover the itinerary. */
+.trip-form > #planner-party-picker,
+.trip-form > .advanced-preferences {
+  grid-column: span 2;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  position: relative;
+  overflow: visible;
+  align-self: start;
+}
+.trip-form > #planner-party-picker[open],
+.trip-form > .advanced-preferences[open] {
+  grid-column: 1 / -1;
+}
+#planner-party-picker > .party-picker-trigger,
+.trip-form > .advanced-preferences > summary.advanced-preferences-trigger {
+  float: none;
+  display: flex;
+  box-sizing: border-box;
+  width: fit-content;
+  min-width: 190px;
+  max-width: 100%;
+  min-height: 42px;
+  height: 42px;
+  margin: 0 0 0 auto;
+  padding: 0 13px;
+  border: 1px solid #dbe6e2;
+  border-radius: 10px;
+  background: #fff;
+}
+#planner-party-picker::after { content: none; }
+#planner-party-picker[open] > .party-picker-trigger,
+.trip-form > .advanced-preferences[open] > summary.advanced-preferences-trigger {
+  border-radius: 10px;
+}
+#planner-party-picker > .party-picker-panel,
+.trip-form > .advanced-preferences > .advanced-preferences-grid {
+  position: static;
+  display: none;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  max-height: none;
+  overflow: visible;
+  margin: 9px 0 0;
+  box-shadow: 0 8px 24px rgba(20,55,54,.08);
+}
+#planner-party-picker[open] > .party-picker-panel {
+  display: grid;
+  width: min(460px, 100%);
+  margin-left: auto;
+}
+.trip-form > .advanced-preferences[open] > .advanced-preferences-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}
+@media(max-width:760px) {
+  .trip-form > #planner-party-picker,
+  .trip-form > .advanced-preferences { grid-column: 1 / -1; }
+  #planner-party-picker[open] > .party-picker-panel { width: 100%; }
+}
+@media(max-width:560px) {
+  .trip-form > .advanced-preferences[open] > .advanced-preferences-grid {
+    grid-template-columns: 1fr;
+  }
+}
