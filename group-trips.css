@@ -15,3 +15,15 @@
 .trip-actions .whatsapp-cta{color:#24785a}
 .planned-trip-card{background:linear-gradient(110deg,#fff 0%,#f5faf5 100%);border-color:#dce9df}
 @media(max-width:560px){.trip-actions{flex-direction:column;gap:12px}}
+
+/* Poster-led planned journey card */
+.pondicherry-planned-card{display:grid;grid-template-columns:minmax(230px,.78fr) minmax(0,1fr);gap:clamp(20px,3vw,36px);align-items:center;padding:22px;background:linear-gradient(120deg,#fff9ec,#fff 68%);border-color:#eadfca}
+.pondicherry-poster-link{display:block;max-width:340px;width:100%;margin:auto;border-radius:12px;overflow:hidden;box-shadow:0 14px 35px rgba(74,48,28,.15);background:#fff}
+.pondicherry-poster-link img{display:block;width:100%;height:auto;aspect-ratio:707/1000;object-fit:cover}
+.pondicherry-trip-copy{min-width:0}
+.pondicherry-trip-copy h3{font-size:clamp(1.3rem,2.2vw,1.8rem);line-height:1.2;margin:4px 0 12px}
+.pondicherry-trip-copy>p:not(.eyebrow):not(.pondicherry-trip-date){max-width:590px;font-size:.9rem;line-height:1.8}
+.pondicherry-trip-date{display:flex;align-items:center;gap:8px;margin:0 0 13px;color:#c75e62;font-weight:800;font-size:.8rem;letter-spacing:.1em}
+.pondicherry-trip-date span{padding:7px 10px;border-radius:8px;background:#fff0e5}
+.pondicherry-trip-date span:last-child{background:transparent;padding-left:2px}
+@media(max-width:760px){.pondicherry-planned-card{grid-template-columns:1fr;padding:17px}.pondicherry-poster-link{max-width:300px}.pondicherry-trip-copy h3{font-size:1.35rem}}
