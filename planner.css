@@ -854,3 +854,9 @@
     max-height: 70vh;
   }
 }
+
+/* Clear average trip-cost summary beneath flight and accommodation estimates. */
+.itinerary-travel-cost-total{display:grid;gap:4px;margin:13px 0 2px;padding:13px 15px;border:1px solid #cfe5dc;border-radius:11px;background:#f3faf6}
+.itinerary-travel-cost-total>span{font-size:.68rem;font-weight:800;letter-spacing:.04em;color:#477468}
+.itinerary-travel-cost-total>strong{font:800 1.12rem var(--font-head);color:#174d43}
+.itinerary-travel-cost-total>small{font-size:.66rem;line-height:1.5;color:#71877e}
