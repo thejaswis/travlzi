@@ -860,3 +860,21 @@
 .itinerary-travel-cost-total>span{font-size:.68rem;font-weight:800;letter-spacing:.04em;color:#477468}
 .itinerary-travel-cost-total>strong{font:800 1.12rem var(--font-head);color:#174d43}
 .itinerary-travel-cost-total>small{font-size:.66rem;line-height:1.5;color:#71877e}
+
+/* Per-day route and whole-trip cost estimate. */
+.day-route-cost{display:grid;gap:7px;margin:10px 0 2px;padding:11px 13px;border:1px solid #e1eae5;border-radius:10px;background:#fbfdfb}
+.day-route-cost>strong{font-size:.78rem;color:#285b4f}
+.day-route-cost-details{display:flex;flex-wrap:wrap;gap:7px 15px}
+.day-route-cost-details span{font-size:.7rem;color:#657a70}
+.day-route-cost>small{font-size:.64rem;line-height:1.45;color:#87968e}
+.itinerary-trip-total{margin-top:22px}
+.itinerary-trip-cost-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.itinerary-trip-cost-line{display:grid;grid-template-columns:1fr auto;gap:3px 12px;padding:11px 0;border-bottom:1px solid #e8eeea}
+.itinerary-trip-cost-line>span{font-size:.78rem;color:#526a60}
+.itinerary-trip-cost-line>strong{font-size:.8rem;color:#244d42}
+.itinerary-trip-cost-line>small{grid-column:1/-1;font-size:.66rem;color:#819087}
+.itinerary-trip-grand-total{display:grid;gap:4px;margin-top:14px;padding:16px;border-radius:12px;background:#f1f8f4;border:1px solid #cfe3d8}
+.itinerary-trip-grand-total>span{font-size:.72rem;font-weight:750;color:#477468}
+.itinerary-trip-grand-total>strong{font:800 1.55rem var(--font-head);color:#174d43}
+.itinerary-trip-grand-total>small{font-size:.7rem;color:#657d72}
+@media(max-width:620px){.itinerary-trip-cost-breakdown{grid-template-columns:1fr}}
