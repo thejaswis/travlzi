@@ -323,18 +323,20 @@
 @media(max-width:560px){.travel-vibe-fields{grid-template-columns:1fr}}
 
 
-/* Simple flight and accommodation cost summary above the itinerary. */
-.itinerary-travel-costs{margin:0 0 14px;padding:13px 15px;border:1px solid #dbe9e2;border-radius:12px;background:linear-gradient(115deg,#f7fcf8,#fff)}
-.itinerary-travel-costs-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
-.itinerary-travel-costs-heading strong{font-size:.76rem;color:#244e47}
-.itinerary-travel-costs-heading small{font-size:.61rem;color:#82938b}
-.itinerary-travel-costs-note{margin:0;color:#7e9188;font-size:.68rem;line-height:1.5}
-.itinerary-travel-cost-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.itinerary-travel-cost-item{display:grid;gap:4px;min-width:0;padding:10px 12px;border:1px solid #e1ece5;border-radius:9px;background:#fff}
-.itinerary-travel-cost-item strong{font-size:.67rem;color:#54766a}
-.itinerary-travel-cost-item span{font-size:.78rem;font-weight:850;color:#244e47;overflow-wrap:anywhere}
-.itinerary-travel-cost-item small{font-size:.59rem;color:#82928b;line-height:1.4}
-@media(max-width:560px){.itinerary-travel-costs{padding:11px}.itinerary-travel-cost-grid{grid-template-columns:1fr}.itinerary-travel-costs-heading{align-items:flex-start;flex-direction:column;gap:3px}}
+/* Travel costs live inside Day 1, so they read as part of the printable itinerary. */
+.itinerary-travel-costs{display:grid;gap:8px;margin:0 0 12px;padding:11px 13px;border:1px solid #e3ebe6;border-radius:9px;background:#fbfdfb}
+.itinerary-travel-costs-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.itinerary-travel-costs-heading strong{font-size:.72rem;color:#244e47}
+.itinerary-travel-costs-heading small,.itinerary-travel-costs-disclaimer{font-size:.59rem;color:#82938b}
+.itinerary-travel-cost-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.itinerary-travel-cost-item{display:grid;gap:3px;min-width:0}
+.itinerary-travel-cost-item span{font-size:.62rem;color:#61766d}
+.itinerary-travel-cost-item strong{font-size:.75rem;color:#244e47;overflow-wrap:anywhere}
+.itinerary-travel-cost-item small,.itinerary-actual-spend{font-size:.59rem;color:#82928b;line-height:1.4}
+.itinerary-actual-spend{margin:0;padding-top:6px;border-top:1px solid #e6eee9;color:#39745e;font-weight:700}
+.itinerary-travel-costs-disclaimer{line-height:1.4}
+@media(max-width:560px){.itinerary-travel-costs{padding:10px}.itinerary-travel-cost-grid{grid-template-columns:1fr 1fr}.itinerary-travel-costs-heading{align-items:flex-start;flex-direction:column;gap:1px}}
+@media print{.itinerary-travel-costs{break-inside:avoid;background:#fff;border:1px solid #bbb;margin:6px 0;padding:8px 10px}.itinerary-travel-costs-disclaimer{color:#555}}
 
 /* Dropdown triggers match the size and proportions of regular planner fields. */
 .party-picker-field,.advanced-preferences{width:100%;min-width:0}
@@ -699,11 +701,11 @@
   top: calc(100% + 7px);
   left: 0;
   z-index: 90;
-  width: min(320px, calc(100vw - 32px));
-  max-height: min(68vh, 430px);
+  width: min(280px, calc(100vw - 32px));
+  max-height: min(58vh, 340px);
   overflow-y: auto;
-  padding: 14px;
-  gap: 11px;
+  padding: 10px;
+  gap: 8px;
   border: 1px solid #dce8e2;
   border-radius: 11px;
   background: #fff;
@@ -840,7 +842,7 @@
 
 @media (max-width: 560px) {
   .party-picker-panel {
-    width: min(320px, calc(100vw - 32px));
+    width: min(280px, calc(100vw - 32px));
   }
   .advanced-preferences-grid,
   .advanced-preferences[open] > .advanced-preferences-grid {
