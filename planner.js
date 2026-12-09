@@ -2710,12 +2710,13 @@
     if(!event.target.matches("[data-planner-child-age]"))return;
     const ages=Array.from($("planner-child-age-fields").querySelectorAll("[data-planner-child-age]")).map(select=>Number(select.value));$("child-ages").value=normaliseChildAges(ages).join(",");
   });
-  document.addEventListener("click",event=>{
+  // Make the entire date field open the native picker, not only its tiny icon.
+  document.addEventListener("pointerdown",event=>{
     const field=event.target.closest(".field");
     const dateInput=event.target.matches('input[type="date"]')?event.target:field?.querySelector('input[type="date"]');
     if(!dateInput)return;
-    event.preventDefault();try{if(typeof dateInput.showPicker==="function")dateInput.showPicker();else dateInput.focus();}catch(error){dateInput.focus();}
-  });
+    try{if(typeof dateInput.showPicker==="function")dateInput.showPicker();else dateInput.focus();}catch(error){dateInput.focus();}
+  },true);
   document.addEventListener("click",event=>{["planner-party-picker",".advanced-preferences"].forEach(selector=>{const details=selector.startsWith(".")?document.querySelector(selector):$(selector);if(details?.open&&!details.contains(event.target))details.open=false;});});
   document.addEventListener("keydown",event=>{if(event.key!=="Escape")return;$("planner-party-picker").open=false;document.querySelector(".advanced-preferences")?.removeAttribute("open");});
   $("trip-form").addEventListener("change",event=>{
