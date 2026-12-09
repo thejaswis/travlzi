@@ -854,3 +854,387 @@
     max-height: 70vh;
   }
 }
+
+/* Clear average trip-cost summary beneath flight and accommodation estimates. */
+.itinerary-travel-cost-total{display:grid;gap:4px;margin:13px 0 2px;padding:13px 15px;border:1px solid #cfe5dc;border-radius:11px;background:#f3faf6}
+.itinerary-travel-cost-total>span{font-size:.68rem;font-weight:800;letter-spacing:.04em;color:#477468}
+.itinerary-travel-cost-total>strong{font:800 1.12rem var(--font-head);color:#174d43}
+.itinerary-travel-cost-total>small{font-size:.66rem;line-height:1.5;color:#71877e}
+
+/* Per-day route and whole-trip cost estimate. */
+.day-route-cost{display:grid;gap:7px;margin:10px 0 2px;padding:11px 13px;border:1px solid #e1eae5;border-radius:10px;background:#fbfdfb}
+.day-route-cost>strong{font-size:.78rem;color:#285b4f}
+.day-route-cost-details{display:flex;flex-wrap:wrap;gap:7px 15px}
+.day-route-cost-details span{font-size:.7rem;color:#657a70}
+.day-route-cost>small{font-size:.64rem;line-height:1.45;color:#87968e}
+.itinerary-trip-total{margin-top:22px}
+.itinerary-trip-cost-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.itinerary-trip-cost-line{display:grid;grid-template-columns:1fr auto;gap:3px 12px;padding:11px 0;border-bottom:1px solid #e8eeea}
+.itinerary-trip-cost-line>span{font-size:.78rem;color:#526a60}
+.itinerary-trip-cost-line>strong{font-size:.8rem;color:#244d42}
+.itinerary-trip-cost-line>small{grid-column:1/-1;font-size:.66rem;color:#819087}
+.itinerary-trip-grand-total{display:grid;gap:4px;margin-top:14px;padding:16px;border-radius:12px;background:#f1f8f4;border:1px solid #cfe3d8}
+.itinerary-trip-grand-total>span{font-size:.72rem;font-weight:750;color:#477468}
+.itinerary-trip-grand-total>strong{font:800 1.55rem var(--font-head);color:#174d43}
+.itinerary-trip-grand-total>small{font-size:.7rem;color:#657d72}
+@media(max-width:620px){.itinerary-trip-cost-breakdown{grid-template-columns:1fr}}
+
+
+/* Travlzi dropdown polish — keep popovers compact and visually consistent. */
+.trip-form{position:relative;isolation:isolate}
+#planner-party-picker,
+.trip-form>.advanced-preferences{position:relative;align-self:start;overflow:visible}
+#planner-party-picker[open],
+.trip-form>.advanced-preferences[open]{z-index:120}
+#planner-party-picker>.party-picker-trigger,
+.trip-form>.advanced-preferences>summary.advanced-preferences-trigger{
+  min-height:46px;height:46px;padding:0 15px;border:1px solid #dce7e2;
+  border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(20,55,54,.025);
+  transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;
+}
+#planner-party-picker>.party-picker-trigger:hover,
+.trip-form>.advanced-preferences>summary.advanced-preferences-trigger:hover{
+  border-color:#a9cec2;background:#fcfefd;box-shadow:0 3px 12px rgba(20,55,54,.055);
+}
+#planner-party-picker[open]>.party-picker-trigger,
+.trip-form>.advanced-preferences[open]>summary.advanced-preferences-trigger{
+  border-color:#9fc8b9;background:#fbfefc;box-shadow:0 0 0 3px rgba(8,127,140,.07);
+}
+#planner-party-picker>.party-picker-panel{
+  position:absolute;top:calc(100% + 8px);left:0;z-index:130;
+  display:grid;width:min(340px,calc(100vw - 36px));max-height:min(65vh,390px);
+  overflow:auto;gap:10px;margin:0;padding:14px;
+  border:1px solid #dce8e2;border-radius:13px;background:#fff;
+  box-shadow:0 18px 42px rgba(20,55,54,.16);
+}
+#planner-party-picker .party-picker-panel-heading strong{font-size:.84rem}
+#planner-party-picker .party-picker-panel-heading small{font-size:.67rem;line-height:1.45}
+#planner-party-picker .party-picker-counters{display:grid;grid-template-columns:1fr;gap:8px}
+#planner-party-picker .party-counter{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-width:0;padding:10px 11px;border:1px solid #e8efeb;border-radius:10px;background:#fbfdfc;
+}
+#planner-party-picker .party-counter strong{font-size:.76rem}
+#planner-party-picker .party-counter small{font-size:.62rem}
+#planner-party-picker .guest-stepper{
+  display:inline-flex;align-items:center;gap:9px;padding:3px;
+  border:1px solid #e2ebe6;border-radius:999px;background:#fff;
+}
+#planner-party-picker .guest-stepper button{
+  display:grid;place-items:center;width:27px;height:27px;min-width:27px;padding:0;
+  border:0!important;border-radius:50%!important;background:#eaf5ef!important;
+  color:#236b57!important;font:700 .95rem/1 var(--font-body)!important;
+  box-shadow:none!important;transition:background .15s ease,transform .15s ease;
+}
+#planner-party-picker .guest-stepper button:hover{background:#d8eee3!important;transform:scale(1.04)}
+#planner-party-picker .guest-stepper output{min-width:14px;color:#244b45;font-size:.78rem;font-weight:800;text-align:center}
+#planner-party-picker .planner-child-ages{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+#planner-party-picker .planner-child-age select{
+  min-height:38px;border:1px solid #dce8e2;border-radius:8px;background:#fbfdfc;
+}
+#planner-party-picker .party-picker-note{margin:0;font-size:.63rem;line-height:1.45}
+.trip-form>.advanced-preferences>.advanced-preferences-grid{
+  position:absolute;top:calc(100% + 8px);left:0;z-index:130;
+  display:none;grid-template-columns:1fr;width:min(440px,calc(100vw - 36px));
+  max-height:min(72vh,520px);overflow:auto;margin:0;padding:13px;gap:10px;
+  border:1px solid #dce8e2;border-radius:13px;background:#fff;
+  box-shadow:0 18px 42px rgba(20,55,54,.16);
+}
+.trip-form>.advanced-preferences[open]>.advanced-preferences-grid{display:grid}
+.trip-form>.advanced-preferences .advanced-preference-group{
+  padding:12px;border:1px solid #e8efeb;border-radius:10px;background:#fbfdfc;
+}
+.trip-form>.advanced-preferences .advanced-group-heading{margin-bottom:9px}
+.trip-form>.advanced-preferences .advanced-group-heading h3{font-size:.8rem}
+.trip-form>.advanced-preferences .advanced-group-heading p{font-size:.62rem}
+.trip-form>.advanced-preferences .field select,
+.trip-form>.advanced-preferences .field input{
+  min-height:40px;border-radius:9px;background:#fff;
+}
+@media(max-width:560px){
+  #planner-party-picker>.party-picker-panel,
+  .trip-form>.advanced-preferences>.advanced-preferences-grid{
+    left:0;width:min(360px,calc(100vw - 36px));max-height:68vh;
+  }
+  #planner-party-picker .party-counter{padding:9px}
+}
+
+
+/* Compact right-aligned dropdown handles; expanded content opens underneath. */
+#planner-party-picker,
+.trip-form > .advanced-preferences {
+  display: block;
+  width: 100%;
+  justify-self: stretch;
+  position: relative;
+  overflow: visible;
+}
+#planner-party-picker > .party-picker-trigger,
+.trip-form > .advanced-preferences > summary.advanced-preferences-trigger {
+  display: inline-flex;
+  width: auto;
+  min-width: 176px;
+  max-width: min(100%, 260px);
+  min-height: 42px;
+  height: 42px;
+  margin-left: auto;
+  padding: 0 13px;
+  justify-self: end;
+  border-radius: 10px;
+}
+#planner-party-picker > .party-picker-trigger {
+  float: right;
+}
+#planner-party-picker::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+#planner-party-picker > .party-picker-panel {
+  top: calc(100% + 8px);
+  right: 0;
+  left: auto;
+  width: min(360px, calc(100vw - 36px));
+}
+.trip-form > .advanced-preferences > summary.advanced-preferences-trigger {
+  display: flex;
+  margin-left: auto;
+  justify-content: flex-start;
+}
+.trip-form > .advanced-preferences > .advanced-preferences-grid {
+  top: calc(100% + 8px);
+  right: 0;
+  left: auto;
+}
+@media(max-width:560px) {
+  #planner-party-picker > .party-picker-trigger,
+  .trip-form > .advanced-preferences > summary.advanced-preferences-trigger {
+    min-width: 160px;
+    max-width: 100%;
+  }
+}
+
+
+/* Final dropdown layout: compact controls share a row; expanded menus take
+   their own full-width row in document flow so they never cover the itinerary. */
+.trip-form > #planner-party-picker,
+.trip-form > .advanced-preferences {
+  grid-column: span 2;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  position: relative;
+  overflow: visible;
+  align-self: start;
+}
+.trip-form > #planner-party-picker[open],
+.trip-form > .advanced-preferences[open] {
+  grid-column: 1 / -1;
+}
+#planner-party-picker > .party-picker-trigger,
+.trip-form > .advanced-preferences > summary.advanced-preferences-trigger {
+  float: none;
+  display: flex;
+  box-sizing: border-box;
+  width: fit-content;
+  min-width: 190px;
+  max-width: 100%;
+  min-height: 42px;
+  height: 42px;
+  margin: 0 0 0 auto;
+  padding: 0 13px;
+  border: 1px solid #dbe6e2;
+  border-radius: 10px;
+  background: #fff;
+}
+#planner-party-picker::after { content: none; }
+#planner-party-picker[open] > .party-picker-trigger,
+.trip-form > .advanced-preferences[open] > summary.advanced-preferences-trigger {
+  border-radius: 10px;
+}
+#planner-party-picker > .party-picker-panel,
+.trip-form > .advanced-preferences > .advanced-preferences-grid {
+  position: static;
+  display: none;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  max-height: none;
+  overflow: visible;
+  margin: 9px 0 0;
+  box-shadow: 0 8px 24px rgba(20,55,54,.08);
+}
+#planner-party-picker[open] > .party-picker-panel {
+  display: grid;
+  width: min(460px, 100%);
+  margin-left: auto;
+}
+.trip-form > .advanced-preferences[open] > .advanced-preferences-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}
+@media(max-width:760px) {
+  .trip-form > #planner-party-picker,
+  .trip-form > .advanced-preferences { grid-column: 1 / -1; }
+  #planner-party-picker[open] > .party-picker-panel { width: 100%; }
+}
+@media(max-width:560px) {
+  .trip-form > .advanced-preferences[open] > .advanced-preferences-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Stable two-column dropdown row: opening a menu never changes its column,
+   shifts it sideways, or overlays the itinerary below. */
+.trip-form > #planner-party-picker,
+.trip-form > .advanced-preferences {
+  grid-column: span 2 !important;
+  grid-row: auto;
+  display: block;
+  align-self: start;
+  justify-self: stretch;
+  position: relative;
+  inset: auto;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  overflow: visible;
+}
+.trip-form > #planner-party-picker[open],
+.trip-form > .advanced-preferences[open] {
+  grid-column: span 2 !important;
+  z-index: 2;
+}
+#planner-party-picker > .party-picker-trigger,
+.trip-form > .advanced-preferences > summary.advanced-preferences-trigger {
+  float: none;
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  min-height: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid #dbe6e2;
+  border-radius: 10px;
+  background: #fff;
+  justify-content: flex-start;
+}
+#planner-party-picker::after { display: none; content: none; }
+#planner-party-picker[open] > .party-picker-trigger,
+.trip-form > .advanced-preferences[open] > summary.advanced-preferences-trigger {
+  border-radius: 10px;
+}
+#planner-party-picker > .party-picker-panel,
+.trip-form > .advanced-preferences > .advanced-preferences-grid {
+  position: static;
+  inset: auto;
+  display: none;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  margin: 8px 0 0;
+  padding: 12px;
+  border: 1px solid #dce8e2;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 22px rgba(20,55,54,.08);
+}
+#planner-party-picker[open] > .party-picker-panel {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+.trip-form > .advanced-preferences[open] > .advanced-preferences-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+@media(max-width:760px) {
+  .trip-form > #planner-party-picker,
+  .trip-form > .advanced-preferences,
+  .trip-form > #planner-party-picker[open],
+  .trip-form > .advanced-preferences[open] {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+
+/* Compact destination context when arriving from Explore.
+   Keep the destination cue, but let the trip form stay near the top. */
+.destination-story {
+  grid-template-columns: 190px minmax(0,1fr);
+  min-height: 132px;
+  height: 132px;
+  margin: 0 0 22px;
+  border-radius: 16px;
+  box-shadow: 0 6px 20px rgba(18,52,59,.045);
+}
+.destination-story-image-wrap,
+.destination-story-image-wrap img {
+  min-height: 132px;
+  height: 132px;
+}
+.destination-story-image-wrap:after {
+  background: linear-gradient(90deg,transparent 55%,rgba(234,244,241,.2));
+}
+.destination-story-copy {
+  align-self: center;
+  min-width: 0;
+  padding: 14px 24px;
+}
+.destination-story-copy .eyebrow {
+  margin: 0 0 5px;
+  font-size: .58rem;
+  letter-spacing: .14em;
+}
+.destination-story-copy h1 {
+  margin: 0 0 5px;
+  font-size: clamp(1.45rem,2.5vw,2.1rem);
+  line-height: 1.05;
+  letter-spacing: -.055em;
+}
+.destination-story-copy>p:not(.eyebrow) {
+  max-width: 760px;
+  margin: 0;
+  font-size: .76rem;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.destination-story-fact { display: none !important; }
+.destination-story-back {
+  margin-top: 5px;
+  font-size: .66rem;
+}
+@media(max-width:760px) {
+  .destination-story {
+    grid-template-columns: 104px minmax(0,1fr);
+    min-height: 116px;
+    height: auto;
+    margin-bottom: 18px;
+  }
+  .destination-story-image-wrap,
+  .destination-story-image-wrap img {
+    min-height: 116px;
+    height: 100%;
+  }
+  .destination-story-copy { padding: 12px 14px; }
+  .destination-story-copy h1 { font-size: 1.45rem; }
+  .destination-story-copy>p:not(.eyebrow) {
+    font-size: .68rem;
+    -webkit-line-clamp: 2;
+  }
+  .destination-story-back { font-size: .61rem; }
+}
+@media(max-width:420px) {
+  .destination-story { grid-template-columns: 84px minmax(0,1fr); }
+  .destination-story-copy { padding: 10px 11px; }
+  .destination-story-copy h1 { font-size: 1.25rem; }
+}
