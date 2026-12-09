@@ -2339,7 +2339,7 @@
   }
   function escapeHtml(text){return String(text).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
   function render(){
-    renderItineraryTravelCosts();renderDays();renderIdeas();renderLibrary();renderStats();renderExpenses();renderMap();
+    renderDays();renderIdeas();renderLibrary();renderStats();renderExpenses();renderMap();
   }
   function moveActivityToContainer(id,sourceIsIdea,targetKind,targetDay,beforeId=null){
     let activity=null;
