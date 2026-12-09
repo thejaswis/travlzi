@@ -44,4 +44,10 @@
     syncParty();
   });
   syncParty();
-})();
+  document.addEventListener("click",event=>{
+    const field=event.target.closest(".home-search-field");
+    if(!field||event.target.matches('input[type="date"]'))return;
+    const dateInput=field.querySelector('input[type="date"]');if(!dateInput)return;
+    try{if(typeof dateInput.showPicker==="function")dateInput.showPicker();else dateInput.focus();}catch(error){dateInput.focus();}
+  });
+})()
