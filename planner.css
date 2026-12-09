@@ -958,3 +958,58 @@
   }
   #planner-party-picker .party-counter{padding:9px}
 }
+
+
+/* Compact right-aligned dropdown handles; expanded content opens underneath. */
+#planner-party-picker,
+.trip-form > .advanced-preferences {
+  display: block;
+  width: 100%;
+  justify-self: stretch;
+  position: relative;
+  overflow: visible;
+}
+#planner-party-picker > .party-picker-trigger,
+.trip-form > .advanced-preferences > summary.advanced-preferences-trigger {
+  display: inline-flex;
+  width: auto;
+  min-width: 176px;
+  max-width: min(100%, 260px);
+  min-height: 42px;
+  height: 42px;
+  margin-left: auto;
+  padding: 0 13px;
+  justify-self: end;
+  border-radius: 10px;
+}
+#planner-party-picker > .party-picker-trigger {
+  float: right;
+}
+#planner-party-picker::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+#planner-party-picker > .party-picker-panel {
+  top: calc(100% + 8px);
+  right: 0;
+  left: auto;
+  width: min(360px, calc(100vw - 36px));
+}
+.trip-form > .advanced-preferences > summary.advanced-preferences-trigger {
+  display: flex;
+  margin-left: auto;
+  justify-content: flex-start;
+}
+.trip-form > .advanced-preferences > .advanced-preferences-grid {
+  top: calc(100% + 8px);
+  right: 0;
+  left: auto;
+}
+@media(max-width:560px) {
+  #planner-party-picker > .party-picker-trigger,
+  .trip-form > .advanced-preferences > summary.advanced-preferences-trigger {
+    min-width: 160px;
+    max-width: 100%;
+  }
+}
