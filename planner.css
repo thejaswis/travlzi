@@ -1083,3 +1083,82 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Stable two-column dropdown row: opening a menu never changes its column,
+   shifts it sideways, or overlays the itinerary below. */
+.trip-form > #planner-party-picker,
+.trip-form > .advanced-preferences {
+  grid-column: span 2 !important;
+  grid-row: auto;
+  display: block;
+  align-self: start;
+  justify-self: stretch;
+  position: relative;
+  inset: auto;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  overflow: visible;
+}
+.trip-form > #planner-party-picker[open],
+.trip-form > .advanced-preferences[open] {
+  grid-column: span 2 !important;
+  z-index: 2;
+}
+#planner-party-picker > .party-picker-trigger,
+.trip-form > .advanced-preferences > summary.advanced-preferences-trigger {
+  float: none;
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  min-height: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid #dbe6e2;
+  border-radius: 10px;
+  background: #fff;
+  justify-content: flex-start;
+}
+#planner-party-picker::after { display: none; content: none; }
+#planner-party-picker[open] > .party-picker-trigger,
+.trip-form > .advanced-preferences[open] > summary.advanced-preferences-trigger {
+  border-radius: 10px;
+}
+#planner-party-picker > .party-picker-panel,
+.trip-form > .advanced-preferences > .advanced-preferences-grid {
+  position: static;
+  inset: auto;
+  display: none;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  margin: 8px 0 0;
+  padding: 12px;
+  border: 1px solid #dce8e2;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 22px rgba(20,55,54,.08);
+}
+#planner-party-picker[open] > .party-picker-panel {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+.trip-form > .advanced-preferences[open] > .advanced-preferences-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+@media(max-width:760px) {
+  .trip-form > #planner-party-picker,
+  .trip-form > .advanced-preferences,
+  .trip-form > #planner-party-picker[open],
+  .trip-form > .advanced-preferences[open] {
+    grid-column: 1 / -1 !important;
+  }
+}
