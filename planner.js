@@ -1569,6 +1569,56 @@
     const output=$("component-estimate");
     if(output)output.textContent="Estimated activity allowance after travel, stay and essentials: "+money(perPerson)+" per person · "+money(perPerson*travellers)+" for "+travellers+" traveller"+(travellers===1?"":"s");
   }
+  function buildBenchmarkEstimate(trip){
+    const destination=String(trip.destination||"").toLowerCase();
+    const international=/bali|thailand|bangkok|phuket|singapore|malaysia|kuala lumpur|sri lanka|colombo|nepal|kathmandu|bhutan|dubai|uae|vietnam|hanoi|ho chi minh|cambodia|siem reap/.test(destination)
+      ? "nearby"
+      : /japan|kyoto|tokyo|osaka|south korea|seoul|taiwan|hong kong/.test(destination) ? "eastAsia"
+      : /europe|paris|london|rome|switzerland|interlaken|inverness|amsterdam|spain|greece|new york|usa|united states|australia|sydney|melbourne/.test(destination) ? "longHaul"
+      : /andaman|port blair|lakshadweep|agatti/.test(destination) ? "island" : "domestic";
+    const profiles={
+      domestic:{flight:[5000,11000],room:[2500,5000]},
+      island:{flight:[14000,26000],room:[4000,7500]},
+      nearby:{flight:[18000,35000],room:[4500,8500]},
+      eastAsia:{flight:[30000,55000],room:[6500,12000]},
+      longHaul:{flight:[45000,85000],room:[8500,16000]}
+    };
+    const profile=profiles[international];
+    const travellers=Math.max(1,Number(trip.travellers)||1);
+    const rooms=Math.max(1,Math.ceil(travellers/2));
+    const start=trip.startDate?new Date(trip.startDate+"T12:00:00"):null;
+    const end=trip.endDate?new Date(trip.endDate+"T12:00:00"):null;
+    const nights=start&&end&&!Number.isNaN(start.getTime())&&!Number.isNaN(end.getTime())?Math.max(1,Math.round((end-start)/86400000)):2;
+    const days=nights+1;
+    const range=(min,max)=>({min:Math.round(min),max:Math.round(max)});
+    const flight=range(...profile.flight);
+    const roomNight=range(...profile.room);
+    const accommodation=range(roomNight.min*rooms*nights,roomNight.max*rooms*nights);
+    const hotelPerPerson=range(accommodation.min/travellers,accommodation.max/travellers);
+    const activities=range(900*days,1800*days);
+    const meals=range(900*days,1500*days);
+    const localTransport=range(450*days,900*days);
+    const subtotalMin=flight.min+hotelPerPerson.min+activities.min+meals.min+localTransport.min;
+    const subtotalMax=flight.max+hotelPerPerson.max+activities.max+meals.max+localTransport.max;
+    const contingency=range(subtotalMin*.1,subtotalMax*.1);
+    return {
+      source:"benchmark",
+      tripEstimate:{
+        travellers,nights,roomsNeeded:rooms,
+        flightsReturnPerPerson:flight,
+        hotelPerRoomPerNight:roomNight,
+        hotelPerPersonForTrip:hotelPerPerson,
+        activitiesPerPersonForTrip:activities,
+        mealsPerPersonForTrip:meals,
+        localTransportPerPersonForTrip:localTransport,
+        contingencyPerPerson:contingency,
+        groupComponents:{
+          flightsReturn:range(flight.min*travellers,flight.max*travellers),
+          accommodation
+        }
+      }
+    };
+  }
   function singleEstimate(range){
     const low=Math.max(0,Number(range?.min)||0),high=Math.max(low,Number(range?.max)||low);
     return Math.round(((low+high)/2)/100)*100;
@@ -1587,7 +1637,7 @@
     const panel=document.createElement("section");panel.className="itinerary-travel-costs";panel.setAttribute("aria-label","Flights and accommodation");
     const heading=document.createElement("div");heading.className="itinerary-travel-costs-heading";
     const title=document.createElement("strong");title.textContent="Flights & places to stay";
-    const note=document.createElement("small");note.textContent=travellers+" traveller"+(travellers===1?"":"s")+" · "+(estimate?"planning estimate":"live search links");
+    const note=document.createElement("small");note.textContent=travellers+" traveller"+(travellers===1?"":"s")+" · "+(estimate?.source==="benchmark"?"average planning estimate":"planning estimate");
     heading.append(title,note);
     const rows=document.createElement("div");rows.className="itinerary-travel-cost-grid";
     const flightRow=document.createElement("div");flightRow.className="itinerary-travel-cost-item";
@@ -1608,6 +1658,20 @@
     const hotelSearch=new URL("https://www.google.com/travel/search");
     hotelSearch.searchParams.set("q","Hotels in "+state.trip.destination+" check-in "+state.trip.startDate+" check-out "+state.trip.endDate+" for "+travellers+" guests");
     const hotelLink=document.createElement("a");hotelLink.href=hotelSearch.toString();hotelLink.target="_blank";hotelLink.rel="noopener noreferrer";hotelLink.textContent="Compare hotels ↗";
+    if(estimate){
+      const tripTotal=singleEstimate(estimate.flightsReturnPerPerson)
+        +singleEstimate(estimate.hotelPerPersonForTrip)
+        +singleEstimate(estimate.activitiesPerPersonForTrip)
+        +singleEstimate(estimate.mealsPerPersonForTrip)
+        +singleEstimate(estimate.localTransportPerPersonForTrip)
+        +singleEstimate(estimate.contingencyPerPerson);
+      const totalGroup=tripTotal*travellers;
+      const total=document.createElement("div");total.className="itinerary-travel-cost-total";
+      const totalLabel=document.createElement("span");totalLabel.textContent="Estimated average trip total";
+      const totalAmount=document.createElement("strong");totalAmount.textContent=money(tripTotal)+" per person";
+      const totalMeta=document.createElement("small");totalMeta.textContent=money(totalGroup)+" estimated for the group · includes travel, stay, meals, activities, local transport and buffer";
+      total.append(totalLabel,totalAmount,totalMeta);panel.append(total);
+    }
     links.append(flightLink,hotelLink);panel.append(links);
     if(actualSpend>0){
       const actual=document.createElement("p");actual.className="itinerary-actual-spend";
@@ -1655,7 +1719,7 @@
       if(!response.ok)throw new Error("Pricing service returned "+response.status);
       const payload=await response.json();
       if(requestId!==state.pricingRequestId)return;
-      state.pricingEstimate=payload.estimate||null;state.pricingError=null;
+      state.pricingEstimate=payload.estimate?.tripEstimate?payload.estimate:buildBenchmarkEstimate(trip);state.pricingError=null;
       const estimate=state.pricingEstimate?.tripEstimate;
       state.trip.selectedComponents={flight:true,hotel:true,activities:true};
       if(estimate){
@@ -1688,9 +1752,8 @@
     }catch(error){
       if(requestId!==state.pricingRequestId)return;
       console.info("Whole-trip planning estimate unavailable.",error);
-      state.pricingEstimate=null;
+      state.pricingEstimate=buildBenchmarkEstimate(trip);
       state.minimumRequiredPerPerson=null;
-      const minimumField=$("budget-min");if(minimumField){minimumField.readOnly=false;minimumField.placeholder="Enter your minimum";}
       state.trip.selectedComponents={flight:true,hotel:true,activities:true};
       state.activityBudgetPerPerson=Math.max(0,(Number(state.trip.budget)||0)*0.35);
       syncComponentEstimate();
