@@ -1569,107 +1569,67 @@
     const output=$("component-estimate");
     if(output)output.textContent="Estimated activity allowance after travel, stay and essentials: "+money(perPerson)+" per person · "+money(perPerson*travellers)+" for "+travellers+" traveller"+(travellers===1?"":"s");
   }
-  function renderItineraryTravelCosts(){
-    const container=$("itinerary-travel-costs");if(!container)return;
-    container.replaceChildren();
+  function singleEstimate(range){
+    const low=Math.max(0,Number(range?.min)||0),high=Math.max(low,Number(range?.max)||low);
+    return Math.round(((low+high)/2)/100)*100;
+  }
+  function createItineraryTravelCosts(){
     const estimate=state.pricingEstimate?.tripEstimate;
-    if(state.pricingLoading){
-      const note=document.createElement("p");note.className="itinerary-travel-costs-note";note.textContent="Calculating flight and hotel prices…";container.append(note);return;
-    }
-    if(!estimate){
-      const note=document.createElement("p");note.className="itinerary-travel-costs-note";note.textContent="Flight and hotel prices will appear here when an estimate is available.";container.append(note);return;
-    }
+    if(!estimate)return null;
+    const travellers=Math.max(1,Number(estimate.travellers)||Number(state.trip.travellers)||1);
     const group=estimate.groupComponents||{};
-    const people=Number(estimate.travellers)||Number(state.trip.travellers)||1;
-    const rangeText=range=>money(range?.min)+"–"+money(range?.max);
-    const groupText=(range,perPerson)=>rangeText(range||{min:(Number(perPerson?.min)||0)*people,max:(Number(perPerson?.max)||0)*people});
+    const flight=singleEstimate(estimate.flightsReturnPerPerson);
+    const flightGroup=singleEstimate(group.flightsReturn||{min:flight*travellers,max:flight*travellers});
+    const roomNight=singleEstimate(estimate.hotelPerRoomPerNight);
+    const stayPerPerson=singleEstimate(estimate.hotelPerPersonForTrip);
+    const stayGroup=singleEstimate(group.accommodation||{min:stayPerPerson*travellers,max:stayPerPerson*travellers});
+    const rooms=Math.max(1,Number(estimate.roomsNeeded)||1),nights=Math.max(0,Number(estimate.nights)||0);
+    const actualSpend=(state.trip.expenses||[]).reduce((sum,item)=>sum+(Number(item.amount)||0),0);
+    const panel=document.createElement("section");panel.className="itinerary-travel-costs";panel.setAttribute("aria-label","Travel and stay cost details");
     const heading=document.createElement("div");heading.className="itinerary-travel-costs-heading";
-    const title=document.createElement("strong");title.textContent="Flight & hotel prices";
-    const note=document.createElement("small");note.textContent="Automatic estimates for this trip";
+    const title=document.createElement("strong");title.textContent="Getting there & staying";
+    const note=document.createElement("small");note.textContent="Estimated trip costs · "+travellers+" traveller"+(travellers===1?"":"s");
     heading.append(title,note);
-    const cards=document.createElement("div");cards.className="itinerary-travel-cost-grid";
-    const flight=document.createElement("div");flight.className="itinerary-travel-cost-item";
-    const flightLabel=document.createElement("strong");flightLabel.textContent="✈ Return flight · per person";
-    const flightAmount=document.createElement("span");flightAmount.textContent=rangeText(estimate.flightsReturnPerPerson);
-    const flightGroup=document.createElement("small");flightGroup.textContent="Group total: "+groupText(group.flightsReturn,estimate.flightsReturnPerPerson);
-    flight.append(flightLabel,flightAmount,flightGroup);
-    const hotel=document.createElement("div");hotel.className="itinerary-travel-cost-item";
-    const hotelLabel=document.createElement("strong");hotelLabel.textContent="⌂ Hotel · per room / night";
-    const hotelAmount=document.createElement("span");hotelAmount.textContent=rangeText(estimate.hotelPerRoomPerNight);
-    const hotelStay=document.createElement("small");hotelStay.textContent="Stay total: "+rangeText(estimate.hotelPerPersonForTrip)+" per person · "+groupText(group.accommodation,estimate.hotelPerPersonForTrip)+" for the group";
-    const hotelMeta=document.createElement("small");hotelMeta.textContent=(estimate.nights||0)+" nights · "+(estimate.roomsNeeded||1)+" room"+(estimate.roomsNeeded===1?"":"s");
-    hotel.append(hotelLabel,hotelAmount,hotelStay,hotelMeta);
-    cards.append(flight,hotel);
-    container.append(heading,cards);
+    const rows=document.createElement("div");rows.className="itinerary-travel-cost-grid";
+    const flightRow=document.createElement("div");flightRow.className="itinerary-travel-cost-item";
+    const flightLabel=document.createElement("span");flightLabel.textContent="✈ Return flights";
+    const flightAmount=document.createElement("strong");flightAmount.textContent=money(flight)+" per person";
+    const flightMeta=document.createElement("small");flightMeta.textContent="Group estimate · "+money(flightGroup);
+    flightRow.append(flightLabel,flightAmount,flightMeta);
+    const stayRow=document.createElement("div");stayRow.className="itinerary-travel-cost-item";
+    const stayLabel=document.createElement("span");stayLabel.textContent="⌂ Accommodation";
+    const stayAmount=document.createElement("strong");stayAmount.textContent=money(roomNight)+" per room / night";
+    const stayMeta=document.createElement("small");stayMeta.textContent=money(stayPerPerson)+" per person for "+nights+" nights · "+money(stayGroup)+" group total · "+rooms+" room"+(rooms===1?"":"s");
+    stayRow.append(stayLabel,stayAmount,stayMeta);
+    rows.append(flightRow,stayRow);panel.append(heading,rows);
+    if(actualSpend>0){
+      const actual=document.createElement("p");actual.className="itinerary-actual-spend";
+      actual.textContent="Actual spend logged so far · "+money(actualSpend)+" for the group";
+      panel.append(actual);
+    }
+    const caveat=document.createElement("small");caveat.className="itinerary-travel-costs-disclaimer";
+    caveat.textContent="Single planning estimates, not live airline fares or hotel quotes. Confirm current prices before booking.";
+    panel.append(caveat);
+    return panel;
   }
   function renderTripCostEstimate(){
-    renderItineraryTravelCosts();
-    const container=$("trip-cost-estimate");if(!container)return;
-    container.replaceChildren();
-    const heading=document.createElement("h3");heading.textContent="Indicative whole-trip estimate";container.append(heading);
-    if(state.pricingLoading){
-      const loading=document.createElement("p");loading.className="trip-cost-muted";loading.textContent="Calculating flights, shared-room stays and on-ground costs…";container.append(loading);return;
-    }
     const estimate=state.pricingEstimate?.tripEstimate;
     if(!estimate){
       state.minimumRequiredPerPerson=null;
       const minimumField=$("budget-min");if(minimumField){minimumField.readOnly=false;minimumField.placeholder="Enter your minimum";}
-      const unavailable=document.createElement("p");unavailable.className="trip-cost-muted";unavailable.textContent=state.pricingError||"Cost estimates are temporarily unavailable. Your itinerary is still ready; try refreshing the estimate in a moment.";container.append(unavailable);syncCurrencyLabels();return;
+      syncCurrencyLabels();return;
     }
-    const selected={flight:true,hotel:true,activities:true};
-    const travellers=Number(state.trip.travellers)||1;
-    const groupComponents=estimate.groupComponents||{};
-    const rows=[
-      {key:"flight",label:"Return flights",range:estimate.flightsReturnPerPerson,groupRange:groupComponents.flightsReturn,note:"Broad return-economy planning range · entered origin: "+(state.trip.origin||"major Indian gateway")+" (not route-specific)",included:true},
-      {key:"hotel",label:"Hotel accommodation",range:estimate.hotelPerPersonForTrip,groupRange:groupComponents.accommodation,note:estimate.roomsNeeded+" room"+(estimate.roomsNeeded===1?"":"s")+" for "+travellers+" traveller"+(travellers===1?"":"s")+" · "+estimate.nights+" nights · "+money(estimate.hotelPerRoomPerNight.min)+"–"+money(estimate.hotelPerRoomPerNight.max)+" per room/night",included:true},
-      {key:"activities",label:"Activities & experiences",range:estimate.activitiesPerPersonForTrip,groupRange:groupComponents.activities,note:estimate.days+" days · per person",included:true},
-      {key:"meals",label:"Meals",range:estimate.mealsPerPersonForTrip,groupRange:groupComponents.meals,note:"Estimated food allowance",included:true},
-      {key:"localTransport",label:"Local transport",range:estimate.localTransportPerPersonForTrip,groupRange:groupComponents.localTransport,note:"Within the destination",included:true},
-      {key:"contingency",label:"Flexibility buffer",range:estimate.contingencyPerPerson,groupRange:groupComponents.contingency,note:"For small price changes",included:true}
-    ];
-    let totalMin=0,totalMax=0;
-    const list=document.createElement("div");list.className="trip-cost-lines";
-    rows.forEach(item=>{
-      const row=document.createElement("div");row.className="trip-cost-line";
-      if(!item.included)row.classList.add("is-excluded");
-      const copy=document.createElement("span"),name=document.createElement("strong"),detail=document.createElement("small");
-      name.textContent=item.label+(item.included?"":" · not included");
-      const groupRange=item.groupRange||{min:(Number(item.range.min)||0)*travellers,max:(Number(item.range.max)||0)*travellers};
-      detail.textContent=item.note+" · Group: "+money(groupRange.min)+"–"+money(groupRange.max);copy.append(name,detail);
-      const amount=document.createElement("strong");amount.textContent=money(item.range.min)+"–"+money(item.range.max);
-      row.append(copy,amount);list.append(row);
-      if(item.included){totalMin+=Number(item.range.min)||0;totalMax+=Number(item.range.max)||0;}
-    });
-    container.append(list);
-    const total=document.createElement("div");total.className="trip-cost-total";
-    const totalCopy=document.createElement("span"),totalLabel=document.createElement("strong"),totalNote=document.createElement("small");
-    totalLabel.textContent="Estimated included total per person";totalNote.textContent="For "+estimate.days+" days / "+estimate.nights+" nights";
-    totalCopy.append(totalLabel,totalNote);
-    const totalAmount=document.createElement("strong");totalAmount.textContent=money(totalMin)+"–"+money(totalMax);
-    total.append(totalCopy,totalAmount);container.append(total);
-    state.minimumRequiredPerPerson=totalMin;
-    state.trip.budgetMin=totalMin;
+    const total=singleEstimate(estimate.flightsReturnPerPerson)
+      +singleEstimate(estimate.hotelPerPersonForTrip)
+      +singleEstimate(estimate.activitiesPerPersonForTrip)
+      +singleEstimate(estimate.mealsPerPersonForTrip)
+      +singleEstimate(estimate.localTransportPerPersonForTrip)
+      +singleEstimate(estimate.contingencyPerPerson);
+    state.minimumRequiredPerPerson=total;
+    state.trip.budgetMin=total;
     const minimumField=$("budget-min");
-    if(minimumField){minimumField.readOnly=true;minimumField.value=Math.ceil(fromINR(totalMin));}
+    if(minimumField){minimumField.readOnly=true;minimumField.value=Math.ceil(fromINR(total));}
     syncCurrencyLabels();
-    const minimum=document.createElement("p");minimum.className="trip-cost-group";
-    minimum.textContent="Minimum estimated trip budget: "+money(totalMin)+" per person · "+money(totalMin*travellers)+" for "+travellers+" traveller"+(travellers===1?"":"s");
-    container.append(minimum);
-    const group=document.createElement("p");group.className="trip-cost-group";
-    group.textContent="Estimated included group total ("+travellers+" travellers): "+money(totalMin*travellers)+"–"+money(totalMax*travellers);
-    container.append(group);
-    const budgetLimit=Number(state.trip?.budget)||0;
-    const fit=document.createElement("p");fit.className="trip-cost-fit";
-    if(totalMin>budgetLimit){fit.classList.add("is-warning");fit.textContent="Even the lower whole-trip estimate is above your maximum budget by about "+money(totalMin-budgetLimit)+" per person. Consider a lower-cost route or stay, or increase the budget.";
-    }else if(totalMax>budgetLimit){fit.classList.add("is-warning");fit.textContent="The upper whole-trip estimate may exceed your maximum budget by about "+money(totalMax-budgetLimit)+" per person. Keep some flexibility or choose lower-cost options.";
-    }else{fit.classList.add("is-good");fit.textContent="The included whole-trip estimate fits within your maximum budget. Keep a little extra room for price changes.";}
-    container.append(fit);
-    const allowance=document.createElement("p");allowance.className="trip-cost-muted";
-    allowance.textContent="Activity planning allowance after estimated flights, accommodation, meals, local transport and buffer: "+money(state.activityBudgetPerPerson||0)+" per person.";
-    container.append(allowance);
-    const disclaimer=document.createElement("p");disclaimer.className="trip-cost-disclaimer";
-    disclaimer.textContent="Planning estimates only — not confirmed fares or hotel quotes. Flights are broad return-economy estimates from a major Indian gateway, not live origin/date-specific prices. Hotel costs assume shared rooms for two (single occupancy when travelling alone). Actual prices vary by route, dates, season, availability and room type. Check providers before booking.";
-    container.append(disclaimer);
   }
   async function loadTripCostEstimate(options={}){
     const requestId=++state.pricingRequestId;
@@ -1692,7 +1652,7 @@
       const estimate=state.pricingEstimate?.tripEstimate;
       state.trip.selectedComponents={flight:true,hotel:true,activities:true};
       if(estimate){
-        const minimum=range=>Math.max(0,Number(range?.min)||0);
+        const minimum=range=>singleEstimate(range);
         const minimumRequired=minimum(estimate.flightsReturnPerPerson)
           +minimum(estimate.hotelPerPersonForTrip)
           +minimum(estimate.activitiesPerPersonForTrip)
@@ -2143,6 +2103,7 @@
         sponsoredPlacements.filter(item=>item.activityIndex===activityIndex).forEach(item=>list.append(item.card));
       });
       if(!day.activities.length){const empty=document.createElement("p");empty.className="day-drop-hint";empty.textContent="No activities planned for this day.";list.append(empty);}
+      if(index===0){const travelCosts=createItineraryTravelCosts();if(travelCosts)section.append(travelCosts);}
       section.append(head,list);container.append(section);
     });
   }
