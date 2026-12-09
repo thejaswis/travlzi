@@ -1694,7 +1694,7 @@
       if(requestId!==state.pricingRequestId)return;
       state.pricingEstimate=payload.estimate||null;state.pricingError=null;
       const estimate=state.pricingEstimate?.tripEstimate;
-      const selected=state.trip.selectedComponents||{flight:true,hotel:true,activities:true};
+      state.trip.selectedComponents={flight:true,hotel:true,activities:true};
       if(estimate){
         const minimum=range=>Math.max(0,Number(range?.min)||0);
         const minimumRequired=minimum(estimate.flightsReturnPerPerson)
@@ -1728,8 +1728,8 @@
       state.pricingEstimate=null;
       state.minimumRequiredPerPerson=null;
       const minimumField=$("budget-min");if(minimumField){minimumField.readOnly=false;minimumField.placeholder="Enter your minimum";}
-      const selected=state.trip.selectedComponents||{flight:true,hotel:true,activities:true};
-      state.activityBudgetPerPerson=selected.activities===false?0:Math.max(0,(Number(state.trip.budget)||0)*(selected.flight!==false&&selected.hotel!==false?0.35:(selected.flight!==false||selected.hotel!==false?0.5:0.7)));
+      state.trip.selectedComponents={flight:true,hotel:true,activities:true};
+      state.activityBudgetPerPerson=Math.max(0,(Number(state.trip.budget)||0)*0.35);
       syncComponentEstimate();
       if(rebuildItinerary&&!tripKey(state.trip.destination)){
         state.trip.days=buildDays(state.trip);
