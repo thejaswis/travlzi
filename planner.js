@@ -1604,7 +1604,7 @@
     return {
       source:"benchmark",
       tripEstimate:{
-        travellers,nights,roomsNeeded:rooms,
+        source:"benchmark",travellers,nights,roomsNeeded:rooms,
         flightsReturnPerPerson:flight,
         hotelPerRoomPerNight:roomNight,
         hotelPerPersonForTrip:hotelPerPerson,
@@ -1643,7 +1643,7 @@
     const flightRow=document.createElement("div");flightRow.className="itinerary-travel-cost-item";
     const flightLabel=document.createElement("span");flightLabel.textContent="✈ Return flights";
     const flightAmount=document.createElement("strong");flightAmount.textContent=estimate?money(flight)+" per person":"Check current fares";
-    const flightMeta=document.createElement("small");flightMeta.textContent=estimate?"Group estimate · "+money(flightGroup):"Compare available flights for your dates.";
+    const flightMeta=document.createElement("small");flightMeta.textContent=estimate?(estimate.source==="benchmark"?"Average group fare · ":"Group estimate · ")+money(flightGroup):"Compare available flights for your dates.";
     flightRow.append(flightLabel,flightAmount,flightMeta);
     const stayRow=document.createElement("div");stayRow.className="itinerary-travel-cost-item";
     const stayLabel=document.createElement("span");stayLabel.textContent="⌂ Accommodation";
