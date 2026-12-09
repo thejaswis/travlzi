@@ -43,17 +43,28 @@
         <label class="field"><span data-i18n="startDate">Start date</span><input id="start-date" name="startDate" type="date" required></label>
         <label class="field"><span data-i18n="endDate">End date</span><input id="end-date" name="endDate" type="date" required></label>
         <input type="hidden" id="travellers" name="travellers" value="2"><input type="hidden" id="adults" name="adults" value="2"><input type="hidden" id="child-ages" name="childAges" value="">
-        <section class="party-picker-field" id="planner-party-picker" aria-labelledby="party-picker-title">
-          <div class="party-picker-heading"><div><strong id="party-picker-title">Who’s travelling?</strong><small>Set the adults and children for this trip.</small></div><span class="party-total" id="party-total">2 travellers</span></div>
-          <div class="party-picker-counters">
-            <div class="party-counter"><div><strong>Adults</strong><small>18 or above</small></div><div class="guest-stepper"><button type="button" data-planner-adjust="adults" data-step="-1" aria-label="Remove one adult">−</button><output id="planner-adults-count">2</output><button type="button" data-planner-adjust="adults" data-step="1" aria-label="Add one adult">+</button></div></div>
-            <div class="party-counter"><div><strong>Children</strong><small>0–17 years</small></div><div class="guest-stepper"><button type="button" data-planner-adjust="children" data-step="-1" aria-label="Remove one child">−</button><output id="planner-children-count">0</output><button type="button" data-planner-adjust="children" data-step="1" aria-label="Add one child">+</button></div></div>
+        <details class="party-picker-field" id="planner-party-picker">
+          <summary class="party-picker-trigger">
+            <span class="party-picker-trigger-icon" aria-hidden="true">♙</span>
+            <span class="party-picker-trigger-copy"><strong>Travellers</strong><small id="party-picker-summary">2 adults</small></span>
+            <span class="party-picker-chevron" aria-hidden="true"></span>
+          </summary>
+          <div class="party-picker-panel">
+            <div class="party-picker-panel-heading"><strong>Who’s travelling?</strong><small>Adjust your group and add each child’s age.</small></div>
+            <div class="party-picker-counters">
+              <div class="party-counter"><div><strong>Adults</strong><small>18 or above</small></div><div class="guest-stepper"><button type="button" data-planner-adjust="adults" data-step="-1" aria-label="Remove one adult">−</button><output id="planner-adults-count">2</output><button type="button" data-planner-adjust="adults" data-step="1" aria-label="Add one adult">+</button></div></div>
+              <div class="party-counter"><div><strong>Children</strong><small>0–17 years</small></div><div class="guest-stepper"><button type="button" data-planner-adjust="children" data-step="-1" aria-label="Remove one child">−</button><output id="planner-children-count">0</output><button type="button" data-planner-adjust="children" data-step="1" aria-label="Add one child">+</button></div></div>
+            </div>
+            <div id="planner-child-age-fields" class="planner-child-ages" aria-live="polite"></div>
+            <p class="party-picker-note">Children’s ages help us suggest suitable activities and experiences.</p>
           </div>
-          <div id="planner-child-age-fields" class="planner-child-ages" aria-live="polite"></div>
-          <p class="party-picker-note">Add each child’s age to help tailor activities and travel planning.</p>
-        </section>
+        </details>>
         <details class="advanced-preferences">
-          <summary><span><strong>Advanced filters &amp; preferences</strong><small>Trip components, who you’re travelling with, interests and budget</small></span><span class="advanced-toggle" aria-hidden="true">＋</span></summary>
+          <summary class="advanced-preferences-trigger">
+            <span class="advanced-trigger-icon" aria-hidden="true">☷</span>
+            <span class="advanced-trigger-copy"><strong>Advanced filters &amp; preferences</strong><small>Travel vibe · Interests · Budget</small></span>
+            <span class="advanced-toggle" aria-hidden="true">＋</span>
+          </summary>
           <div class="advanced-preferences-grid">
             <section class="advanced-preference-group">
               <div class="advanced-group-heading"><span class="advanced-group-icon">✦</span><div><h3>Your travel vibe</h3><p>Who’s coming along, and what kind of trip feels right?</p></div></div>
