@@ -2103,8 +2103,9 @@
         sponsoredPlacements.filter(item=>item.activityIndex===activityIndex).forEach(item=>list.append(item.card));
       });
       if(!day.activities.length){const empty=document.createElement("p");empty.className="day-drop-hint";empty.textContent="No activities planned for this day.";list.append(empty);}
+      section.append(head);
       if(index===0){const travelCosts=createItineraryTravelCosts();if(travelCosts)section.append(travelCosts);}
-      section.append(head,list);container.append(section);
+      section.append(list);container.append(section);
     });
   }
   function renderIdeas(){
