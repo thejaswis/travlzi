@@ -27,6 +27,7 @@
     ageFields.innerHTML=childAges.map((age,index)=>'<label class="guest-child-age"><span>Child '+(index+1)+' age</span><select data-home-child-age="'+index+'" aria-label="Child '+(index+1)+' age">'+ageOptions(age)+'</select></label>').join("");
   }
   guestDetails.addEventListener("click",event=>{
+    const done=event.target.closest("[data-home-guest-done]");if(done){event.preventDefault();guestDetails.open=false;return;}
     const button=event.target.closest("[data-home-adjust]");if(!button)return;event.preventDefault();
     const kind=button.dataset.homeAdjust,step=Number(button.dataset.step);
     if(kind==="adults")adults=Math.max(1,Math.min(9,adults+step));
@@ -46,8 +47,10 @@
   syncParty();
   document.addEventListener("click",event=>{
     const field=event.target.closest(".home-search-field");
-    if(!field||event.target.matches('input[type="date"]'))return;
-    const dateInput=field.querySelector('input[type="date"]');if(!dateInput)return;
-    try{if(typeof dateInput.showPicker==="function")dateInput.showPicker();else dateInput.focus();}catch(error){dateInput.focus();}
+    const dateInput=event.target.matches('input[type="date"]')?event.target:field?.querySelector('input[type="date"]');
+    if(!dateInput)return;
+    event.preventDefault();try{if(typeof dateInput.showPicker==="function")dateInput.showPicker();else dateInput.focus();}catch(error){dateInput.focus();}
   });
+  document.addEventListener("click",event=>{if(!guestDetails.contains(event.target))guestDetails.open=false;});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape")guestDetails.open=false;});
 })()
