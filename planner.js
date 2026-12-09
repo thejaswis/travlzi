@@ -1799,9 +1799,20 @@
     if(!dictionaries[code])return;
     state.trip.language=code;applyLanguage();render();save(true);
   }
+  function normaliseChildAges(ages){return (Array.isArray(ages)?ages:[]).slice(0,8).map(age=>Math.max(0,Math.min(17,Math.round(Number(age)||0))));}
+  function partyAgeOptions(selected){return Array.from({length:18},(_,age)=>'<option value="'+age+'"'+(age===selected?' selected':'')+'>'+(age===0?'Under 1':age+' years')+'</option>').join('');}
+  function renderPartyPicker(adults,ages){
+    const safeAdults=Math.max(1,Math.min(9,Math.round(Number(adults)||1))),safeAges=normaliseChildAges(ages);
+    $('adults').value=String(safeAdults);$('child-ages').value=safeAges.join(',');$('travellers').value=String(safeAdults+safeAges.length);
+    $('planner-adults-count').textContent=String(safeAdults);$('planner-children-count').textContent=String(safeAges.length);
+    $('party-total').textContent=(safeAdults+safeAges.length)+' traveller'+(safeAdults+safeAges.length===1?'':'s');
+    $('planner-child-age-fields').innerHTML=safeAges.map((age,index)=>'<label class="planner-child-age"><span>Child '+(index+1)+' age</span><select data-planner-child-age="'+index+'" aria-label="Child '+(index+1)+' age">'+partyAgeOptions(age)+'</select></label>').join('');
+    document.querySelectorAll('[data-planner-adjust]').forEach(button=>{const kind=button.dataset.plannerAdjust,step=Number(button.dataset.step);button.disabled=kind==='adults'?(safeAdults+step<1||safeAdults+safeAges.length+step>12):(safeAges.length+step<0||safeAges.length+step>8||safeAdults+safeAges.length+step>12);});
+  }
+  function readPartyFromForm(){return {adults:Math.max(1,Number($('adults').value)||1),childAges:normaliseChildAges(($('child-ages').value||'').split(',').filter(value=>value!==''))};}
   function defaultTrip(){
     const start=addDays(iso(today),14),end=addDays(start,2);
-    return {destination:"Goa",origin:"Bengaluru",startDate:start,endDate:end,travellers:2,travelStyle:"balanced",travelParty:"mixed",interests:[],budgetMin:10000,budget:25000,selectedComponents:{flight:true,hotel:true,activities:true},currency:"INR",language:"en",days:[],ideas:[],expenses:[],updatedAt:null};
+    return {destination:"Goa",origin:"Bengaluru",startDate:start,endDate:end,travellers:2,adults:2,childAges:[],travelStyle:"balanced",travelParty:"mixed",interests:[],budgetMin:10000,budget:25000,selectedComponents:{flight:true,hotel:true,activities:true},currency:"INR",language:"en",days:[],ideas:[],expenses:[],updatedAt:null};
   }
   function tripKey(destination){
     const key=String(destination||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
@@ -1949,7 +1960,7 @@
         }
         if(!dictionaries[saved.language])saved.language="en";
         if(!Array.isArray(saved.ideas))saved.ideas=[];
-         if(!Array.isArray(saved.expenses))saved.expenses=[];
+         if(!Array.isArray(saved.expenses))saved.expenses=[];saved.childAges=normaliseChildAges(saved.childAges);saved.adults=Math.max(1,Math.min(9,Math.round(Number(saved.adults)||Math.max(1,(Number(saved.travellers)||2)-saved.childAges.length))));saved.travellers=saved.adults+saved.childAges.length;
         if(!saved.travelDetails||typeof saved.travelDetails!=="object")saved.travelDetails={flight:{},hotel:{}};
         if(!saved.travelDetails.flight)saved.travelDetails.flight={};if(!saved.travelDetails.hotel)saved.travelDetails.hotel={};
         return dayTools.normalise(saved);
@@ -1960,7 +1971,7 @@
   function setFormFromTrip(){
     const t=state.trip;
     $("destination").value=t.destination;$("origin").value=t.origin;$("start-date").value=t.startDate;$("end-date").value=t.endDate;
-    $("travellers").value=String(t.travellers);$("travel-style").value=t.travelStyle;$("travel-party").value=t.travelParty||"mixed";const selectedInterests=new Set(Array.isArray(t.interests)?t.interests:[]);document.querySelectorAll('input[name="trip-interest"]').forEach(input=>{input.checked=selectedInterests.has(input.value);});
+    renderPartyPicker(t.adults||Math.max(1,(Number(t.travellers)||2)-(t.childAges||[]).length),t.childAges||[]);$("travel-style").value=t.travelStyle;$("travel-party").value=t.travelParty||"mixed";const selectedInterests=new Set(Array.isArray(t.interests)?t.interests:[]);document.querySelectorAll('input[name="trip-interest"]').forEach(input=>{input.checked=selectedInterests.has(input.value);});
     $("budget-min").value=Math.round(fromINR(t.budgetMin||0));
     $("budget-max").value=Math.round(fromINR(t.budget));
     const components=t.selectedComponents||{flight:true,hotel:true,activities:true};
@@ -1977,9 +1988,9 @@
     if(!start||!end||end<start){toast("Please choose a valid trip date range.");return false;}
     const minBudget=Number($("budget-min").value)||0,maxBudget=Number($("budget-max").value)||0;
     if(!Number.isFinite(minBudget)||!Number.isFinite(maxBudget)||minBudget<=0||maxBudget<=0){toast("Enter a valid minimum and maximum budget greater than zero.");return false;}
-    const next={destination:$("destination").value.trim(),origin:$("origin").value.trim(),startDate:start,endDate:end,travellers:Number($("travellers").value),travelStyle:$("travel-style").value,travelParty:$("travel-party").value,interests:Array.from(document.querySelectorAll('input[name="trip-interest"]:checked')).map(input=>input.value),budgetMin:toINR(minBudget),budget:toINR(maxBudget),selectedComponents:{flight:$("include-flight").checked,hotel:$("include-hotel").checked,activities:$("include-activities").checked},currency:state.trip.currency||"INR",language:state.trip.language||"en",days:state.trip.days,ideas:state.trip.ideas||[],expenses:state.trip.expenses||[],updatedAt:null};
+    const next={destination:$("destination").value.trim(),origin:$("origin").value.trim(),startDate:start,endDate:end,travellers:Number($("travellers").value),adults:Number($("adults").value),childAges:normaliseChildAges(($("child-ages").value||"").split(",").filter(value=>value!=="")),travelStyle:$("travel-style").value,travelParty:$("travel-party").value,interests:Array.from(document.querySelectorAll('input[name="trip-interest"]:checked')).map(input=>input.value),budgetMin:toINR(minBudget),budget:toINR(maxBudget),selectedComponents:{flight:$("include-flight").checked,hotel:$("include-hotel").checked,activities:$("include-activities").checked},currency:state.trip.currency||"INR",language:state.trip.language||"en",days:state.trip.days,ideas:state.trip.ideas||[],expenses:state.trip.expenses||[],updatedAt:null};
     if(!next.destination){toast("Add a destination to build your trip.");return false;}
-    const oldCount=state.trip.days.length,newCount=Math.min(14,Math.round((new Date(end+"T12:00:00")-new Date(start+"T12:00:00"))/86400000)+1);
+    next.travellers=next.adults+next.childAges.length;const oldCount=state.trip.days.length,newCount=Math.min(14,Math.round((new Date(end+"T12:00:00")-new Date(start+"T12:00:00"))/86400000)+1);
     const destinationChanged=next.destination.toLowerCase()!==String(state.trip.destination||"").toLowerCase();
     if(destinationChanged||oldCount!==newCount||state.trip.startDate!==start||state.trip.endDate!==end){
       next.days=buildDays(next);
@@ -2247,7 +2258,7 @@
     const partyNames={mixed:"Everyone",parents:"With parents",kids:"With kids",multigen:"Parents + kids",couple:"Couple-friendly",friends:"Friends & groups",solo:"Solo"};
     const interestNames={foodie:"Foodie",trekking:"Trekking",culture:"Culture",nature:"Nature",wildlife:"Wildlife",shopping:"Shopping",photography:"Photography",beaches:"Beaches"};
     const preferenceSummary=[partyNames[tTrip.travelParty||"mixed"]||"Everyone",...(tTrip.interests||[]).map(value=>interestNames[value]||value)].join(" · ");
-    $("trip-subtitle").textContent=days+" "+(days===1?t("day"):t("daysUnit"))+" · "+tTrip.travellers+" "+t("travellersUnit")+" · "+t("from")+" "+(tTrip.origin||"your city")+" · "+preferenceSummary;
+    const adultCount=Number(tTrip.adults)||Math.max(1,(Number(tTrip.travellers)||1)-(tTrip.childAges||[]).length),childAges=normaliseChildAges(tTrip.childAges),partySummary=adultCount+" adult"+(adultCount===1?"":"s")+(childAges.length?" · "+childAges.length+" child"+(childAges.length===1?"":"ren")+" ("+childAges.map(age=>age===0?"under 1":age).join(", ")+")":"");$("trip-subtitle").textContent=days+" "+(days===1?t("day"):t("daysUnit"))+" · "+partySummary+" · "+t("from")+" "+(tTrip.origin||"your city")+" · "+preferenceSummary;
     $("stat-days").textContent=days+" "+(days===1?t("day"):t("daysUnit"));$("stat-stops").textContent=stops+" "+t("stops");$("stat-budget").textContent=money(budgetMinPerPerson)+"–"+money(budgetPerPerson);$("stat-pace").textContent=styleLabel(tTrip.travelStyle);
     $("budget-total").textContent=(budgetMinPerPerson>0?money(budgetMinPerPerson*(Number(tTrip.travellers)||1))+"–":"")+money(groupBudget);
     $("budget-progress-text").textContent=money(groupSpend)+" / "+money(groupBudget);
@@ -2710,12 +2721,23 @@
 
   $("suggest-button").addEventListener("click",suggestTweak);
   $("map-reset").addEventListener("click",()=>{if(state.map)state.map.setView(mapCenter(),mapZoom());});
+  $("planner-party-picker").addEventListener("click",event=>{
+    const button=event.target.closest("[data-planner-adjust]");if(!button)return;event.preventDefault();
+    const current=readPartyFromForm(),kind=button.dataset.plannerAdjust,step=Number(button.dataset.step);let adults=current.adults,ages=current.childAges.slice();
+    if(kind==="adults")adults=Math.max(1,Math.min(9,adults+step));
+    else if(ages.length+step>=0&&ages.length+step<=8&&adults+ages.length+step<=12){if(step>0)ages.push(8);else ages.pop();}
+    renderPartyPicker(adults,ages);$("travellers").dispatchEvent(new Event("change",{bubbles:true}));
+  });
+  $("planner-party-picker").addEventListener("change",event=>{
+    if(!event.target.matches("[data-planner-child-age]"))return;
+    const ages=Array.from($("planner-child-age-fields").querySelectorAll("[data-planner-child-age]")).map(select=>Number(select.value));$("child-ages").value=normaliseChildAges(ages).join(",");
+  });
   $("trip-form").addEventListener("change",event=>{
     if(event.target.name==="trip-interest"&&event.target.checked&&document.querySelectorAll('input[name="trip-interest"]:checked').length>3){event.target.checked=false;toast("Choose up to three interests.");}
     const previousBudget=Number(state.trip.budget)||0;
     if(updateTripFromForm()){
       const budgetCapChanged=(Number(state.trip.budget)||0)!==previousBudget;
-      const itineraryChanged=budgetCapChanged||["destination","start-date","end-date","travellers","travel-style","travel-party","include-flight","include-hotel","include-activities"].includes(event.target.id)||event.target.name==="trip-interest";
+      const itineraryChanged=budgetCapChanged||["destination","start-date","end-date","travellers","adults","child-ages","travel-style","travel-party","include-flight","include-hotel","include-activities"].includes(event.target.id)||event.target.name==="trip-interest"||event.target.matches("[data-planner-child-age]");
       if(itineraryChanged){
         state.trip.ideas=[];
         render();save(true);
@@ -2735,5 +2757,5 @@
     const number="918147728538";const text="Hi Travlzi! I'd like help planning a "+state.trip.days.length+"-day trip to "+state.trip.destination+" from "+state.trip.origin+".";
     event.currentTarget.href="https://wa.me/"+number+"?text="+encodeURIComponent(text);
   });
-  state.trip=load();const plannerParams=new URLSearchParams(window.location.search);const requestedDestination=plannerParams.get("destination");if(requestedDestination){const chosen=requestedDestination.trim().slice(0,80);const changed=chosen.toLowerCase()!==String(state.trip.destination||"").trim().toLowerCase();state.trip.destination=chosen;if(changed){state.trip.days=buildDays(state.trip);state.trip.ideas=[];state.trip.expenses=[];state.trip.travelDetails={flight:{},hotel:{}};state.trip.budgetMin=10000;state.trip.budget=25000;}}if(plannerParams.get("origin"))state.trip.origin=plannerParams.get("origin").trim().slice(0,80);if(plannerParams.get("startDate"))state.trip.startDate=plannerParams.get("startDate");if(plannerParams.get("endDate"))state.trip.endDate=plannerParams.get("endDate");const requestedTravellers=Number(plannerParams.get("travellers"));if(Number.isInteger(requestedTravellers)&&requestedTravellers>=1&&requestedTravellers<=7)state.trip.travellers=requestedTravellers;if(!Array.isArray(state.trip.days)||!state.trip.days.length||plannerParams.has("startDate")||plannerParams.has("endDate"))state.trip.days=buildDays(state.trip);setFormFromTrip();$("expense-date").value=iso(today);applyLanguage();renderStats();initMap();render();save(true);resolveDestinationMapCenter();loadCurrencyRates();loadSponsoredPartners();loadTripCostEstimate();loadDestinationStory(requestedDestination);
+  state.trip=load();const plannerParams=new URLSearchParams(window.location.search);const requestedDestination=plannerParams.get("destination");if(requestedDestination){const chosen=requestedDestination.trim().slice(0,80);const changed=chosen.toLowerCase()!==String(state.trip.destination||"").trim().toLowerCase();state.trip.destination=chosen;if(changed){state.trip.days=buildDays(state.trip);state.trip.ideas=[];state.trip.expenses=[];state.trip.travelDetails={flight:{},hotel:{}};state.trip.budgetMin=10000;state.trip.budget=25000;}}if(plannerParams.get("origin"))state.trip.origin=plannerParams.get("origin").trim().slice(0,80);if(plannerParams.get("startDate"))state.trip.startDate=plannerParams.get("startDate");if(plannerParams.get("endDate"))state.trip.endDate=plannerParams.get("endDate");const requestedTravellers=Number(plannerParams.get("travellers")),requestedAdults=Number(plannerParams.get("adults")),requestedChildAges=plannerParams.get("childAges");if(requestedChildAges!==null)state.trip.childAges=normaliseChildAges(requestedChildAges.split(",").filter(value=>value!=="").map(Number));if(Number.isInteger(requestedAdults)&&requestedAdults>=1&&requestedAdults<=9)state.trip.adults=requestedAdults;else if(Number.isInteger(requestedTravellers)&&requestedTravellers>=1&&requestedTravellers<=12)state.trip.adults=Math.max(1,requestedTravellers-(state.trip.childAges||[]).length);state.trip.travellers=(Number(state.trip.adults)||2)+(state.trip.childAges||[]).length;if(!Array.isArray(state.trip.days)||!state.trip.days.length||plannerParams.has("startDate")||plannerParams.has("endDate"))state.trip.days=buildDays(state.trip);setFormFromTrip();$("expense-date").value=iso(today);applyLanguage();renderStats();initMap();render();save(true);resolveDestinationMapCenter();loadCurrencyRates();loadSponsoredPartners();loadTripCostEstimate();loadDestinationStory(requestedDestination);
 })();
