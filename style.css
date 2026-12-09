@@ -360,3 +360,22 @@
 @media(max-width:1050px){.orbit-feature{width:174px;padding:8px 10px}.orbit-feature-inner{gap:8px}.orbit-icon{width:33px;height:33px;flex-basis:33px}.orbit-feature strong{font-size:.7rem}.orbit-feature small{font-size:.56rem}}
 @media(max-width:700px){.hero-orbit-experience{width:min(100%,470px)}.orbit-feature{width:160px;min-height:58px;padding:7px 8px}.orbit-feature-inner{gap:7px}.orbit-icon{width:29px;height:29px;flex-basis:29px}.orbit-icon svg{width:16px;height:16px}.orbit-feature strong{font-size:.66rem}.orbit-feature small{font-size:.52rem}.orbit-centre{min-width:150px}}
 @media(prefers-reduced-motion:reduce){.orbit-track,.orbit-feature-inner{animation:none!important}}
+
+/* Homepage: calm editorial story on the left, practical trip search on the right. */
+.hero-static-banner{display:grid;grid-template-columns:minmax(0,1fr) minmax(390px,.88fr);align-items:center;gap:clamp(28px,5vw,76px);height:auto;min-height:680px;max-height:none;padding:clamp(42px,5vw,76px) clamp(28px,5vw,78px);overflow:hidden}
+.hero-static-banner .hero-static-shade{background:linear-gradient(90deg,rgba(5,33,39,.82) 0%,rgba(5,33,39,.67) 48%,rgba(5,33,39,.48) 100%)}
+.hero-static-banner .hero-content{width:auto;max-width:650px;margin:0;padding:0;z-index:2}
+.hero-static-banner .hero-copy{max-width:540px}
+.homepage-search-panel{position:relative;z-index:3;width:100%;max-width:590px;justify-self:end;padding:clamp(20px,2.2vw,30px);border:1px solid rgba(255,255,255,.75);border-radius:22px;background:rgba(250,253,250,.97);box-shadow:0 24px 70px rgba(3,24,27,.28);color:#173d3b}
+.homepage-search-heading .eyebrow{margin:0 0 8px;color:#27796a}
+.homepage-search-heading h2{font:800 clamp(1.45rem,2.5vw,2rem)/1.15 var(--font-head);letter-spacing:-.055em;color:#173d3b;margin:0}
+.homepage-search-heading>p:last-child{font-size:.82rem;color:#6d827a;margin:8px 0 18px}
+.homepage-search-panel .homepage-trip-search{max-width:none;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;gap:10px}
+.homepage-search-panel .home-search-field{padding:10px 12px;min-height:63px}
+.homepage-search-panel .home-search-field input,.homepage-search-panel .home-search-field select{font-size:.83rem}
+.homepage-search-panel .home-search-submit{min-height:50px;font-size:.9rem}
+.homepage-search-panel .home-search-note{padding-top:2px;font-size:.66rem}
+.hero-static-banner .hero-actions{margin-top:22px}
+@media(max-width:900px){.hero-static-banner{grid-template-columns:minmax(0,1fr) minmax(330px,.9fr);gap:24px;padding-inline:28px}.homepage-search-panel{padding:19px}}
+@media(max-width:760px){.hero-static-banner{display:flex;flex-direction:column;align-items:stretch;gap:24px;padding:48px 20px 36px;min-height:0}.hero-static-banner .hero-content{width:auto;max-width:620px;margin:0;padding:0}.homepage-search-panel{max-width:620px;justify-self:stretch;margin:0 auto;padding:18px}.homepage-search-panel .homepage-trip-search{grid-template-columns:1fr 1fr}.hero-static-banner .hero-copy{font-size:.93rem}.hero-static-banner .hero-actions{margin-top:18px}}
+@media(max-width:420px){.homepage-search-panel .homepage-trip-search{grid-template-columns:1fr}.homepage-search-panel .home-search-travellers{grid-column:auto}}
