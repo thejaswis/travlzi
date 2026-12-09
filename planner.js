@@ -1582,7 +1582,7 @@
     seoul:"eastAsia","hong-kong":"eastAsia","new-york-city":"longHaul",
     london:"longHaul",barcelona:"longHaul",amsterdam:"longHaul",prague:"longHaul",
     vienna:"longHaul","san-francisco":"longHaul","los-angeles":"longHaul",
-    sydney:"longHaul",paris:"longHaul",rome:"longHaul",istanbul:"southAsia",
+    sydney:"longHaul",paris:"longHaul",rome:"longHaul",istanbul:"longHaul",
     cairo:"longHaul","cape-town":"longHaul",interlaken:"premiumLongHaul",inverness:"premiumLongHaul"
   };
   const COST_RATE_PROFILES={
@@ -1636,7 +1636,10 @@
       const stay=index<Math.max(0,days-1)?range(roomNight.min*rooms/travellers,roomNight.max*rooms/travellers):range(0,0);
       const outbound=index===0?range(travel.min/2,travel.max/2):range(0,0);
       const inbound=index===days-1?range(travel.min/2,travel.max/2):range(0,0);
-      return {date:day.date||"",distanceKm:Math.round(km),localTransport:local,meals:meal,activities:range(activityCost,activityCost),accommodation:stay,outbound,inbound};
+      const activityRange=range(activityCost,activityCost);
+      const dailyMin=local.min+meal.min+activityRange.min+stay.min+outbound.min+inbound.min;
+      const dailyMax=local.max+meal.max+activityRange.max+stay.max+outbound.max+inbound.max;
+      return {date:day.date||"",distanceKm:Math.round(km),localTransport:local,meals:meal,activities:activityRange,accommodation:stay,outbound,inbound,dailyTotal:range(dailyMin,dailyMax)};
     });
     const sumRange=(field)=>range(dailyRoutes.reduce((sum,d)=>sum+d[field].min,0),dailyRoutes.reduce((sum,d)=>sum+d[field].max,0));
     const localTransport=sumRange("localTransport");
@@ -1680,8 +1683,9 @@
       if(!range||(!range.min&&!range.max))return;
       const line=document.createElement("span");line.textContent=label+" · "+money(singleEstimate(range))+" per person";details.append(line);
     });
+    const dayTotal=document.createElement("strong");dayTotal.className="day-route-cost-total";dayTotal.textContent="Day estimate · "+money(singleEstimate(route.dailyTotal))+" per person · "+money(singleEstimate(route.dailyTotal)*Math.max(1,Number(state.trip.travellers)||1))+" group total";
     const note=document.createElement("small");note.textContent="Route distance is estimated from the planned stops; actual roads, traffic and transport choice may change the fare.";
-    panel.append(title,details,note);return panel;
+    panel.append(title,details,dayTotal,note);return panel;
   }
   function createItineraryTravelCosts(){
     const estimate=state.pricingEstimate?.tripEstimate;
@@ -2165,6 +2169,7 @@
   }
 
   function renderDays(){
+    state.pricingEstimate=buildBenchmarkEstimate(state.trip);
     const container=$("days-container");container.replaceChildren();
     state.trip.days.forEach((day,index)=>{
       const section=document.createElement("section");section.className="day-card";section.dataset.day=index;
