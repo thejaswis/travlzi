@@ -92,6 +92,7 @@ export class TravlziStack extends cdk.Stack {
           'https://travlzi.com',
           'https://www.travlzi.com',
           'https://travlzi.amplify.app',
+          'https://pr-38-vk2v--travlzi.amplify.app',
           'https://*.travlzi.amplify.app',
         ],
         allowMethods: [

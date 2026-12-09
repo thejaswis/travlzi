@@ -267,3 +267,584 @@
 .travel-detail-field input:focus{outline:2px solid rgba(8,127,140,.18);border-color:var(--teal)}
 @media(max-width:760px){.travel-arrangements-grid{grid-template-columns:1fr}}
 @media(max-width:440px){.travel-detail-fields{grid-template-columns:1fr}}
+
+/* Party-size editor and spacious, full-width advanced preferences */
+.trip-form{grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
+.party-picker-field{grid-column:1/-1;padding:16px 18px;border:1px solid #dce8e2;border-radius:12px;background:#f8fbf9}
+.party-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.party-picker-heading>div{display:grid;gap:2px}
+.party-picker-heading strong{font-size:.82rem;color:#244e47}
+.party-picker-heading small,.party-picker-note{font-size:.65rem;color:#80918a}
+.party-total{font-size:.69rem;font-weight:800;color:#26745f;background:#e4f3eb;padding:7px 10px;border-radius:999px;white-space:nowrap}
+.party-picker-counters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.party-counter{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid #e2ece6;border-radius:10px;background:#fff}
+.party-counter>div:first-child{display:grid;gap:2px}
+.party-counter strong{font-size:.76rem;color:#244d46}
+.party-counter small{font-size:.61rem;color:#87958f}
+.planner-child-ages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:11px}
+.planner-child-age{display:grid;gap:5px;font-size:.64rem;font-weight:750;color:#587269}
+.planner-child-age select{width:100%;min-width:0;min-height:38px;padding:8px 9px;border:1px solid #dce8e2;border-radius:8px;background:#fff;color:#244d46;font-size:.73rem}
+.party-picker-note{margin:10px 0 0;line-height:1.5}
+.advanced-preferences{grid-column:1/-1;border:1px solid #dce7e2;border-radius:13px;background:#fbfdfc;overflow:hidden}
+.advanced-preferences>summary{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px 19px;cursor:pointer;list-style:none}
+.advanced-preferences>summary::-webkit-details-marker{display:none}
+.advanced-preferences>summary>span:first-child{display:grid;gap:3px}
+.advanced-preferences>summary strong{font-size:.83rem;color:#244e47}
+.advanced-preferences>summary small{font-size:.65rem;font-weight:500;color:#7c8e86}
+.advanced-toggle{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#e5f3eb;color:#28745f;font-size:1rem}
+.advanced-preferences[open]>.advanced-preferences-grid{display:grid}
+.advanced-preferences[open] .advanced-toggle{background:#1f6a55;color:#fff;font-size:0}
+.advanced-preferences[open] .advanced-toggle:after{content:"−";font-size:1rem}
+.advanced-preferences-grid{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;padding:0 16px 17px}
+.advanced-preference-group{min-width:0;padding:15px;border:1px solid #e1ebe5;border-radius:11px;background:#fff}
+.advanced-group-heading{display:flex;align-items:flex-start;gap:10px;margin-bottom:13px}
+.advanced-group-icon{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:10px;background:#e9f4ee;color:#28745f;font-weight:850}
+.advanced-group-heading h3{margin:0;font:800 .84rem var(--font-head);color:#244b45}
+.advanced-group-heading p{margin:3px 0 0;font-size:.63rem;line-height:1.45;color:#85938c}
+.advanced-preference-group>.field+.field{margin-top:10px}
+.advanced-preference-group .traveller-picker,.advanced-preference-group .component-picker{display:flex;align-items:flex-start;gap:10px 15px;padding:11px;border:1px solid #e2ebe6;border-radius:9px;background:#f9fcfa}
+.advanced-preference-group .traveller-picker label{display:inline-flex;align-items:center;gap:6px;font-size:.68rem}
+.advanced-preference-group .component-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.advanced-preference-group .component-picker legend{grid-column:1/-1}
+.advanced-preference-group .component-estimate,.advanced-preference-group .component-disclaimer{grid-column:1/-1}
+.advanced-preference-group .traveller-filter-dropdown{margin-top:12px}
+.advanced-preference-group .budget-range-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.advanced-preference-group .field>span{font-size:.65rem}
+.advanced-preference-group .field input{font-size:.74rem}
+.trip-form>.generate-button{grid-column:1/-1;justify-self:start;min-width:220px;margin-top:2px}
+@media(max-width:1050px){.trip-form{grid-template-columns:repeat(2,minmax(0,1fr))}.planner-child-ages{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:800px){.trip-form{grid-template-columns:repeat(2,minmax(0,1fr))}.advanced-preferences-grid{grid-template-columns:1fr}.planner-child-ages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.trip-form{grid-template-columns:1fr}.party-picker-counters{grid-template-columns:1fr}.party-picker-heading{align-items:flex-start;flex-direction:column}.planner-child-ages{grid-template-columns:repeat(2,minmax(0,1fr))}.advanced-preferences>summary{padding:14px}.advanced-preferences-grid{padding:0 10px 11px}.advanced-preference-group{padding:12px}.advanced-preference-group .component-picker{grid-template-columns:1fr}.advanced-preference-group .budget-range-grid{grid-template-columns:1fr}.trip-form>.generate-button{width:100%}}
+
+/* Combined travel vibe preferences */
+.travel-vibe-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.travel-vibe-fields .field{min-width:0}
+.travel-vibe-fields .field>span{font-size:.65rem}
+@media(max-width:560px){.travel-vibe-fields{grid-template-columns:1fr}}
+
+
+/* Simple flight and accommodation cost summary above the itinerary. */
+.itinerary-travel-costs{margin:0 0 14px;padding:13px 15px;border:1px solid #dbe9e2;border-radius:12px;background:linear-gradient(115deg,#f7fcf8,#fff)}
+.itinerary-travel-costs-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.itinerary-travel-costs-heading strong{font-size:.76rem;color:#244e47}
+.itinerary-travel-costs-heading small{font-size:.61rem;color:#82938b}
+.itinerary-travel-costs-note{margin:0;color:#7e9188;font-size:.68rem;line-height:1.5}
+.itinerary-travel-cost-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.itinerary-travel-cost-item{display:grid;gap:4px;min-width:0;padding:10px 12px;border:1px solid #e1ece5;border-radius:9px;background:#fff}
+.itinerary-travel-cost-item strong{font-size:.67rem;color:#54766a}
+.itinerary-travel-cost-item span{font-size:.78rem;font-weight:850;color:#244e47;overflow-wrap:anywhere}
+.itinerary-travel-cost-item small{font-size:.59rem;color:#82928b;line-height:1.4}
+@media(max-width:560px){.itinerary-travel-costs{padding:11px}.itinerary-travel-cost-grid{grid-template-columns:1fr}.itinerary-travel-costs-heading{align-items:flex-start;flex-direction:column;gap:3px}}
+
+/* Dropdown triggers match the size and proportions of regular planner fields. */
+.party-picker-field,.advanced-preferences{width:100%;min-width:0}
+.party-picker-trigger,.advanced-preferences>summary.advanced-preferences-trigger{
+  box-sizing:border-box;display:flex;align-items:center;width:100%;min-width:0;
+  min-height:43px;height:43px;gap:9px;padding:0 12px;
+  border:1px solid #dbe6e2;border-radius:8px;background:#fff;box-shadow:none;
+  color:var(--ink);font:500 .85rem var(--font-body);cursor:pointer;
+}
+.party-picker-trigger:hover,.advanced-preferences>summary.advanced-preferences-trigger:hover{
+  border-color:var(--teal);box-shadow:0 0 0 3px rgba(8,127,140,.08);
+}
+.party-picker-trigger:focus-visible,.advanced-preferences>summary.advanced-preferences-trigger:focus-visible{
+  outline:2px solid var(--teal);outline-offset:2px;
+}
+.party-picker-trigger-icon,.advanced-trigger-icon{
+  flex:0 0 23px;width:23px;height:23px;border-radius:7px;font-size:.85rem;
+}
+.party-picker-trigger-copy,.advanced-trigger-copy{
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;min-width:0;
+}
+.party-picker-trigger-copy strong,.advanced-trigger-copy strong{
+  font-size:.85rem;font-weight:650;line-height:1.2;color:var(--ink);
+}
+.party-picker-trigger-copy small,.advanced-trigger-copy small{
+  font-size:.72rem;line-height:1.2;color:#71847d;
+}
+.party-picker-chevron{flex:0 0 8px;width:8px;height:8px;margin-left:auto}
+.advanced-toggle{flex:0 0 23px;width:23px;height:23px;margin-left:auto;font-size:.82rem}
+.party-picker-field[open]>.party-picker-trigger,
+.advanced-preferences[open]>summary.advanced-preferences-trigger{
+  border-color:var(--teal);border-radius:8px 8px 0 0;box-shadow:none;
+}
+@media(max-width:560px){
+  .party-picker-trigger,.advanced-preferences>summary.advanced-preferences-trigger{
+    min-height:43px;height:auto;padding:10px 12px;
+  }
+}
+
+
+/* Final trip-setup dropdown treatment: one field surface, no nested shells. */
+.party-picker-field,
+.advanced-preferences {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.party-picker-trigger,
+.advanced-preferences > summary.advanced-preferences-trigger {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 47px;
+  height: 47px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid #dbe6e2;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: none;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+
+.party-picker-trigger::-webkit-details-marker,
+.advanced-preferences > summary.advanced-preferences-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.party-picker-trigger:hover,
+.advanced-preferences > summary.advanced-preferences-trigger:hover {
+  border-color: #a9cec2;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(8, 127, 140, .055);
+}
+
+.party-picker-trigger:focus-visible,
+.advanced-preferences > summary.advanced-preferences-trigger:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+/* The previous decorative glyphs looked like stray tiny symbols at this scale. */
+.party-picker-trigger-icon,
+.advanced-trigger-icon {
+  display: none !important;
+}
+
+.party-picker-trigger-copy,
+.advanced-trigger-copy {
+  display: flex !important;
+  align-items: baseline;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 8px;
+}
+
+.party-picker-trigger-copy strong,
+.advanced-trigger-copy strong {
+  margin: 0;
+  color: #244b45;
+  font-size: .84rem;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.party-picker-trigger-copy small,
+.advanced-trigger-copy small {
+  color: #788a83;
+  font-size: .73rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.party-picker-chevron {
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border-right: 1.7px solid #68857b;
+  border-bottom: 1.7px solid #68857b;
+  transform: rotate(45deg) translateY(-2px);
+}
+
+.party-picker-field[open] > .party-picker-trigger,
+.advanced-preferences[open] > summary.advanced-preferences-trigger {
+  border-color: #a9cec2;
+  border-radius: 9px;
+  box-shadow: 0 0 0 3px rgba(8, 127, 140, .055);
+}
+
+.party-picker-panel {
+  display: grid;
+  gap: 14px;
+  margin-top: 9px;
+  padding: 16px;
+  border: 1px solid #e1ebe5;
+  border-radius: 11px;
+  background: #fbfdfc;
+  box-shadow: 0 8px 22px rgba(21, 67, 71, .045);
+}
+
+.party-picker-panel-heading {
+  display: grid;
+  gap: 3px;
+}
+
+.party-picker-panel-heading strong {
+  color: #244b45;
+  font-size: .86rem;
+}
+
+.party-picker-panel-heading small {
+  color: #7c8e86;
+  font-size: .72rem;
+}
+
+.party-picker-counters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.party-counter {
+  min-width: 0;
+  padding: 12px 13px;
+  border: 1px solid #e1ebe5;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.party-counter > div:first-child {
+  display: grid;
+  gap: 3px;
+}
+
+.party-counter strong {
+  color: #244b45;
+  font-size: .8rem;
+}
+
+.party-counter small {
+  color: #84938c;
+  font-size: .67rem;
+}
+
+.guest-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 4px;
+  border: 1px solid #e1ebe5;
+  border-radius: 999px;
+  background: #fbfdfc;
+}
+
+.guest-stepper button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #e9f4ee;
+  color: #246b57;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.guest-stepper output {
+  min-width: 14px;
+  color: #244b45;
+  font-size: .8rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.planner-child-ages {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 0;
+}
+
+.planner-child-age {
+  color: #587269;
+  font-size: .68rem;
+}
+
+.planner-child-age select {
+  min-height: 40px;
+}
+
+.party-picker-note {
+  margin: 0;
+  color: #84938c;
+  font-size: .68rem;
+}
+
+/* Advanced preferences share the same closed field treatment. */
+.advanced-preferences > summary.advanced-preferences-trigger {
+  justify-content: flex-start;
+  padding: 0 14px;
+}
+
+.advanced-trigger-copy {
+  gap: 8px;
+}
+
+.advanced-toggle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 25px;
+  width: 25px;
+  height: 25px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: #e9f4ee;
+  color: #28745f;
+  font-size: .9rem;
+}
+
+.advanced-preferences[open] > summary.advanced-preferences-trigger {
+  border-color: #a9cec2;
+}
+
+.advanced-preferences-grid {
+  display: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 9px;
+  padding: 15px;
+  border: 1px solid #e1ebe5;
+  border-radius: 11px;
+  background: #fbfdfc;
+  box-shadow: 0 8px 22px rgba(21, 67, 71, .045);
+}
+
+.advanced-preferences[open] > .advanced-preferences-grid {
+  display: grid;
+}
+
+.advanced-preference-group {
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #e6eee9;
+  border-radius: 9px;
+  background: #fff;
+}
+
+@media (max-width: 800px) {
+  .advanced-preferences-grid {
+    grid-template-columns: 1fr;
+  }
+  .planner-child-ages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .party-picker-trigger,
+  .advanced-preferences > summary.advanced-preferences-trigger {
+    min-height: 47px;
+    height: auto;
+    padding: 11px 13px;
+  }
+  .party-picker-trigger-copy,
+  .advanced-trigger-copy {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .party-picker-counters {
+    grid-template-columns: 1fr;
+  }
+  .party-counter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .planner-child-ages {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .advanced-preferences-grid {
+    padding: 11px;
+  }
+  .advanced-preference-group {
+    padding: 12px;
+  }
+}
+
+
+/* Compact anchored dropdowns, similar to a native destination suggestion menu. */
+.party-picker-field,
+.advanced-preferences {
+  position: relative;
+  overflow: visible;
+}
+
+.party-picker-field[open],
+.advanced-preferences[open] {
+  z-index: 80;
+}
+
+/* Traveller choices open as a small floating menu instead of stretching the form. */
+.party-picker-panel {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 0;
+  z-index: 90;
+  width: min(320px, calc(100vw - 32px));
+  max-height: min(68vh, 430px);
+  overflow-y: auto;
+  padding: 14px;
+  gap: 11px;
+  border: 1px solid #dce8e2;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 14px 34px rgba(20, 55, 54, .14);
+}
+
+.party-picker-panel-heading {
+  gap: 2px;
+}
+
+.party-picker-panel-heading strong {
+  font-size: .82rem;
+}
+
+.party-picker-panel-heading small {
+  font-size: .66rem;
+  line-height: 1.4;
+}
+
+.party-picker-counters {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.party-counter {
+  padding: 9px 10px;
+}
+
+.party-counter strong {
+  font-size: .74rem;
+}
+
+.party-counter small {
+  font-size: .61rem;
+}
+
+.guest-stepper button {
+  width: 25px;
+  height: 25px;
+}
+
+.planner-child-ages {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.planner-child-age select {
+  min-height: 36px;
+  padding: 7px 8px;
+  font-size: .68rem;
+}
+
+.party-picker-note {
+  font-size: .63rem;
+  line-height: 1.45;
+}
+
+/* Advanced filters also float below the field; the menu scrolls internally. */
+.advanced-preferences-grid,
+.advanced-preferences[open] > .advanced-preferences-grid {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 0;
+  z-index: 90;
+  display: none;
+  grid-template-columns: 1fr;
+  gap: 9px;
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(72vh, 500px);
+  overflow-y: auto;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #dce8e2;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 14px 34px rgba(20, 55, 54, .14);
+}
+
+.advanced-preferences[open] > .advanced-preferences-grid {
+  display: grid;
+}
+
+.advanced-preference-group {
+  padding: 11px;
+  border: 1px solid #e7eee9;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.advanced-group-heading {
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.advanced-group-icon {
+  flex-basis: 28px;
+  height: 28px;
+  border-radius: 8px;
+  font-size: .8rem;
+}
+
+.advanced-group-heading h3 {
+  font-size: .78rem;
+}
+
+.advanced-group-heading p {
+  font-size: .59rem;
+}
+
+.advanced-preference-group .traveller-picker {
+  gap: 8px 11px;
+  padding: 9px;
+}
+
+.advanced-preference-group .traveller-picker label {
+  font-size: .63rem;
+}
+
+.advanced-preference-group .budget-range-grid {
+  gap: 8px;
+}
+
+.advanced-preference-group .field > span {
+  font-size: .59rem;
+  line-height: 1.35;
+}
+
+.advanced-preference-group .field input,
+.advanced-preference-group .field select {
+  min-height: 37px;
+  padding: 8px 9px;
+  font-size: .68rem;
+}
+
+@media (max-width: 560px) {
+  .party-picker-panel {
+    width: min(320px, calc(100vw - 32px));
+  }
+  .advanced-preferences-grid,
+  .advanced-preferences[open] > .advanced-preferences-grid {
+    width: min(360px, calc(100vw - 32px));
+    max-height: 70vh;
+  }
+}
