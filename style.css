@@ -335,3 +335,38 @@
 .home-guest-done:hover{background:#185744}
 @media(max-width:1000px){.hero-static-banner{height:auto;min-height:650px;max-height:none;overflow:visible;align-items:stretch}.hero-booking-panel{align-self:start}}
 @media(max-width:700px){.hero-static-banner{height:auto;min-height:0;max-height:none;overflow:visible}.hero-booking-panel{align-self:stretch}}
+
+/* Guest count is a floating popover: it must never resize the booking card. */
+.hero-static-banner{overflow:visible}
+.hero-booking-panel{overflow:visible;isolation:isolate}
+.homepage-trip-search{position:relative}
+.home-search-guest-field{position:relative;z-index:30}
+.home-guest-details{position:relative;display:block;z-index:31}
+.home-guest-panel{
+  position:absolute!important;
+  top:calc(100% + 10px)!important;
+  left:0!important;
+  right:0!important;
+  width:100%!important;
+  max-height:min(48vh,350px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  margin:0!important;
+  padding:14px!important;
+  border:1px solid #d5e5dc!important;
+  border-radius:13px!important;
+  background:#fff!important;
+  box-shadow:0 18px 45px rgba(12,45,40,.2)!important;
+  z-index:80!important;
+}
+.home-guest-details[open] .home-guest-panel{display:block}
+.home-guest-actions{position:sticky;bottom:-14px;padding:10px 0 0;background:linear-gradient(180deg,rgba(255,255,255,.92),#fff 35%)}
+.home-guest-done{min-height:36px;padding:8px 18px}
+.home-search-field input[type="date"]{cursor:pointer}
+@media(max-width:1000px){
+  .hero-static-banner{overflow:visible}
+  .hero-booking-panel{overflow:visible}
+}
+@media(max-width:700px){
+  .home-guest-panel{max-height:min(48vh,330px)}
+}
