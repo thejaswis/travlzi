@@ -42,52 +42,45 @@
         <label class="field"><span data-i18n="startingFrom">Starting from</span><input id="origin" name="origin" value="Bengaluru" placeholder="Your city"></label>
         <label class="field"><span data-i18n="startDate">Start date</span><input id="start-date" name="startDate" type="date" required></label>
         <label class="field"><span data-i18n="endDate">End date</span><input id="end-date" name="endDate" type="date" required></label>
-        <label class="field"><span data-i18n="travellers">Travellers</span><select id="travellers" name="travellers"><option value="1">1 traveller</option><option value="2" selected>2 travellers</option><option value="3">3 travellers</option><option value="4">4 travellers</option><option value="5">5 travellers</option><option value="6">6 travellers</option><option value="7">7+ travellers</option></select></label>
-        <label class="field"><span data-i18n="travelStyle">Travel style</span><select id="travel-style" name="travelStyle"><option value="balanced" data-i18n="balancedStyle">A bit of everything</option><option value="relaxed" data-i18n="relaxedStyle">Slow &amp; relaxed</option><option value="adventure" data-i18n="adventureStyle">Adventure</option><option value="culture" data-i18n="cultureStyle">Culture &amp; food</option><option value="family" data-i18n="familyStyle">Family friendly</option><option value="budget" data-i18n="budgetStyle">Budget conscious</option></select></label>
-        <label class="field"><span>Who is travelling?</span><select id="travel-party" name="travelParty"><option value="mixed">A mix of everyone</option><option value="parents">With parents</option><option value="kids">With kids</option><option value="multigen">Parents + kids</option><option value="couple">Couple-friendly</option><option value="friends">Friends &amp; groups</option><option value="solo">Solo</option></select></label>
-        <details class="preference-dropdown traveller-filter-dropdown">
-          <summary><span>Filter itinerary</span><small>Traveller fit</small></summary>
-          <fieldset class="traveller-filter-picker">
-            <legend>Show stops suited to</legend>
-            <label><input type="checkbox" name="traveller-filter" value="kids"><span>👨‍👩‍👧 Kids</span></label>
-            <label><input type="checkbox" name="traveller-filter" value="parents"><span>🌿 Parents</span></label>
-            <label><input type="checkbox" name="traveller-filter" value="couple"><span>♡ Couples</span></label>
-            <label><input type="checkbox" name="traveller-filter" value="friends"><span>✦ Friends</span></label>
-            <label><input type="checkbox" name="traveller-filter" value="solo"><span>↗ Solo</span></label>
-            <p>Choose one or more. Matching stops stay visible; clear all to see the full plan.</p>
-          </fieldset>
+        <input type="hidden" id="travellers" name="travellers" value="2"><input type="hidden" id="adults" name="adults" value="2"><input type="hidden" id="child-ages" name="childAges" value="">
+        <section class="party-picker-field" id="planner-party-picker" aria-labelledby="party-picker-title">
+          <div class="party-picker-heading"><div><strong id="party-picker-title">Who’s travelling?</strong><small>Set the adults and children for this trip.</small></div><span class="party-total" id="party-total">2 travellers</span></div>
+          <div class="party-picker-counters">
+            <div class="party-counter"><div><strong>Adults</strong><small>18 or above</small></div><div class="guest-stepper"><button type="button" data-planner-adjust="adults" data-step="-1" aria-label="Remove one adult">−</button><output id="planner-adults-count">2</output><button type="button" data-planner-adjust="adults" data-step="1" aria-label="Add one adult">+</button></div></div>
+            <div class="party-counter"><div><strong>Children</strong><small>0–17 years</small></div><div class="guest-stepper"><button type="button" data-planner-adjust="children" data-step="-1" aria-label="Remove one child">−</button><output id="planner-children-count">0</output><button type="button" data-planner-adjust="children" data-step="1" aria-label="Add one child">+</button></div></div>
+          </div>
+          <div id="planner-child-age-fields" class="planner-child-ages" aria-live="polite"></div>
+          <p class="party-picker-note">Add each child’s age to help tailor activities and travel planning.</p>
+        </section>
+        <details class="advanced-preferences">
+          <summary><span><strong>Advanced filters &amp; preferences</strong><small>Trip components, who you’re travelling with, interests and budget</small></span><span class="advanced-toggle" aria-hidden="true">＋</span></summary>
+          <div class="advanced-preferences-grid">
+            <section class="advanced-preference-group">
+              <div class="advanced-group-heading"><span class="advanced-group-icon">✦</span><div><h3>Who is this trip for?</h3><p>Shape recommendations around your group and pace.</p></div></div>
+              <label class="field"><span>Travelling with</span><select id="travel-party" name="travelParty"><option value="mixed">A mix of everyone</option><option value="parents">With parents</option><option value="kids">With kids</option><option value="multigen">Parents + kids</option><option value="couple">Couple-friendly</option><option value="friends">Friends &amp; groups</option><option value="solo">Solo</option></select></label>
+              <label class="field"><span data-i18n="travelStyle">Travel style</span><select id="travel-style" name="travelStyle"><option value="balanced" data-i18n="balancedStyle">A bit of everything</option><option value="relaxed" data-i18n="relaxedStyle">Slow &amp; relaxed</option><option value="adventure" data-i18n="adventureStyle">Adventure</option><option value="culture" data-i18n="cultureStyle">Culture &amp; food</option><option value="family" data-i18n="familyStyle">Family friendly</option><option value="budget" data-i18n="budgetStyle">Budget conscious</option></select></label>
+              <details class="preference-dropdown traveller-filter-dropdown"><summary><span>Filter itinerary</span><small>Traveller fit</small></summary><fieldset class="traveller-filter-picker"><legend>Show stops suited to</legend><label><input type="checkbox" name="traveller-filter" value="kids"><span>👨‍👩‍👧 Kids</span></label><label><input type="checkbox" name="traveller-filter" value="parents"><span>🌿 Parents</span></label><label><input type="checkbox" name="traveller-filter" value="couple"><span>♡ Couples</span></label><label><input type="checkbox" name="traveller-filter" value="friends"><span>✦ Friends</span></label><label><input type="checkbox" name="traveller-filter" value="solo"><span>↗ Solo</span></label><p>Choose one or more. Matching stops stay visible; clear all to see the full plan.</p></fieldset></details>
+            </section>
+            <section class="advanced-preference-group">
+              <div class="advanced-group-heading"><span class="advanced-group-icon">♡</span><div><h3>What do you love?</h3><p>Pick up to three things you’d like more of.</p></div></div>
+              <fieldset class="traveller-picker">
+                <label><input type="checkbox" name="trip-interest" value="foodie"><span>🍜 Foodie</span></label><label><input type="checkbox" name="trip-interest" value="trekking"><span>🥾 Trekking &amp; adventure</span></label><label><input type="checkbox" name="trip-interest" value="culture"><span>🏛️ Culture &amp; heritage</span></label><label><input type="checkbox" name="trip-interest" value="nature"><span>🌿 Nature &amp; wildlife</span></label><label><input type="checkbox" name="trip-interest" value="wildlife"><span>🦋 Wildlife</span></label><label><input type="checkbox" name="trip-interest" value="photography"><span>📸 Photography</span></label><label><input type="checkbox" name="trip-interest" value="shopping"><span>🛍️ Shopping &amp; markets</span></label><label><input type="checkbox" name="trip-interest" value="beaches"><span>🏖️ Beaches &amp; coast</span></label>
+              </fieldset>
+            </section>
+            <section class="advanced-preference-group">
+              <div class="advanced-group-heading"><span class="advanced-group-icon">✈</span><div><h3>Trip components</h3><p>Choose which parts of the trip to include in the estimate.</p></div></div>
+              <fieldset class="component-picker"><legend>Plan for</legend><label class="component-option"><input type="checkbox" id="include-flight" checked><span>Flights <small>Indicative return airfare</small></span></label><label class="component-option"><input type="checkbox" id="include-hotel" checked><span>Accommodation <small>Shared-room estimate</small></span></label><label class="component-option"><input type="checkbox" id="include-activities" checked><span>Activities &amp; experiences</span></label><p class="component-estimate" id="component-estimate" aria-live="polite">Activity budget allowance: —</p><p class="component-disclaimer">These are planning estimates, not live fares or hotel quotes. Travlzi does not book flights or accommodation.</p></fieldset>
+            </section>
+            <section class="advanced-preference-group">
+              <div class="advanced-group-heading"><span class="advanced-group-icon">₹</span><div><h3>Budget comfort zone</h3><p>Set your maximum spend per person.</p></div></div>
+              <div class="budget-range-grid"><label class="field"><span id="budget-min-input-label">Estimated minimum required per person (INR)</span><input id="budget-min" name="budgetMin" type="number" min="1" step="1" value="10000" placeholder="Calculating…" inputmode="numeric" readonly aria-readonly="true" required></label><label class="field"><span id="budget-max-input-label">Maximum budget per person (INR)</span><input id="budget-max" name="budgetMax" type="number" min="1" step="1" value="25000" placeholder="25000" inputmode="numeric" required></label></div>
+            </section>
+          </div>
         </details>
-        <details class="preference-dropdown interest-options">
-          <summary><span>What do you love?</span><small>Choose up to 3</small></summary>
-          <fieldset class="traveller-picker">
-            <label><input type="checkbox" name="trip-interest" value="foodie"><span>🍜 Foodie</span></label>
-            <label><input type="checkbox" name="trip-interest" value="trekking"><span>🥾 Trekking &amp; adventure</span></label>
-            <label><input type="checkbox" name="trip-interest" value="culture"><span>🏛️ Culture &amp; heritage</span></label>
-            <label><input type="checkbox" name="trip-interest" value="nature"><span>🌿 Nature &amp; wildlife</span></label>
-            <label><input type="checkbox" name="trip-interest" value="wildlife"><span>🦋 Wildlife</span></label>
-            <label><input type="checkbox" name="trip-interest" value="photography"><span>📸 Photography</span></label>
-            <label><input type="checkbox" name="trip-interest" value="shopping"><span>🛍️ Shopping &amp; markets</span></label>
-            <label><input type="checkbox" name="trip-interest" value="beaches"><span>🏖️ Beaches &amp; coast</span></label>
-          </fieldset>
-        </details>
-        <details class="component-options preference-dropdown">
-          <summary><span>Trip components</span><small>See what’s included</small></summary>
-          <fieldset class="component-picker">
-            <legend>Choose what to plan for</legend>
-            <label class="component-option"><input type="checkbox" id="include-flight" checked> <span>Flights <small>Include estimated return airfare</small></span></label>
-            <label class="component-option"><input type="checkbox" id="include-hotel" checked> <span>Hotel <small>Include shared-room accommodation</small></span></label>
-            <label class="component-option"><input type="checkbox" id="include-activities" checked> <span>Activities &amp; experiences</span></label>
-            <p class="component-estimate" id="component-estimate" aria-live="polite">Activity budget allowance: —</p>
-            <p class="component-disclaimer">These are planning estimates, not live fares or hotel quotes. Travlzi does not book flights or accommodation.</p>
-          </fieldset>
-        </details>
-        <label class="field"><span id="budget-min-input-label">Estimated minimum required per person (INR)</span><input id="budget-min" name="budgetMin" type="number" min="1" step="1" value="10000" placeholder="Calculating…" inputmode="numeric" readonly aria-readonly="true" required></label>
-        <label class="field"><span id="budget-max-input-label">Maximum budget per person (INR)</span><input id="budget-max" name="budgetMax" type="number" min="1" step="1" value="25000" placeholder="25000" inputmode="numeric" required></label>
         <button class="button button-primary generate-button" type="submit"><span aria-hidden="true">✳</span> <span data-i18n="buildItinerary">Build my itinerary</span></button>
       </form>
       <p class="form-note" data-i18n="formNote">Your plan is saved in this browser. No account needed. You can export it and share the file with your travel group.</p>
     </section>
-
     <section class="planner-toolbar" aria-label="Trip actions">
       <div><span class="trip-kicker" data-i18n="itinerary">YOUR ITINERARY</span><h2 id="trip-title">Goa getaway</h2><p id="trip-subtitle">A thoughtful plan for 2 travellers</p></div>
       <div class="toolbar-actions"><button class="button button-soft" id="add-activity-button" type="button"><span data-i18n="addActivity">＋ Add activity</span></button><div class="export-feature"><div class="export-feature-copy"><span class="export-feature-kicker">TAKE YOUR TRIP WITH YOU</span><span class="export-feature-note">One-time fee · PDF download</span></div><button class="button export-feature-button" id="export-button" type="button"><span>↓ Export PDF · ₹299</span></button><span class="export-feature-status">Secure checkout coming soon</span></div></div>
