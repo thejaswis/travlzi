@@ -321,3 +321,17 @@
 @media(max-width:1000px){.hero-static-banner{grid-template-columns:1fr;gap:28px;padding:48px 28px}.hero-static-banner .hero-content{max-width:720px}.hero-booking-panel{justify-self:start;max-width:620px}.hero-static-banner .hero-copy{margin:16px 0 18px}}
 @media(max-width:700px){.hero-static-banner{display:flex;flex-direction:column;align-items:stretch;min-height:0;padding:42px 18px 35px;gap:24px}.hero-static-banner .hero-content{width:auto;margin:0;padding:0}.hero-booking-panel{max-width:none;padding:18px;border-radius:17px}.homepage-trip-search{gap:8px}.home-search-field{min-height:61px;padding:8px}.guest-child-ages{grid-template-columns:1fr 1fr}}
 @media(max-width:380px){.homepage-trip-search{grid-template-columns:1fr}.home-search-guest-field,.home-search-submit,.home-search-note{grid-column:1}.guest-child-ages{grid-template-columns:1fr}}
+
+/* Homepage guest selector stays inside the booking panel and grows the hero naturally. */
+.hero-static-banner{height:auto;min-height:650px;max-height:none;overflow:visible;align-items:stretch}
+.hero-static-banner .hero-content,.hero-booking-panel{align-self:center}
+.hero-booking-panel{z-index:20}
+.home-guest-details{display:block}
+.home-guest-panel{position:static;inset:auto;width:100%;margin-top:10px;padding:12px;border:1px solid #dce8e2;border-radius:11px;background:#f9fcfa;box-shadow:none}
+.home-guest-row{padding:8px 0}
+.guest-child-ages{grid-template-columns:repeat(2,minmax(0,1fr))}
+.home-guest-actions{display:flex;justify-content:flex-end;margin-top:12px}
+.home-guest-done{min-width:82px;padding:8px 15px;border:0;border-radius:8px;background:#236b55;color:#fff;font-size:.72rem;font-weight:800;cursor:pointer}
+.home-guest-done:hover{background:#185744}
+@media(max-width:1000px){.hero-static-banner{height:auto;min-height:650px;max-height:none;overflow:visible;align-items:stretch}.hero-booking-panel{align-self:start}}
+@media(max-width:700px){.hero-static-banner{height:auto;min-height:0;max-height:none;overflow:visible}.hero-booking-panel{align-self:stretch}}
