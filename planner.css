@@ -322,64 +322,16 @@
 .travel-vibe-fields .field>span{font-size:.65rem}
 @media(max-width:560px){.travel-vibe-fields{grid-template-columns:1fr}}
 
-/* Flights and accommodation sit inside the day-by-day itinerary. */
-.day-travel-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 8px}
-.day-travel-card{min-width:0;padding:12px;border:1px solid #dce9e2;border-radius:11px;background:linear-gradient(135deg,#f7fbf8,#fff)}
-.day-travel-card h4{margin:0;color:#244e47;font:800 .78rem var(--font-head)}
-.day-travel-hint{margin:3px 0 9px;color:#81918a;font-size:.61rem;line-height:1.45}
-.day-travel-route{margin:6px 0 8px;color:#27725f;font-size:.72rem;font-weight:800}
-.day-travel-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.day-travel-field{display:grid;gap:4px;min-width:0;font-size:.59rem;font-weight:750;color:#587269}
-.day-travel-field input{width:100%;min-width:0;min-height:35px;border:1px solid #dbe6e2;border-radius:7px;background:#fff;padding:7px 8px;color:#173d3b;font:600 .68rem var(--font-body)}
-.day-travel-field input:focus{outline:2px solid rgba(8,127,140,.16);border-color:var(--teal)}
-.day-travel-property{margin:7px 0;color:#638077;font-size:.66rem}
-@media(max-width:760px){.day-travel-grid{grid-template-columns:1fr}}
-@media(max-width:440px){.day-travel-fields{grid-template-columns:1fr}}
 
-/* Compact dropdown controls for travellers and advanced trip preferences */
-.party-picker-field{grid-column:1/-1;position:relative;min-width:0;padding:0;border:0;border-radius:12px;background:transparent;overflow:visible}
-.party-picker-trigger,.advanced-preferences-trigger{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:11px 15px;border:1px solid #dce7e2;border-radius:12px;background:#fff;cursor:pointer;list-style:none;text-align:left;box-shadow:0 3px 12px rgba(28,70,58,.045);transition:border-color .18s,box-shadow .18s,background .18s}
-.party-picker-trigger::-webkit-details-marker,.advanced-preferences-trigger::-webkit-details-marker{display:none}
-.party-picker-trigger:hover,.advanced-preferences-trigger:hover{border-color:#a9cfc0;box-shadow:0 5px 18px rgba(28,70,58,.08)}
-.party-picker-trigger-icon,.advanced-trigger-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:11px;background:#eaf5ef;color:#26745f;font-size:1.1rem;font-weight:800}
-.party-picker-trigger-copy,.advanced-trigger-copy{display:grid;gap:3px;min-width:0;flex:1}
-.party-picker-trigger-copy strong,.advanced-trigger-copy strong{font-size:.79rem;font-weight:800;color:#244e47;line-height:1.25}
-.party-picker-trigger-copy small,.advanced-trigger-copy small{font-size:.65rem;line-height:1.35;color:#7a8f86;font-weight:550}
-.party-picker-chevron{width:10px;height:10px;margin:0 4px 4px 12px;border-right:2px solid #66877a;border-bottom:2px solid #66877a;transform:rotate(45deg);transition:transform .18s}
-.party-picker-field[open]>.party-picker-trigger{border-color:#a9cfc0;border-radius:12px 12px 0 0;box-shadow:none;background:#fbfdfb}
-.party-picker-field[open]>.party-picker-trigger .party-picker-chevron{transform:rotate(225deg);margin-top:8px}
-.party-picker-panel{padding:15px 16px 14px;border:1px solid #a9cfc0;border-top:0;border-radius:0 0 12px 12px;background:#fff;box-shadow:0 10px 25px rgba(28,70,58,.07)}
-.party-picker-panel-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:11px}
-.party-picker-panel-heading strong{font-size:.78rem;color:#244e47}
-.party-picker-panel-heading small{font-size:.63rem;color:#87978f}
-.party-picker-counters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.party-counter{min-width:0;min-height:58px;padding:10px 12px;border:1px solid #e3ece7;border-radius:10px;background:#f9fcfa}
-.party-counter>div:first-child strong{font-size:.73rem}
-.party-counter>div:first-child small{font-size:.6rem}
-.guest-stepper{gap:11px}
-.guest-stepper button{width:29px;height:29px;background:#fff}
-.planner-child-ages{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:11px}
-.planner-child-age{padding:8px 9px;border:1px solid #e5eee9;border-radius:9px;background:#fbfdfb}
-.party-picker-note{margin:10px 0 0;font-size:.62rem;line-height:1.45}
-
-/* Advanced filters use a compact dropdown trigger; the panel opens full-width below it. */
-.advanced-preferences{grid-column:1/-1;min-width:0;border:0;border-radius:12px;background:transparent;overflow:visible}
-.advanced-preferences>summary.advanced-preferences-trigger{min-height:62px;padding:11px 15px;border:1px solid #dce7e2;border-radius:12px;background:#fff}
-.advanced-preferences[open]>summary.advanced-preferences-trigger{border-color:#a9cfc0;border-radius:12px 12px 0 0;box-shadow:none;background:#fbfdfb}
-.advanced-preferences>summary.advanced-preferences-trigger>span:first-child{display:grid;gap:3px}
-.advanced-preferences>summary.advanced-preferences-trigger strong{font-size:.79rem;font-weight:800;line-height:1.25;color:#244e47}
-.advanced-preferences>summary.advanced-preferences-trigger small{font-size:.65rem;font-weight:550;line-height:1.35;color:#7a8f86}
-.advanced-trigger-icon{background:#eef1fa;color:#6875ad}
-.advanced-toggle{display:grid;place-items:center;flex:0 0 31px;width:31px;height:31px;margin-left:auto;border-radius:50%;background:#edf5f0;color:#28745f;font-size:1rem;font-weight:650;transition:transform .18s,background .18s}
-.advanced-preferences[open] .advanced-toggle{background:#236b55;color:#fff;font-size:0}
-.advanced-preferences[open] .advanced-toggle:after{content:"−";font-size:1.1rem}
-.advanced-preferences-grid{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:15px;border:1px solid #a9cfc0;border-top:0;border-radius:0 0 12px 12px;background:#f9fcfa;box-shadow:0 10px 25px rgba(28,70,58,.06)}
-.advanced-preference-group{padding:14px;border:1px solid #e5eee9;border-radius:11px;background:#fff}
-.advanced-preference-group .field{gap:5px}
-.advanced-preference-group .field>span{font-size:.63rem}
-.advanced-preference-group .field input,.advanced-preference-group .field select{min-height:40px;padding:9px 10px;font-size:.75rem}
-.advanced-preference-group .traveller-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
-.advanced-preference-group .traveller-picker label{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:8px;background:#f7faf8;font-size:.66rem}
-.advanced-preference-group .traveller-picker input{accent-color:#26745f}
-@media(max-width:800px){.advanced-preferences-grid{grid-template-columns:1fr}.planner-child-ages{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.party-picker-panel{padding:12px}.party-picker-panel-heading{align-items:flex-start;flex-direction:column;gap:3px}.party-picker-counters{grid-template-columns:1fr}.party-picker-trigger,.advanced-preferences>summary.advanced-preferences-trigger{min-height:58px;padding:10px 12px}.advanced-preferences-grid{padding:10px}.advanced-preference-group{padding:12px}}
+/* Simple flight and accommodation cost summary above the itinerary. */
+.itinerary-travel-costs{margin:0 0 14px;padding:13px 15px;border:1px solid #dbe9e2;border-radius:12px;background:linear-gradient(115deg,#f7fcf8,#fff)}
+.itinerary-travel-costs-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.itinerary-travel-costs-heading strong{font-size:.76rem;color:#244e47}
+.itinerary-travel-costs-heading small{font-size:.61rem;color:#82938b}
+.itinerary-travel-costs-note{margin:0;color:#7e9188;font-size:.68rem;line-height:1.5}
+.itinerary-travel-cost-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.itinerary-travel-cost-item{display:grid;gap:4px;min-width:0;padding:10px 12px;border:1px solid #e1ece5;border-radius:9px;background:#fff}
+.itinerary-travel-cost-item strong{font-size:.67rem;color:#54766a}
+.itinerary-travel-cost-item span{font-size:.78rem;font-weight:850;color:#244e47;overflow-wrap:anywhere}
+.itinerary-travel-cost-item small{font-size:.59rem;color:#82928b;line-height:1.4}
+@media(max-width:560px){.itinerary-travel-costs{padding:11px}.itinerary-travel-cost-grid{grid-template-columns:1fr}.itinerary-travel-costs-heading{align-items:flex-start;flex-direction:column;gap:3px}}
