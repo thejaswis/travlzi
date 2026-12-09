@@ -335,3 +335,41 @@
 .itinerary-travel-cost-item span{font-size:.78rem;font-weight:850;color:#244e47;overflow-wrap:anywhere}
 .itinerary-travel-cost-item small{font-size:.59rem;color:#82928b;line-height:1.4}
 @media(max-width:560px){.itinerary-travel-costs{padding:11px}.itinerary-travel-cost-grid{grid-template-columns:1fr}.itinerary-travel-costs-heading{align-items:flex-start;flex-direction:column;gap:3px}}
+
+/* Dropdown triggers match the size and proportions of regular planner fields. */
+.party-picker-field,.advanced-preferences{width:100%;min-width:0}
+.party-picker-trigger,.advanced-preferences>summary.advanced-preferences-trigger{
+  box-sizing:border-box;display:flex;align-items:center;width:100%;min-width:0;
+  min-height:43px;height:43px;gap:9px;padding:0 12px;
+  border:1px solid #dbe6e2;border-radius:8px;background:#fff;box-shadow:none;
+  color:var(--ink);font:500 .85rem var(--font-body);cursor:pointer;
+}
+.party-picker-trigger:hover,.advanced-preferences>summary.advanced-preferences-trigger:hover{
+  border-color:var(--teal);box-shadow:0 0 0 3px rgba(8,127,140,.08);
+}
+.party-picker-trigger:focus-visible,.advanced-preferences>summary.advanced-preferences-trigger:focus-visible{
+  outline:2px solid var(--teal);outline-offset:2px;
+}
+.party-picker-trigger-icon,.advanced-trigger-icon{
+  flex:0 0 23px;width:23px;height:23px;border-radius:7px;font-size:.85rem;
+}
+.party-picker-trigger-copy,.advanced-trigger-copy{
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;min-width:0;
+}
+.party-picker-trigger-copy strong,.advanced-trigger-copy strong{
+  font-size:.85rem;font-weight:650;line-height:1.2;color:var(--ink);
+}
+.party-picker-trigger-copy small,.advanced-trigger-copy small{
+  font-size:.72rem;line-height:1.2;color:#71847d;
+}
+.party-picker-chevron{flex:0 0 8px;width:8px;height:8px;margin-left:auto}
+.advanced-toggle{flex:0 0 23px;width:23px;height:23px;margin-left:auto;font-size:.82rem}
+.party-picker-field[open]>.party-picker-trigger,
+.advanced-preferences[open]>summary.advanced-preferences-trigger{
+  border-color:var(--teal);border-radius:8px 8px 0 0;box-shadow:none;
+}
+@media(max-width:560px){
+  .party-picker-trigger,.advanced-preferences>summary.advanced-preferences-trigger{
+    min-height:43px;height:auto;padding:10px 12px;
+  }
+}
