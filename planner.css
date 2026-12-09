@@ -335,6 +335,10 @@
 .itinerary-travel-cost-item small,.itinerary-actual-spend{font-size:.59rem;color:#82928b;line-height:1.4}
 .itinerary-actual-spend{margin:0;padding-top:6px;border-top:1px solid #e6eee9;color:#39745e;font-weight:700}
 .itinerary-travel-costs-disclaimer{line-height:1.4}
+.itinerary-travel-search-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
+.itinerary-travel-search-links a{display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;border:1px solid #d7e5dc;border-radius:7px;background:#fff;color:#245c4c;font-size:.65rem;font-weight:650;text-decoration:none}
+.itinerary-travel-search-links a:hover{background:#f0f7f2;border-color:#9bbca7}
+@media(max-width:420px){.itinerary-travel-search-links a{flex:1 1 100%}}
 @media(max-width:560px){.itinerary-travel-costs{padding:10px}.itinerary-travel-cost-grid{grid-template-columns:1fr 1fr}.itinerary-travel-costs-heading{align-items:flex-start;flex-direction:column;gap:1px}}
 @media print{.itinerary-travel-costs{break-inside:avoid;background:#fff;border:1px solid #bbb;margin:6px 0;padding:8px 10px}.itinerary-travel-costs-disclaimer{color:#555}}
 
