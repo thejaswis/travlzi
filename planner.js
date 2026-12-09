@@ -1575,40 +1575,47 @@
   }
   function createItineraryTravelCosts(){
     const estimate=state.pricingEstimate?.tripEstimate;
-    if(!estimate)return null;
-    const travellers=Math.max(1,Number(estimate.travellers)||Number(state.trip.travellers)||1);
-    const group=estimate.groupComponents||{};
-    const flight=singleEstimate(estimate.flightsReturnPerPerson);
-    const flightGroup=singleEstimate(group.flightsReturn||{min:flight*travellers,max:flight*travellers});
-    const roomNight=singleEstimate(estimate.hotelPerRoomPerNight);
-    const stayPerPerson=singleEstimate(estimate.hotelPerPersonForTrip);
-    const stayGroup=singleEstimate(group.accommodation||{min:stayPerPerson*travellers,max:stayPerPerson*travellers});
-    const rooms=Math.max(1,Number(estimate.roomsNeeded)||1),nights=Math.max(0,Number(estimate.nights)||0);
+    const travellers=Math.max(1,Number(estimate?.travellers)||Number(state.trip.travellers)||1);
+    const group=estimate?.groupComponents||{};
+    const flight=estimate?singleEstimate(estimate.flightsReturnPerPerson):0;
+    const flightGroup=estimate?singleEstimate(group.flightsReturn||{min:flight*travellers,max:flight*travellers}):0;
+    const roomNight=estimate?singleEstimate(estimate.hotelPerRoomPerNight):0;
+    const stayPerPerson=estimate?singleEstimate(estimate.hotelPerPersonForTrip):0;
+    const stayGroup=estimate?singleEstimate(group.accommodation||{min:stayPerPerson*travellers,max:stayPerPerson*travellers}):0;
+    const rooms=Math.max(1,Number(estimate?.roomsNeeded)||1),nights=Math.max(0,Number(estimate?.nights)||0);
     const actualSpend=(state.trip.expenses||[]).reduce((sum,item)=>sum+(Number(item.amount)||0),0);
-    const panel=document.createElement("section");panel.className="itinerary-travel-costs";panel.setAttribute("aria-label","Travel and stay cost details");
+    const panel=document.createElement("section");panel.className="itinerary-travel-costs";panel.setAttribute("aria-label","Flights and accommodation");
     const heading=document.createElement("div");heading.className="itinerary-travel-costs-heading";
-    const title=document.createElement("strong");title.textContent="Getting there & staying";
-    const note=document.createElement("small");note.textContent="Estimated trip costs · "+travellers+" traveller"+(travellers===1?"":"s");
+    const title=document.createElement("strong");title.textContent="Flights & places to stay";
+    const note=document.createElement("small");note.textContent=travellers+" traveller"+(travellers===1?"":"s")+" · "+(estimate?"planning estimate":"live search links");
     heading.append(title,note);
     const rows=document.createElement("div");rows.className="itinerary-travel-cost-grid";
     const flightRow=document.createElement("div");flightRow.className="itinerary-travel-cost-item";
     const flightLabel=document.createElement("span");flightLabel.textContent="✈ Return flights";
-    const flightAmount=document.createElement("strong");flightAmount.textContent=money(flight)+" per person";
-    const flightMeta=document.createElement("small");flightMeta.textContent="Group estimate · "+money(flightGroup);
+    const flightAmount=document.createElement("strong");flightAmount.textContent=estimate?money(flight)+" per person":"Check current fares";
+    const flightMeta=document.createElement("small");flightMeta.textContent=estimate?"Group estimate · "+money(flightGroup):"Compare available flights for your dates.";
     flightRow.append(flightLabel,flightAmount,flightMeta);
     const stayRow=document.createElement("div");stayRow.className="itinerary-travel-cost-item";
     const stayLabel=document.createElement("span");stayLabel.textContent="⌂ Accommodation";
-    const stayAmount=document.createElement("strong");stayAmount.textContent=money(roomNight)+" per room / night";
-    const stayMeta=document.createElement("small");stayMeta.textContent=money(stayPerPerson)+" per person for "+nights+" nights · "+money(stayGroup)+" group total · "+rooms+" room"+(rooms===1?"":"s");
+    const stayAmount=document.createElement("strong");stayAmount.textContent=estimate?money(roomNight)+" per room / night":"Check hotel prices";
+    const stayMeta=document.createElement("small");stayMeta.textContent=estimate?money(stayPerPerson)+" per person for "+nights+" nights · "+money(stayGroup)+" group total · "+rooms+" room"+(rooms===1?"":"s"):"Compare stays for "+travellers+" traveller"+(travellers===1?"":"s")+".";
     stayRow.append(stayLabel,stayAmount,stayMeta);
     rows.append(flightRow,stayRow);panel.append(heading,rows);
+    const links=document.createElement("div");links.className="itinerary-travel-search-links";
+    const flightSearch=new URL("https://www.google.com/travel/flights");
+    flightSearch.searchParams.set("q","Flights from "+(state.trip.origin||"your nearest airport")+" to "+state.trip.destination+" departing "+state.trip.startDate+" returning "+state.trip.endDate+" for "+travellers+" travellers");
+    const flightLink=document.createElement("a");flightLink.href=flightSearch.toString();flightLink.target="_blank";flightLink.rel="noopener noreferrer";flightLink.textContent="Compare live flights ↗";
+    const hotelSearch=new URL("https://www.google.com/travel/search");
+    hotelSearch.searchParams.set("q","Hotels in "+state.trip.destination+" check-in "+state.trip.startDate+" check-out "+state.trip.endDate+" for "+travellers+" guests");
+    const hotelLink=document.createElement("a");hotelLink.href=hotelSearch.toString();hotelLink.target="_blank";hotelLink.rel="noopener noreferrer";hotelLink.textContent="Compare hotels ↗";
+    links.append(flightLink,hotelLink);panel.append(links);
     if(actualSpend>0){
       const actual=document.createElement("p");actual.className="itinerary-actual-spend";
       actual.textContent="Actual spend logged so far · "+money(actualSpend)+" for the group";
       panel.append(actual);
     }
     const caveat=document.createElement("small");caveat.className="itinerary-travel-costs-disclaimer";
-    caveat.textContent="Single planning estimates, not live airline fares or hotel quotes. Confirm current prices before booking.";
+    caveat.textContent=estimate?"Planning estimates only — not live quotes. Use the links above to check current prices, baggage, room details and cancellation terms.":"Live prices are shown by the travel search sites after you open a link. Travlzi does not book or charge you.";
     panel.append(caveat);
     return panel;
   }
@@ -1693,7 +1700,7 @@
         render();save(true);
       }
     }finally{
-      if(requestId===state.pricingRequestId){state.pricingLoading=false;renderTripCostEstimate();}
+      if(requestId===state.pricingRequestId){state.pricingLoading=false;renderTripCostEstimate();renderDays();}
     }
   }
   function syncCurrencyLabels(){
