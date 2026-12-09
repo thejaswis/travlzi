@@ -79,7 +79,7 @@ nav.addEventListener("click",event=>{
 document.addEventListener("click",event=>{
  if(!nav.contains(event.target)&&!menuToggle?.contains(event.target))closeNavigation();
 });
-window.addEventListener("resize",()=>{if(window.innerWidth>760)closeNavigation();});
+window.addEventListener("resize",()=>{if(window.innerWidth>900)closeNavigation();});
 window.addEventListener("travlzi:auth-changed",()=>{
  const fallback=claims().name||claims().email?.split("@")[0]||"My profile";
  render(fallback);
