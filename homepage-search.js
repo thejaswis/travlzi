@@ -3,22 +3,45 @@
   if (!form) return;
   const start = document.getElementById("home-start-date");
   const end = document.getElementById("home-end-date");
+  const guestDetails = document.getElementById("home-guest-details");
+  const summary = document.getElementById("home-guest-summary");
+  const ageFields = document.getElementById("home-child-age-fields");
+  const adultsInput = document.getElementById("home-adults");
+  const travellersInput = document.getElementById("home-travellers");
+  const agesInput = document.getElementById("home-child-ages-value");
   const today = new Date();
   const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  start.min = localToday;
-  end.min = localToday;
-  start.addEventListener("change", () => { end.min = start.value || localToday; if (end.value && start.value && end.value < start.value) end.value = ""; });
-  form.addEventListener("submit", event => {
-    if ((start.value && !end.value) || (!start.value && end.value)) {
-      event.preventDefault();
-      alert("Please choose both a start and end date, or leave both open for now.");
-      (start.value ? end : start).focus();
-      return;
-    }
-    if (start.value && end.value && end.value < start.value) {
-      event.preventDefault();
-      alert("Your end date must be on or after your start date.");
-      end.focus();
-    }
+  start.min = localToday; end.min = localToday;
+  let adults = 2, childAges = [];
+  function ageOptions(selected) { return Array.from({length:18},(_,age)=>'<option value="'+age+'"'+(age===selected?' selected':'')+'>'+(age===0?'Under 1':age+' years')+'</option>').join(""); }
+  function syncParty() {
+    const children = childAges.length;
+    document.getElementById("home-adults-count").textContent=String(adults);
+    document.getElementById("home-children-count").textContent=String(children);
+    document.querySelectorAll("[data-home-adjust]").forEach(button=>{
+      const kind=button.dataset.homeAdjust,step=Number(button.dataset.step);
+      button.disabled=kind==="adults"?(adults+step<1||adults+children+step>12):(children+step<0||children+step>8||adults+children+step>12);
+    });
+    summary.textContent=adults+" adult"+(adults===1?"":"s")+(children?" · "+children+" child"+(children===1?"":"ren"):"");
+    adultsInput.value=String(adults);travellersInput.value=String(adults+children);agesInput.value=childAges.join(",");
+    ageFields.innerHTML=childAges.map((age,index)=>'<label class="guest-child-age"><span>Child '+(index+1)+' age</span><select data-home-child-age="'+index+'" aria-label="Child '+(index+1)+' age">'+ageOptions(age)+'</select></label>').join("");
+  }
+  guestDetails.addEventListener("click",event=>{
+    const button=event.target.closest("[data-home-adjust]");if(!button)return;event.preventDefault();
+    const kind=button.dataset.homeAdjust,step=Number(button.dataset.step);
+    if(kind==="adults")adults=Math.max(1,Math.min(9,adults+step));
+    else if(childAges.length+step>=0&&childAges.length+step<=8&&adults+childAges.length+step<=12){if(step>0)childAges.push(8);else childAges.pop();}
+    syncParty();
   });
+  guestDetails.addEventListener("change",event=>{
+    if(!event.target.matches("[data-home-child-age]"))return;
+    childAges[Number(event.target.dataset.homeChildAge)]=Number(event.target.value);agesInput.value=childAges.join(",");
+  });
+  start.addEventListener("change",()=>{end.min=start.value||localToday;if(end.value&&start.value&&end.value<start.value)end.value="";});
+  form.addEventListener("submit",event=>{
+    if((start.value&&!end.value)||(!start.value&&end.value)){event.preventDefault();alert("Choose both trip dates, or leave both empty for now.");(start.value?end:start).focus();return;}
+    if(start.value&&end.value&&end.value<start.value){event.preventDefault();alert("Your end date must be on or after your start date.");end.focus();return;}
+    syncParty();
+  });
+  syncParty();
 })();
