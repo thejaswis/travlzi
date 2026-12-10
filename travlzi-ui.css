@@ -262,3 +262,8 @@ input[type="date"]{cursor:pointer}
 
 /* Circular Travlzi identity mark in site footers. */
 .footer-brand .brand-logo{display:block;width:46px;height:46px;max-height:46px;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:center}
+
+/* Keep the planner's logo square and circular despite its page-specific image sizing. */
+.planner-header .brand img.brand-logo{width:58px;height:58px;max-height:58px;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:center}
+@media(max-width:900px){.planner-header .brand img.brand-logo{width:54px;height:54px;max-height:54px}}
+@media(max-width:430px){.planner-header .brand img.brand-logo{width:52px;height:52px;max-height:52px}}
