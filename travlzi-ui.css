@@ -206,3 +206,55 @@ input[type="date"]{cursor:pointer}
   .workspace-grid,.map-column{min-width:0}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+
+/* Mobile reliability pass: deterministic menu visibility and compact layouts. */
+[data-travlzi-nav][hidden]{display:none!important}
+.travlzi-menu-toggle{min-width:44px;min-height:44px;display:none;align-items:center;justify-content:center;border-radius:10px}
+.travlzi-menu-toggle:focus-visible{outline:3px solid #9bd9cb;outline-offset:2px}
+@media(max-width:900px){
+ .travlzi-header{position:sticky;top:0;isolation:isolate;overflow:visible}
+ .travlzi-menu-toggle{display:inline-flex;position:relative;z-index:121;line-height:1}
+ .travlzi-nav{display:none!important;position:absolute;top:100%;left:0;right:0;z-index:120;width:100%;max-height:calc(100dvh - 70px);overflow-y:auto;overscroll-behavior:contain;padding:12px 18px 20px;background:#fff;border-top:1px solid #edf2ee;border-bottom:1px solid #dfe8e2;box-shadow:0 16px 28px rgba(15,50,48,.14);flex-direction:column;align-items:stretch;gap:4px}
+ .travlzi-nav.open{display:flex!important}
+ .travlzi-nav>a{min-height:44px;display:flex;align-items:center;padding:11px 8px!important}
+ .travlzi-nav .language-control{min-height:44px}
+ .travlzi-nav .travlzi-auth-slot{width:100%}
+ .travlzi-nav .travlzi-profile-menu{position:static;width:100%;margin-top:8px;box-shadow:none}
+ .planner-header .travlzi-nav{gap:4px}
+}
+@media(max-width:760px){
+ .hero-static-banner{min-height:0;height:auto;max-height:none;padding:38px 18px 30px;gap:22px;background-position:58% center}
+ .hero-static-banner .hero-content{width:100%;max-width:none;margin:0;padding:0}
+ .hero-static-banner h1{font-size:clamp(2.25rem,9vw,3.4rem);overflow-wrap:anywhere}
+ .hero-static-banner .hero-copy{font-size:.92rem;line-height:1.65}
+ .hero-booking-panel{width:100%;max-width:none;min-width:0;padding:17px;border-radius:16px}
+ .homepage-trip-search{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .home-search-field{min-width:0}
+ .home-search-field input{font-size:16px}
+ .approach-section,.about-section{grid-template-columns:minmax(0,1fr);gap:30px}
+ .approach-section{padding:55px 20px}
+ .approach-image-wrap{min-height:320px;height:320px}
+ .approach-image-wrap>img{min-height:0;height:100%;border-radius:130px 130px 14px 14px}
+ .image-stamp{width:94px;height:94px;right:8px;bottom:18px}
+ .image-stamp strong{font-size:1.1rem}
+ .about-card{transform:none;min-height:230px;padding:28px 24px}
+ .contact-decoration{display:none}
+ .contact-section{padding:58px 20px}
+ .chat-launcher{right:14px;bottom:14px;padding:11px 14px}
+ .chat-panel{right:10px;bottom:70px;width:calc(100vw - 20px);max-height:calc(100dvh - 90px)}
+ .site-footer{padding:22px 18px;gap:12px}
+}
+@media(max-width:430px){
+ .travlzi-header{padding-inline:14px}
+ .travlzi-header .brand-logo{width:min(138px,42vw)}
+ .hero-static-banner{padding:32px 15px 25px}
+ .homepage-trip-search{grid-template-columns:1fr}
+ .home-search-guest-field,.home-search-submit,.home-search-note{grid-column:1}
+ .guest-child-ages{grid-template-columns:1fr}
+ .hero-booking-panel{padding:15px}
+ .section{padding-inline:15px}
+ .inspiration-actions{align-items:stretch;flex-direction:column}
+ .inspiration-actions .button,.inspiration-actions .text-link{width:100%;text-align:center}
+ .chat-launcher{font-size:.78rem}
+}
