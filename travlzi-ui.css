@@ -2,7 +2,7 @@
 body{background:var(--cream)}
 .travlzi-header{height:78px;min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 clamp(20px,6vw,88px);background:rgba(255,255,255,.94);border-bottom:1px solid rgba(23,59,61,.09);position:sticky;top:0;z-index:100;backdrop-filter:blur(16px)}
 .travlzi-header .brand{display:flex;align-items:center;flex:0 0 auto}
-.travlzi-header .brand-logo{display:block;width:168px;height:auto;max-height:none;object-fit:contain}
+.travlzi-header .brand-logo{display:block;width:58px;height:58px;max-height:58px;aspect-ratio:1;flex:0 0 58px;border-radius:50%;object-fit:cover;object-position:center}
 .travlzi-nav{display:flex;align-items:center;justify-content:flex-end;gap:clamp(14px,2.2vw,30px);font-size:.84rem;font-weight:650;color:#355658}
 .travlzi-nav>a:not(.nav-cta):not(.header-cta){padding:10px 0;transition:color .2s}
 .travlzi-nav>a:hover{color:var(--teal-dark)}
@@ -54,7 +54,7 @@ body{background:var(--cream)}
 @media(max-width:900px){.travlzi-header{padding-inline:22px}.travlzi-nav{gap:14px;font-size:.78rem}}
 @media(max-width:760px){
  .travlzi-header{height:70px;min-height:70px;padding-inline:18px}
- .travlzi-header .brand-logo{width:145px}
+ .travlzi-header .brand-logo{width:54px;height:54px;max-height:54px;flex-basis:54px}
  .travlzi-menu-toggle{display:block}
  .travlzi-nav{display:none;position:absolute;top:69px;left:0;right:0;padding:18px 20px 22px;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 18px 28px rgba(14,48,48,.1);flex-direction:column;align-items:stretch;gap:8px}
  .travlzi-nav.open{display:flex}
@@ -164,7 +164,7 @@ input,select,textarea,button{max-width:100%}
 input[type="date"]{cursor:pointer}
 @media(max-width:900px){
   .travlzi-header{height:70px;min-height:70px;padding-inline:18px;gap:12px}
-  .travlzi-header .brand-logo{width:145px;max-width:42vw}
+  .travlzi-header .brand-logo{width:54px;height:54px;max-height:54px;max-width:54px;flex-basis:54px}
   .travlzi-menu-toggle{display:block}
   .travlzi-nav{display:none;position:absolute;top:69px;left:0;right:0;z-index:110;max-height:calc(100dvh - 70px);overflow:auto;padding:18px 22px 22px;background:rgba(255,255,255,.985);border-bottom:1px solid #e4e8df;box-shadow:0 16px 28px rgba(15,50,48,.13);flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px}
   .travlzi-nav.open{display:flex}
@@ -247,7 +247,7 @@ input[type="date"]{cursor:pointer}
 }
 @media(max-width:430px){
  .travlzi-header{padding-inline:14px}
- .travlzi-header .brand-logo{width:min(138px,42vw)}
+ .travlzi-header .brand-logo{width:52px;height:52px;max-height:52px;max-width:52px;flex-basis:52px}
  .hero-static-banner{padding:32px 15px 25px}
  .homepage-trip-search{grid-template-columns:1fr}
  .home-search-guest-field,.home-search-submit,.home-search-note{grid-column:1}
@@ -257,4 +257,26 @@ input[type="date"]{cursor:pointer}
  .inspiration-actions{align-items:stretch;flex-direction:column}
  .inspiration-actions .button,.inspiration-actions .text-link{width:100%;text-align:center}
  .chat-launcher{font-size:.78rem}
+}
+
+
+/* Circular Travlzi identity mark in site footers. */
+.footer-brand .brand-logo{display:block;width:46px;height:46px;max-height:46px;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:center}
+
+/* Keep the planner's logo square and circular despite its page-specific image sizing. */
+.planner-header .brand img.brand-logo{width:58px;height:58px;max-height:58px;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:center}
+@media(max-width:900px){.planner-header .brand img.brand-logo{width:54px;height:54px;max-height:54px}}
+@media(max-width:430px){.planner-header .brand img.brand-logo{width:52px;height:52px;max-height:52px}}
+
+/* Slightly larger circular logo treatment for better header presence. */
+.travlzi-header .brand-logo{width:68px;height:68px;max-height:68px;flex-basis:68px}
+.footer-brand .brand-logo{width:54px;height:54px;max-height:54px}
+.planner-header .brand img.brand-logo{width:68px;height:68px;max-height:68px}
+@media(max-width:900px){
+ .travlzi-header .brand-logo{width:62px;height:62px;max-height:62px;max-width:62px;flex-basis:62px}
+ .planner-header .brand img.brand-logo{width:62px;height:62px;max-height:62px}
+}
+@media(max-width:430px){
+ .travlzi-header .brand-logo{width:58px;height:58px;max-height:58px;max-width:58px;flex-basis:58px}
+ .planner-header .brand img.brand-logo{width:58px;height:58px;max-height:58px}
 }
