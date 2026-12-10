@@ -28,22 +28,3 @@
 .trip-poster-meta strong{font-size:.76rem;color:#244b45}
 .trip-poster-meta small{font-size:.64rem;color:#809089}
 @media(max-width:760px){.planned-trip-poster-card{grid-template-columns:1fr;padding:13px;gap:16px}.planned-trip-poster-image img{max-height:none}.planned-trip-poster-copy{padding:5px 5px 10px}}
-
-/* Shareable upcoming trip detail page */
-.group-trip-detail-hero{min-height:450px}
-.group-trip-detail-actions,.group-trip-bottom-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.trip-share-button{display:inline-flex;align-items:center;gap:10px;padding:13px 19px;border:1px solid #cbded4;border-radius:999px;background:rgba(255,255,255,.75);color:#17494b;font:800 .82rem "DM Sans",sans-serif;cursor:pointer}
-.trip-share-button:hover{background:#fff;border-color:#8db8a7}
-.trip-share-status{min-height:1.2em;margin:12px 0 0;color:#356b5b;font-size:.78rem}
-.group-trip-detail-content{max-width:1050px;margin:auto;padding:70px 24px 90px}
-.group-trip-detail-content>h2{max-width:760px;margin:0;color:#173b3d;font:750 clamp(2rem,4vw,3.2rem)/1.12 Manrope,sans-serif;letter-spacing:-.06em}
-.group-trip-detail-content>h2 em{font:400 1.04em Georgia,serif;color:#087f8c}
-.group-trip-detail-content>p:not(.eyebrow){max-width:690px;color:#687d79;line-height:1.8}
-.group-trip-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:30px 0}
-.group-trip-info-grid article{padding:22px;border:1px solid #e3e8df;border-radius:16px;background:#fff}
-.group-trip-info-grid article>span{color:#087f8c;font-size:.7rem;font-weight:800;letter-spacing:.12em}
-.group-trip-info-grid h3{margin:12px 0 6px;color:#173b3d;font:750 1.05rem Manrope,sans-serif}
-.group-trip-info-grid p{margin:0;color:#687d79;font-size:.84rem;line-height:1.65}
-.group-trip-note{padding:15px 18px;border-left:3px solid #9fc8b6;background:#eef5ee;font-size:.8rem}
-.group-trip-bottom-actions{margin-top:26px}
-@media(max-width:700px){.group-trip-info-grid{grid-template-columns:1fr}.group-trip-detail-content{padding:52px 20px 65px}.group-trip-detail-actions{align-items:stretch;flex-direction:column}.group-trip-detail-actions>*{justify-content:center}}
