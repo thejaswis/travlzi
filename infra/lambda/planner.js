@@ -48,6 +48,7 @@ function validRequest(input) {
   if (!Number.isInteger(input.travellers) || input.travellers < 1 || input.travellers > 20) return false;
   if (typeof input.style !== "string" || input.style.length > 40) return false;
   if (input.interests !== undefined && (typeof input.interests !== "string" || input.interests.length > 500)) return false;
+  if (input.candidatePlaces !== undefined && (!Array.isArray(input.candidatePlaces) || input.candidatePlaces.length > 40)) return false;
   if (input.roomSharing !== undefined && (!Number.isInteger(input.roomSharing) || input.roomSharing < 1 || input.roomSharing > 4)) return false;
   if (!Number.isFinite(input.budgetPerPerson) || input.budgetPerPerson < 0 || input.budgetPerPerson > 100000000) return false;
   const days = (Date.parse(input.endDate + "T00:00:00Z") - Date.parse(input.startDate + "T00:00:00Z")) / 86400000;
@@ -286,8 +287,38 @@ function dateAt(startDate, offset) {
 function boundedText(value, maxLength, fallback = "") {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : fallback;
 }
+const ALLOWED_PLACE_CATEGORIES = new Set(["Attraction", "Food", "Nature", "Culture"]);
+function sanitizeCandidatePlaces(raw) {
+  if (!Array.isArray(raw)) return [];
+  const seenIds = new Set();
+  const seenNames = new Set();
+  return raw.slice(0, 40).map(item => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+    const id = boundedText(item.id, 64);
+    const name = boundedText(item.name, 90);
+    const category = ALLOWED_PLACE_CATEGORIES.has(item.category) ? item.category : "Attraction";
+    const lat = Number(item.lat);
+    const lon = Number(item.lon);
+    if (!/^[a-z0-9-]{1,64}$/.test(id) || !name ||
+        !Number.isFinite(lat) || lat < -90 || lat > 90 ||
+        !Number.isFinite(lon) || lon < -180 || lon > 180) return null;
+    const nameKey = name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    if (seenIds.has(id) || seenNames.has(nameKey)) return null;
+    seenIds.add(id);
+    seenNames.add(nameKey);
+    const rawCost = Number(item.cost);
+    return {
+      id, name, category, lat, lon,
+      note: boundedText(item.note, 120, "Check current access and opening details before visiting."),
+      cost: Number.isFinite(rawCost) ? Math.max(0, Math.min(100000, Math.round(rawCost))) : 0,
+      costKnown: item.costKnown === true
+    };
+  }).filter(Boolean);
+}
 async function generateItinerary(input) {
   const dayCount = Math.max(1, Math.round((Date.parse(input.endDate + "T00:00:00Z") - Date.parse(input.startDate + "T00:00:00Z")) / 86400000) + 1);
+  const candidatePlaces = sanitizeCandidatePlaces(input.candidatePlaces);
+  if (!candidatePlaces.length) throw new Error("No grounded place candidates were supplied");
   const request = {
     destination: input.destination.trim(),
     origin: input.origin.trim(),
@@ -297,23 +328,21 @@ async function generateItinerary(input) {
     budgetPerPersonINR: Math.round(input.budgetPerPerson),
     travelStyle: input.style,
     interests: boundedText(input.interests, 500, "A balanced mix of local highlights"),
-    destinationAccess: airportAccessFor(input.destination)
+    destinationAccess: airportAccessFor(input.destination),
+    placeCatalogue: candidatePlaces.map(({id,name,category,note,lat,lon,cost,costKnown}) => ({id,name,category,note,lat,lon,cost,costKnown}))
   };
   const system = [{
-    text: "You are Travlzi, a careful and practical travel-planning assistant. Create useful itineraries for destinations anywhere in the world. Return ONLY valid JSON, with no markdown or surrounding explanation. Do not claim to know live prices, live availability, current opening hours, current closures, flight fares, hotel rates, visa rules, weather or booking status. Never invent booking links. Activity costs must be approximate per-person INR estimates, not quotes. Keep the plan realistic for the supplied dates, group size, interests and budget. Prefer grouping nearby places on the same day, leave sensible meal and rest breaks, and avoid unsafe or age-inappropriate activities. If a detail may change, say to verify it before travel."
+    text: "You are Travlzi's itinerary organiser. You do not research or invent destinations. You MUST build the itinerary only from the supplied placeCatalogue. Return ONLY valid JSON. Every activity must contain a placeId copied exactly from one catalogue entry. Never invent, rename, merge or substitute a place, restaurant, neighbourhood or attraction. Preserve the catalogue's identity and category. Choose fewer meaningful stops when the catalogue, dates or pace do not support a full day. Group geographically close places on the same day using their supplied coordinates. Keep the plan realistic for the supplied dates, group size, interests and budget; include meal/rest gaps and a light arrival/departure day where appropriate. Do not claim live opening hours, availability, prices, fares, weather, closures or booking status. Avoid unsafe or age-inappropriate suggestions. If a detail may change, tell the traveller to verify it."
   }];
-  const userPrompt = "Create a day-by-day trip plan for this request: " + JSON.stringify(request) +
-    ". Return a JSON object with exactly these top-level keys: summary (string), days (array), recommendations (array of 3 to 5 short strings), budgetNotes (string). " +
+  const userPrompt = "Organise a grounded day-by-day itinerary for this request: " + JSON.stringify(request) +
+    ". Return exactly these top-level keys: summary (string), days (array), budgetNotes (string). " +
     "The days array must contain exactly " + dayCount + " items, one for each date from " + input.startDate + " through " + input.endDate + ". " +
-    "Each day must have date (YYYY-MM-DD) and activities (array of 1 to 3 meaningful objects; choose the count that genuinely fits that destination, date, travel pace and group, and never add filler just to reach a target). " +
-    "Select recognisable, real places or experiences appropriate to the named destination; do not invent attractions, restaurants, neighbourhoods or local businesses. Prefer fewer well-matched stops over generic suggestions. " +
-    "Match the traveller style, group composition, interests, trip duration and budget supplied in the request. For parents, children and mixed-age groups, favour accessible pacing and suitable activities; avoid strenuous or age-inappropriate suggestions unless explicitly requested and suitable. " +
-    "Group geographically close places on the same day, leave sensible meal and rest breaks, and do not overcrowd the day. " +
-    "Each activity must have name, note, category, time (24-hour HH:MM), durationMinutes (integer), cost (number in INR per person), and location (place or neighbourhood name). " +
-    "Use category only from Attraction, Food, Nature, Culture, Stay, Transport, Free time. " +
-    "Use destinationAccess in the request as the trusted airport/gateway directory. Do not invent or substitute airport names or codes. Do not create airport-transfer activities yourself: the backend adds these consistently after validating the itinerary. If mode is surface, mention the stated road/rail continuation as a travel note and do not pretend the gateway is in the destination. " +
-    "Respect the per-person total budget of INR " + Math.round(input.budgetPerPerson) + ". If it is tight, prioritise free and low-cost activities and explain the trade-offs. " +
-    "Keep the sum of activity costs modest; accommodation and inter-city transport are separate budget categories. Do not include a made-up hotel or transport fare.";
+    "Each day must have date (YYYY-MM-DD) and activities (array of 1 to 3 objects; choose the number that genuinely fits the day, destination, traveller group and pace; never add filler). " +
+    "Each activity must contain placeId (exact catalogue id), time (24-hour HH:MM), durationMinutes (integer), and a short practical note. Do not return activity names, coordinates, categories, costs or locations: the backend attaches those from the catalogue. " +
+    "Select only places that suit the traveller group's interests, budget and trip length. For children, parents and mixed-age groups, favour accessible pacing and suitable experiences. " +
+    "Use the supplied latitude and longitude to keep each day's stops geographically close. Avoid assigning distant places to the same day. Keep the first and last day lighter if travel/check-in/check-out is likely. Allow time for meals, breaks and local travel. " +
+    "Use only the supplied destinationAccess for airport/gateway context. Do not invent airports or create airport transfers; the backend handles those. " +
+    "Treat catalogue costs as indicative only. For unknown costs, do not guess: the backend will mark them as unpriced. Keep the activity plan compatible with the per-person budget of INR " + Math.round(input.budgetPerPerson) + ".";
   const response = await bedrock.send(new ConverseCommand({
     modelId,
     system,
@@ -331,26 +360,35 @@ async function generateItinerary(input) {
   if (first < 0 || last <= first) throw new Error("Model response was not valid JSON");
   const plan = JSON.parse(cleaned.slice(first, last + 1));
   if (!Array.isArray(plan.days) || plan.days.length !== dayCount) throw new Error("Model returned an incomplete itinerary");
-  const allowedCategories = new Set(["Attraction", "Food", "Nature", "Culture", "Stay", "Transport", "Free time"]);
+  const candidateById = new Map(candidatePlaces.map(place => [place.id, place]));
+  const usedPlaceIds = new Set();
   const days = plan.days.map((day, index) => {
-    const activities = Array.isArray(day.activities) ? day.activities.slice(0, 4) : [];
-    if (!activities.length) throw new Error("Model returned a day without activities");
+    const activities = Array.isArray(day.activities) ? day.activities : [];
+    if (!activities.length || activities.length > 3) throw new Error("Model returned an empty or overcrowded day");
     return {
       date: dateAt(input.startDate, index),
-      activities: activities.map((activity, activityIndex) => {
-        const category = allowedCategories.has(activity.category) ? activity.category : "Attraction";
-        const rawCost = Number(activity.cost);
-        const cost = Number.isFinite(rawCost) ? Math.max(0, Math.min(rawCost, input.budgetPerPerson * 0.4)) : 0;
+      activities: activities.map(activity => {
+        const placeId = boundedText(activity.placeId, 64);
+        const place = candidateById.get(placeId);
+        if (!place) throw new Error("Model selected a place outside the supplied destination catalogue");
+        if (usedPlaceIds.has(placeId)) throw new Error("Model repeated a place in the itinerary");
+        usedPlaceIds.add(placeId);
         const rawDuration = Number(activity.durationMinutes);
+        const durationMinutes = Number.isFinite(rawDuration) ? Math.max(30, Math.min(240, Math.round(rawDuration / 15) * 15)) : 90;
+        const requestedTime = typeof activity.time === "string" && /^([01]\\d|2[0-3]):[0-5]\\d$/.test(activity.time) ? activity.time : "09:00";
         return {
           id: randomUUID(),
-          name: boundedText(activity.name, 90, "Local highlight"),
-          note: boundedText(activity.note, 220, "Explore this area at a relaxed pace."),
-          category,
-          time: typeof activity.time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(activity.time) ? activity.time : ["09:00", "11:00", "13:30", "16:00"][activityIndex],
-          durationMinutes: Number.isFinite(rawDuration) ? Math.max(15, Math.min(360, Math.round(rawDuration / 15) * 15)) : 90,
-          cost: Math.round(cost),
-          location: boundedText(activity.location, 120, input.destination)
+          placeId,
+          name: place.name,
+          note: boundedText(activity.note, 220, place.note),
+          category: place.category,
+          time: requestedTime,
+          durationMinutes,
+          cost: place.costKnown ? place.cost : 0,
+          costKnown: place.costKnown,
+          location: place.name,
+          lat: place.lat,
+          lon: place.lon
         };
       })
     };
@@ -381,14 +419,16 @@ async function generateItinerary(input) {
     const factor = activityCap / totalActivityCost;
     days.forEach(day => day.activities.forEach(activity => { activity.cost = Math.floor(activity.cost * factor); }));
   }
+  const remainingPlaces = candidatePlaces.filter(place => !usedPlaceIds.has(place.id)).slice(0, 5);
   return {
     summary: boundedText(plan.summary, 500, "A personalised trip plan for " + input.destination + "."),
     days,
-    recommendations: Array.isArray(plan.recommendations) ? plan.recommendations.slice(0, 5).map(item => boundedText(item, 180)).filter(Boolean) : [],
-    budgetNotes: boundedText(plan.budgetNotes, 500, "Activity costs are estimates per person in INR. Confirm prices and availability before booking."),
+    recommendations: remainingPlaces.map(place => place.name + " — " + place.note),
+    budgetNotes: boundedText(plan.budgetNotes, 500, "Activity costs are indicative where available. Confirm prices and access before travel."),
     budget: estimateBudget(input),
     travelAccess: destinationAccess ? { ...destinationAccess } : { mode: "unverified", note: "No curated airport gateway is available for this destination. Confirm the best flight, rail or road route before travel." },
-    generation: { provider: "Amazon Bedrock", model: modelId, type: "AI-generated planning guidance" }
+    grounding: { source: "Travlzi curated places and OpenStreetMap", candidateCount: candidatePlaces.length, selectedCount: usedPlaceIds.size },
+    generation: { provider: "Amazon Bedrock", model: modelId, type: "AI-generated planning guidance grounded in destination place data" }
   };
 }
 
@@ -410,6 +450,9 @@ exports.handler = async function handler(event) {
     let payload;
     try { payload = JSON.parse(event.body || ""); } catch { return json(400, { error: "Request body must be valid JSON" }); }
     if (!validRequest(payload)) return json(400, { error: "Invalid itinerary request" });
+    if (!sanitizeCandidatePlaces(payload.candidatePlaces).length) {
+      return json(422, { error: "Travlzi could not find named, mappable places for this destination. No unverified attractions were added.", code: "NO_GROUNDED_PLACES" });
+    }
     try {
       return json(200, await generateItinerary(payload));
     } catch (error) {
