@@ -2609,7 +2609,7 @@
     $("activity-dialog").close();render();save(true);
   }
   function exportTrip(){
-    toast("PDF export is a ₹299 paid feature. Secure checkout is coming soon — no payment has been taken.");
+    toast("Download your trip PDF and exclusive pro tips for ₹299. Secure checkout is coming soon — no payment has been taken.");
   }
   async function discoverOpenStreetMapPlaces(destination){
     const clean=String(destination||"").trim().replace(/[^a-zA-Z0-9 -]/g,"").slice(0,80);
