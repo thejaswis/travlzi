@@ -2193,11 +2193,12 @@
       const up=document.createElement("button");up.type="button";up.className="day-swap-button";up.textContent="↑";up.disabled=index===0;up.title=t("swapFullDay")+" with previous day";up.setAttribute("aria-label",up.title);up.addEventListener("click",()=>swapDayPlan(index,-1));controls.append(up);
       const down=document.createElement("button");down.type="button";down.className="day-swap-button";down.textContent="↓";down.disabled=index===state.trip.days.length-1;down.title=t("swapFullDay")+" with next day";down.setAttribute("aria-label",down.title);down.addEventListener("click",()=>swapDayPlan(index,1));controls.append(down);
       head.append(left,detail,controls);
+      section.append(head);
       if(day.planningNote){
         const planningNote=document.createElement("p");
         planningNote.className="day-planning-note";
         planningNote.textContent=day.planningNote;
-        section.append(head,planningNote);
+        section.append(planningNote);
       }
       const list=document.createElement("div");list.className="activity-list";list.dataset.day=index;
       const sponsoredPlacements=sponsoredPlacementsForDay(day);
