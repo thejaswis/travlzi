@@ -1990,6 +1990,11 @@
         remainingBudget=Math.max(0,remainingBudget-cost);added=true;
       }
     }
+    days.forEach((day,index)=>{
+      day.plannedMinutes=dayMinutes[index];
+      day.planningNote=(travelDay&&(index===0||index===count-1)?"Travel-day pacing reserved":"Places grouped by area")
+        +" · "+(dayMinutes[index]/60).toFixed(1)+"h activity time; local travel not included";
+    });
     return days;
   }
   function toast(message){
