@@ -2656,7 +2656,7 @@
           name:String(activity.name||"Local highlight").trim().slice(0,90),
           note:String(activity.note||"Explore this place at a relaxed pace.").trim().slice(0,220),
           category,
-          time:/^([01]\\d|2[0-3]):[0-5]\\d$/.test(String(activity.time||""))?activity.time:"09:00",
+          time:/^([01]\d|2[0-3]):[0-5]\d$/.test(String(activity.time||""))?activity.time:"09:00",
           durationMinutes:Number.isFinite(duration)?Math.max(15,Math.min(720,Math.round(duration/15)*15)):90,
           cost:Number.isFinite(cost)?Math.max(0,Math.round(cost)):0,
           costKnown:true,
