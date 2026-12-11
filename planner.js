@@ -1776,7 +1776,7 @@
     state.trip.selectedComponents={flight:true,hotel:true,activities:true};
     syncComponentEstimate();
     if(rebuildItinerary){
-      state.trip.generation=null;state.trip.aiSummary="";state.trip.aiRecommendations=[];state.trip.travelAccess=null;state.trip.aiBudgetNotes="";
+      state.trip.generation=null;state.trip.aiSummary="";state.trip.aiStatusNote="";state.trip.aiRecommendations=[];state.trip.travelAccess=null;state.trip.aiBudgetNotes="";
       state.trip.days=buildDays(state.trip);
       state.trip.ideas=[];
       state.pricingEstimate=buildBenchmarkEstimate(state.trip);
@@ -2035,7 +2035,7 @@
     next.travellers=next.adults+next.childAges.length;const oldCount=state.trip.days.length,newCount=Math.min(14,Math.round((new Date(end+"T12:00:00")-new Date(start+"T12:00:00"))/86400000)+1);
     const destinationChanged=next.destination.toLowerCase()!==String(state.trip.destination||"").toLowerCase();
     if(destinationChanged||oldCount!==newCount||state.trip.startDate!==start||state.trip.endDate!==end){
-      next.generation=null;next.aiSummary="";next.aiRecommendations=[];next.travelAccess=null;next.aiBudgetNotes="";
+      next.generation=null;next.aiSummary="";next.aiStatusNote="";next.aiRecommendations=[];next.travelAccess=null;next.aiBudgetNotes="";
       next.days=buildDays(next);
       next.ideas=destinationChanged?[]:(state.trip.ideas||[]);
       if(destinationChanged)next.expenses=[];
@@ -2677,14 +2677,14 @@
   }
   function refreshTrip(surprise=false){
     if(!updateTripFromForm())return;
-    state.trip.generation=null;state.trip.aiSummary="";state.trip.aiRecommendations=[];state.trip.travelAccess=null;state.trip.aiBudgetNotes="";
+    state.trip.generation=null;state.trip.aiSummary="";state.trip.aiStatusNote="";state.trip.aiRecommendations=[];state.trip.travelAccess=null;state.trip.aiBudgetNotes="";
     state.trip.days=buildDays(state.trip,surprise);
     render();save(true);
     toast(surprise?"A fresh combination of places is ready.":"Your itinerary has been refreshed around your preferences.");
   }
   function refreshDay(dayIndex){
     if(!state.trip.days[dayIndex])return;
-    state.trip.generation=null;state.trip.aiSummary="";state.trip.aiRecommendations=[];state.trip.travelAccess=null;state.trip.aiBudgetNotes="";
+    state.trip.generation=null;state.trip.aiSummary="";state.trip.aiStatusNote="";state.trip.aiRecommendations=[];state.trip.travelAccess=null;state.trip.aiBudgetNotes="";
     const rebuilt=buildDays(state.trip,true),used=new Set(state.trip.days.flatMap((day,index)=>index===dayIndex?[]:day.activities.map(activity=>String(activity.name||"").toLowerCase())));
     const replacement=(rebuilt[dayIndex]?.activities||[]).filter(activity=>!used.has(String(activity.name||"").toLowerCase()));
     if(!replacement.length){toast("No unused curated alternatives fit this day yet. Add ideas from the activity library.");return;}
@@ -2736,7 +2736,7 @@
     }catch(error){
       if(requestId!==state.aiRequestId)return;
       console.warn("Travlzi AI itinerary generation failed.",error);
-      state.trip.generation=null;state.trip.aiSummary="";state.trip.aiRecommendations=[];state.trip.travelAccess=null;state.trip.aiBudgetNotes="";state.trip.aiStatusNote="AI unavailable · showing local suggestions instead";
+      state.trip.generation=null;state.trip.aiSummary="";state.trip.aiStatusNote="";state.trip.aiRecommendations=[];state.trip.travelAccess=null;state.trip.aiBudgetNotes="";state.trip.aiStatusNote="AI unavailable · showing local suggestions instead";
       render();
       toast("AI generation is unavailable. The plan shown is local/curated, not AI-generated. "+(error.message||"Please try again later."));
     }
