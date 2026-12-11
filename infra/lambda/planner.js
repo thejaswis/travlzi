@@ -98,6 +98,66 @@ const DESTINATION_FLIGHT_BANDS = {
   "new york city":"northAmerica","new york":"northAmerica","san francisco":"northAmerica","los angeles":"northAmerica",
   "sydney":"oceania"
 };
+// Curated airport access directory. "flight" means the destination has a known commercial airport;
+ // "surface" identifies a practical gateway where the final leg is normally by road/rail.
+ // Airport access is destination-level guidance, not a claim that a direct flight operates from the chosen origin.
+const DESTINATION_AIRPORT_ACCESS = {
+  goa:{mode:"flight",code:"GOI",name:"Manohar International Airport / Goa International Airport",city:"Goa"},
+  kerala:{mode:"flight",code:"COK",name:"Cochin International Airport",city:"Kochi"},
+  pondicherry:{mode:"surface",code:"MAA",name:"Chennai International Airport",city:"Chennai",note:"Continue to Puducherry by road or rail; verify the best connection."},
+  "agatti island":{mode:"flight",code:"AGX",name:"Agatti Airport",city:"Agatti",note:"Limited island air service; verify schedules and permits."},
+  jaipur:{mode:"flight",code:"JAI",name:"Jaipur International Airport",city:"Jaipur"},
+  mysuru:{mode:"surface",code:"BLR",name:"Kempegowda International Airport",city:"Bengaluru",note:"Continue to Mysuru by road or rail; check whether limited Mysuru services operate on your dates."},
+  varanasi:{mode:"flight",code:"VNS",name:"Lal Bahadur Shastri International Airport",city:"Varanasi"},
+  udaipur:{mode:"flight",code:"UDR",name:"Maharana Pratap Airport",city:"Udaipur"},
+  rishikesh:{mode:"surface",code:"DED",name:"Dehradun Airport",city:"Dehradun",note:"Continue to Rishikesh by road."},
+  darjeeling:{mode:"surface",code:"IXB",name:"Bagdogra Airport",city:"Bagdogra",note:"Continue to Darjeeling by road."},
+  bengaluru:{mode:"flight",code:"BLR",name:"Kempegowda International Airport",city:"Bengaluru"},
+  mumbai:{mode:"flight",code:"BOM",name:"Chhatrapati Shivaji Maharaj International Airport",city:"Mumbai"},
+  delhi:{mode:"flight",code:"DEL",name:"Indira Gandhi International Airport",city:"Delhi"},
+  agra:{mode:"surface",code:"DEL",name:"Indira Gandhi International Airport",city:"Delhi",note:"Consider rail or road from Delhi; verify any limited Agra flight service separately."},
+  jodhpur:{mode:"flight",code:"JDH",name:"Jodhpur Airport",city:"Jodhpur"},
+  jaisalmer:{mode:"flight",code:"JSA",name:"Jaisalmer Airport",city:"Jaisalmer",note:"Seasonal or limited services; confirm availability."},
+  amritsar:{mode:"flight",code:"ATQ",name:"Sri Guru Ram Dass Jee International Airport",city:"Amritsar"},
+  shimla:{mode:"surface",code:"IXC",name:"Shaheed Bhagat Singh International Airport",city:"Chandigarh",note:"Continue to Shimla by road; limited Shimla air service may not operate."},
+  manali:{mode:"surface",code:"KUU",name:"Bhuntar Airport",city:"Kullu",note:"Limited services; Chandigarh is an alternative gateway with a longer road transfer."},
+  srinagar:{mode:"flight",code:"SXR",name:"Sheikh ul-Alam International Airport",city:"Srinagar"},
+  leh:{mode:"flight",code:"IXL",name:"Kushok Bakula Rimpochee Airport",city:"Leh"},
+  kolkata:{mode:"flight",code:"CCU",name:"Netaji Subhas Chandra Bose International Airport",city:"Kolkata"},
+  gangtok:{mode:"surface",code:"IXB",name:"Bagdogra Airport",city:"Bagdogra",note:"Continue to Gangtok by road; verify local permits and transfer conditions."},
+  hyderabad:{mode:"flight",code:"HYD",name:"Rajiv Gandhi International Airport",city:"Hyderabad"},
+  chennai:{mode:"flight",code:"MAA",name:"Chennai International Airport",city:"Chennai"},
+  bali:{mode:"flight",code:"DPS",name:"I Gusti Ngurah Rai International Airport",city:"Denpasar"},
+  singapore:{mode:"flight",code:"SIN",name:"Singapore Changi Airport",city:"Singapore"},
+  bangkok:{mode:"flight",code:"BKK",name:"Suvarnabhumi Airport",city:"Bangkok"},
+  "kuala lumpur":{mode:"flight",code:"KUL",name:"Kuala Lumpur International Airport",city:"Kuala Lumpur"},
+  dubai:{mode:"flight",code:"DXB",name:"Dubai International Airport",city:"Dubai"},
+  kyoto:{mode:"surface",code:"KIX",name:"Kansai International Airport",city:"Osaka",note:"Continue to Kyoto by rail."},
+  tokyo:{mode:"flight",code:"HND",name:"Haneda Airport",city:"Tokyo"},
+  seoul:{mode:"flight",code:"ICN",name:"Incheon International Airport",city:"Seoul"},
+  "hong kong":{mode:"flight",code:"HKG",name:"Hong Kong International Airport",city:"Hong Kong"},
+  "new york city":{mode:"flight",code:"JFK",name:"John F. Kennedy International Airport",city:"New York"},
+  london:{mode:"flight",code:"LHR",name:"Heathrow Airport",city:"London"},
+  barcelona:{mode:"flight",code:"BCN",name:"Barcelona–El Prat Airport",city:"Barcelona"},
+  amsterdam:{mode:"flight",code:"AMS",name:"Amsterdam Airport Schiphol",city:"Amsterdam"},
+  prague:{mode:"flight",code:"PRG",name:"Václav Havel Airport Prague",city:"Prague"},
+  vienna:{mode:"flight",code:"VIE",name:"Vienna International Airport",city:"Vienna"},
+  "san francisco":{mode:"flight",code:"SFO",name:"San Francisco International Airport",city:"San Francisco"},
+  "los angeles":{mode:"flight",code:"LAX",name:"Los Angeles International Airport",city:"Los Angeles"},
+  sydney:{mode:"flight",code:"SYD",name:"Sydney Kingsford Smith Airport",city:"Sydney"},
+  paris:{mode:"flight",code:"CDG",name:"Charles de Gaulle Airport",city:"Paris"},
+  rome:{mode:"flight",code:"FCO",name:"Leonardo da Vinci–Fiumicino Airport",city:"Rome"},
+  istanbul:{mode:"flight",code:"IST",name:"Istanbul Airport",city:"Istanbul"},
+  cairo:{mode:"flight",code:"CAI",name:"Cairo International Airport",city:"Cairo"},
+  "cape town":{mode:"flight",code:"CPT",name:"Cape Town International Airport",city:"Cape Town"},
+  interlaken:{mode:"surface",code:"ZRH",name:"Zurich Airport",city:"Zurich",note:"Continue to Interlaken by rail."},
+  inverness:{mode:"flight",code:"INV",name:"Inverness Airport",city:"Inverness"}
+};
+function airportAccessFor(destination) {
+  const key=String(destination||"").trim().toLowerCase().replace(/\s+/g," ");
+  const aliases={"puducherry":"pondicherry","mysore":"mysuru","new york":"new york city","agatti":"agatti island"};
+  return DESTINATION_AIRPORT_ACCESS[aliases[key]||key]||null;
+}
 const EUROPE_DESTINATIONS = new Set([
   "interlaken","inverness","london","paris","rome","barcelona","amsterdam","prague","vienna"
 ]);
@@ -236,7 +296,8 @@ async function generateItinerary(input) {
     travellers: input.travellers,
     budgetPerPersonINR: Math.round(input.budgetPerPerson),
     travelStyle: input.style,
-    interests: boundedText(input.interests, 500, "A balanced mix of local highlights")
+    interests: boundedText(input.interests, 500, "A balanced mix of local highlights"),
+    destinationAccess: airportAccessFor(input.destination)
   };
   const system = [{
     text: "You are Travlzi, a careful and practical travel-planning assistant. Create useful itineraries for destinations anywhere in the world. Return ONLY valid JSON, with no markdown or surrounding explanation. Do not claim to know live prices, live availability, current opening hours, current closures, flight fares, hotel rates, visa rules, weather or booking status. Never invent booking links. Activity costs must be approximate per-person INR estimates, not quotes. Keep the plan realistic for the supplied dates, group size, interests and budget. Prefer grouping nearby places on the same day, leave sensible meal and rest breaks, and avoid unsafe or age-inappropriate activities. If a detail may change, say to verify it before travel."
@@ -247,6 +308,7 @@ async function generateItinerary(input) {
     "Each day must have date (YYYY-MM-DD) and activities (array of 2 to 3 objects). " +
     "Each activity must have name, note, category, time (24-hour HH:MM), durationMinutes (integer), cost (number in INR per person), and location (place or neighbourhood name). " +
     "Use category only from Attraction, Food, Nature, Culture, Stay, Transport, Free time. " +
+    "Use destinationAccess in the request as the trusted airport/gateway directory. Do not invent or substitute airport names or codes. If mode is flight, include an airport-to-accommodation transfer on the first day and an accommodation-to-airport transfer on the final day; if mode is surface, mention the stated road/rail continuation as a travel note and do not pretend the gateway is in the destination. " +
     "Respect the per-person total budget of INR " + Math.round(input.budgetPerPerson) + ". If it is tight, prioritise free and low-cost activities and explain the trade-offs. " +
     "Keep the sum of activity costs modest; accommodation and inter-city transport are separate budget categories. Do not include a made-up hotel or transport fare.";
   const response = await bedrock.send(new ConverseCommand({
@@ -290,6 +352,26 @@ async function generateItinerary(input) {
       })
     };
   });
+  const destinationAccess = airportAccessFor(input.destination);
+  if (destinationAccess && destinationAccess.mode === "flight") {
+    const firstDay = days[0];
+    const lastDay = days[days.length - 1];
+    const arrival = {
+      id: randomUUID(), name: "Airport → accommodation transfer",
+      note: "Arrival transfer from " + destinationAccess.name + " (" + destinationAccess.code + "). Confirm your flight terminal, accommodation address and local fare before travel.",
+      category: "Transport", time: "08:00", durationMinutes: 60, cost: 0,
+      location: destinationAccess.name
+    };
+    const departure = {
+      id: randomUUID(), name: "Accommodation → airport transfer",
+      note: "Allow time for traffic and airport check-in at " + destinationAccess.name + " (" + destinationAccess.code + "). Confirm the pickup time locally.",
+      category: "Transport", time: "16:00", durationMinutes: 60, cost: 0,
+      location: destinationAccess.name
+    };
+    firstDay.activities.unshift(arrival);
+    if (lastDay === firstDay) lastDay.activities.push(departure);
+    else lastDay.activities.push(departure);
+  }
   const totalActivityCost = days.reduce((sum, day) => sum + day.activities.reduce((daySum, activity) => daySum + activity.cost, 0), 0);
   const activityCap = Math.max(0, input.budgetPerPerson * 0.4);
   if (totalActivityCost > activityCap && totalActivityCost > 0) {
@@ -302,6 +384,7 @@ async function generateItinerary(input) {
     recommendations: Array.isArray(plan.recommendations) ? plan.recommendations.slice(0, 5).map(item => boundedText(item, 180)).filter(Boolean) : [],
     budgetNotes: boundedText(plan.budgetNotes, 500, "Activity costs are estimates per person in INR. Confirm prices and availability before booking."),
     budget: estimateBudget(input),
+    travelAccess: destinationAccess ? { ...destinationAccess } : { mode: "unverified", note: "No curated airport gateway is available for this destination. Confirm the best flight, rail or road route before travel." },
     generation: { provider: "Amazon Bedrock", model: modelId, type: "AI-generated planning guidance" }
   };
 }
