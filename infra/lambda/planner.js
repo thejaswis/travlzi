@@ -338,7 +338,7 @@ async function generateItinerary(input) {
     ". Return exactly these top-level keys: summary (string), days (array), budgetNotes (string). " +
     "The days array must contain exactly " + dayCount + " items, one for each date from " + input.startDate + " through " + input.endDate + ". " +
     "Each day must have date (YYYY-MM-DD) and activities (array of 1 to 3 objects; choose the number that genuinely fits the day, destination, traveller group and pace; never add filler). " +
-    "Each activity must contain placeId (exact catalogue id), time (24-hour HH:MM), durationMinutes (integer), and a short practical note. Do not return activity names, coordinates, categories, costs or locations: the backend attaches those from the catalogue. " +
+    "Each activity must contain placeId (exact catalogue id), durationMinutes (integer), and a short practical note. The backend will order stops by geographic proximity and assign planning time blocks; do not invent travel times. Do not return activity names, coordinates, categories, costs or locations: the backend attaches those from the catalogue. " +
     "Select only places that suit the traveller group's interests, budget and trip length. For children, parents and mixed-age groups, favour accessible pacing and suitable experiences. " +
     "Use the supplied latitude and longitude to keep each day's stops geographically close. Avoid assigning distant places to the same day. Keep the first and last day lighter if travel/check-in/check-out is likely. Allow time for meals, breaks and local travel. " +
     "Use only the supplied destinationAccess for airport/gateway context. Do not invent airports or create airport transfers; the backend handles those. " +
@@ -375,14 +375,13 @@ async function generateItinerary(input) {
         usedPlaceIds.add(placeId);
         const rawDuration = Number(activity.durationMinutes);
         const durationMinutes = Number.isFinite(rawDuration) ? Math.max(30, Math.min(240, Math.round(rawDuration / 15) * 15)) : 90;
-        const requestedTime = typeof activity.time === "string" && /^([01]\\d|2[0-3]):[0-5]\\d$/.test(activity.time) ? activity.time : "09:00";
         return {
           id: randomUUID(),
           placeId,
           name: place.name,
           note: boundedText(activity.note, 220, place.note),
           category: place.category,
-          time: requestedTime,
+          time: "09:00",
           durationMinutes,
           cost: place.costKnown ? place.cost : 0,
           costKnown: place.costKnown,
@@ -392,6 +391,50 @@ async function generateItinerary(input) {
         };
       })
     };
+  });
+  const straightLineKm = (a, b) => {
+    const radians = value => value * Math.PI / 180;
+    const dLat = radians(b.lat - a.lat);
+    const dLon = radians(b.lon - a.lon);
+    const lat1 = radians(a.lat), lat2 = radians(b.lat);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+    return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+  };
+  const formatClock = minutes => String(Math.floor(minutes / 60)).padStart(2, "0") + ":" + String(minutes % 60).padStart(2, "0");
+  const routeNotes = [];
+  days.forEach((day, dayIndex) => {
+    const remaining = day.activities.slice();
+    const centre = {
+      lat: remaining.reduce((sum, item) => sum + item.lat, 0) / remaining.length,
+      lon: remaining.reduce((sum, item) => sum + item.lon, 0) / remaining.length
+    };
+    let firstIndex = 0;
+    remaining.forEach((item, index) => {
+      if (straightLineKm(item, centre) < straightLineKm(remaining[firstIndex], centre)) firstIndex = index;
+    });
+    const ordered = [remaining.splice(firstIndex, 1)[0]];
+    const legs = [];
+    while (remaining.length) {
+      const previous = ordered[ordered.length - 1];
+      let nearestIndex = 0;
+      let nearestDistance = straightLineKm(previous, remaining[0]);
+      remaining.forEach((item, index) => {
+        const distance = straightLineKm(previous, item);
+        if (distance < nearestDistance) { nearestDistance = distance; nearestIndex = index; }
+      });
+      legs.push(nearestDistance);
+      ordered.push(remaining.splice(nearestIndex, 1)[0]);
+    }
+    let clock = 9 * 60;
+    ordered.forEach((activity, index) => {
+      if (index > 0) clock += 45;
+      if (activity.category === "Food" && clock < 12 * 60) clock = 12 * 60;
+      activity.time = formatClock(clock);
+      clock += activity.durationMinutes;
+    });
+    day.activities = ordered;
+    const longestLeg = legs.length ? Math.max(...legs) : 0;
+    if (longestLeg > 18) routeNotes.push("Day " + (dayIndex + 1) + " has a stop more than " + Math.round(longestLeg) + " km in straight-line distance from the previous stop. Check the actual road or transit route before finalising that day.");
   });
   const destinationAccess = airportAccessFor(input.destination);
   if (destinationAccess && destinationAccess.mode === "flight") {
@@ -428,6 +471,7 @@ async function generateItinerary(input) {
     budget: estimateBudget(input),
     travelAccess: destinationAccess ? { ...destinationAccess } : { mode: "unverified", note: "No curated airport gateway is available for this destination. Confirm the best flight, rail or road route before travel." },
     grounding: { source: "Travlzi curated places and OpenStreetMap", candidateCount: candidatePlaces.length, selectedCount: usedPlaceIds.size },
+    routeNotes,
     generation: { provider: "Amazon Bedrock", model: modelId, type: "AI-generated planning guidance grounded in destination place data" }
   };
 }
