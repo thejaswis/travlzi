@@ -2747,7 +2747,7 @@
       state.trip.ideas=[];
       state.trip.generation=plan.generation||{provider:"Amazon Bedrock",type:"AI-generated planning guidance"};
       const groundingNote=plan.grounding?.candidateCount?("Selected "+Number(plan.grounding.selectedCount||0)+" places from "+Number(plan.grounding.candidateCount)+" mapped place records in Travlzi and OpenStreetMap."): "";
-      state.trip.aiSummary=String([plan.summary,plan.budgetNotes,plan.travelAccess?.note,groundingNote].filter(Boolean).join(" · ")||"").slice(0,500);
+      state.trip.aiSummary=String([plan.summary,plan.budgetNotes,plan.travelAccess?.note,groundingNote,...(Array.isArray(plan.routeNotes)?plan.routeNotes:[])].filter(Boolean).join(" · ")||"").slice(0,500);
       state.trip.aiStatusNote="";
       state.trip.aiRecommendations=Array.isArray(plan.recommendations)?plan.recommendations.slice(0,5):[];
       state.trip.aiBudgetNotes=String(plan.budgetNotes||"").slice(0,500);
