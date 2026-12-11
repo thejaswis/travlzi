@@ -2193,6 +2193,12 @@
       const up=document.createElement("button");up.type="button";up.className="day-swap-button";up.textContent="↑";up.disabled=index===0;up.title=t("swapFullDay")+" with previous day";up.setAttribute("aria-label",up.title);up.addEventListener("click",()=>swapDayPlan(index,-1));controls.append(up);
       const down=document.createElement("button");down.type="button";down.className="day-swap-button";down.textContent="↓";down.disabled=index===state.trip.days.length-1;down.title=t("swapFullDay")+" with next day";down.setAttribute("aria-label",down.title);down.addEventListener("click",()=>swapDayPlan(index,1));controls.append(down);
       head.append(left,detail,controls);
+      if(day.planningNote){
+        const planningNote=document.createElement("p");
+        planningNote.className="day-planning-note";
+        planningNote.textContent=day.planningNote;
+        section.append(head,planningNote);
+      }
       const list=document.createElement("div");list.className="activity-list";list.dataset.day=index;
       const sponsoredPlacements=sponsoredPlacementsForDay(day);
       day.activities.forEach(activity=>{
@@ -2671,6 +2677,9 @@
     const allowed=new Set(["Attraction","Food","Nature","Culture","Stay","Transport","Free time"]);
     return plan.days.map((day,index)=>({
       date:trip.days[index]?.date||day.date,
+      planningNote:String(day.planningNote||"").slice(0,140),
+      plannedMinutes:Number(day.plannedMinutes)||0,
+      bufferMinutes:Number(day.bufferMinutes)||0,
       activities:(Array.isArray(day.activities)?day.activities:[]).map(activity=>{
         const category=allowed.has(activity.category)?activity.category:"Attraction";
         const duration=Number(activity.durationMinutes);
