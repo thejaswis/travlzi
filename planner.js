@@ -1942,6 +1942,7 @@
     };
     let dayGroups=Array.from({length:count},()=>places);
     let dayCenters=Array.from({length:count},()=>null);
+    const distanceKm=(a,b)=>{const rad=n=>n*Math.PI/180,R=6371,dLat=rad(b[0]-a[0]),dLon=rad(b[1]-a[1]),x=Math.sin(dLat/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x));};
     if(data){
       const located=places.filter(p=>Number.isFinite(Number(p[5]))&&Number.isFinite(Number(p[6])));
       if(!located.length)return days;
