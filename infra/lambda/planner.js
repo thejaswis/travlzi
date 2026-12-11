@@ -305,7 +305,10 @@ async function generateItinerary(input) {
   const userPrompt = "Create a day-by-day trip plan for this request: " + JSON.stringify(request) +
     ". Return a JSON object with exactly these top-level keys: summary (string), days (array), recommendations (array of 3 to 5 short strings), budgetNotes (string). " +
     "The days array must contain exactly " + dayCount + " items, one for each date from " + input.startDate + " through " + input.endDate + ". " +
-    "Each day must have date (YYYY-MM-DD) and activities (array of 2 to 3 objects). " +
+    "Each day must have date (YYYY-MM-DD) and activities (array of 1 to 3 meaningful objects; choose the count that genuinely fits that destination, date, travel pace and group, and never add filler just to reach a target). " +
+    "Select recognisable, real places or experiences appropriate to the named destination; do not invent attractions, restaurants, neighbourhoods or local businesses. Prefer fewer well-matched stops over generic suggestions. " +
+    "Match the traveller style, group composition, interests, trip duration and budget supplied in the request. For parents, children and mixed-age groups, favour accessible pacing and suitable activities; avoid strenuous or age-inappropriate suggestions unless explicitly requested and suitable. " +
+    "Group geographically close places on the same day, leave sensible meal and rest breaks, and do not overcrowd the day. " +
     "Each activity must have name, note, category, time (24-hour HH:MM), durationMinutes (integer), cost (number in INR per person), and location (place or neighbourhood name). " +
     "Use category only from Attraction, Food, Nature, Culture, Stay, Transport, Free time. " +
     "Use destinationAccess in the request as the trusted airport/gateway directory. Do not invent or substitute airport names or codes. Do not create airport-transfer activities yourself: the backend adds these consistently after validating the itinerary. If mode is surface, mention the stated road/rail continuation as a travel note and do not pretend the gateway is in the destination. " +
