@@ -1240,3 +1240,6 @@
 }
 
 .itinerary-source{font-size:.68rem!important;font-weight:800;color:var(--teal)!important;margin-top:6px!important}.ai-plan-summary{max-width:760px;color:#526b6f!important;font-size:.75rem!important;line-height:1.55;margin-top:5px!important}.ai-plan-summary[hidden]{display:none}
+
+/* Explain the deterministic day allocation without overwhelming the itinerary cards. */
+.day-planning-note{margin:0 0 10px;padding:7px 10px;border-left:2px solid var(--accent,#8a9b73);color:var(--muted,#68736a);font-size:.78rem;line-height:1.4;background:rgba(120,140,105,.07);border-radius:0 7px 7px 0}
