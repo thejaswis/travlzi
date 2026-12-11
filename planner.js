@@ -2218,9 +2218,22 @@
     return state.trip.days.some(day=>day.activities.some(a=>a.name.toLowerCase()===String(name).toLowerCase()));
   }
   function addLibraryActivity(index,dayIndex){
-    const place=libraryPlaces()[index];if(!place||!Number.isInteger(dayIndex)||isInItinerary(place[0]))return;
-    if(!dayMatchForPlace(place,dayIndex))return;
-    state.trip.days[dayIndex].activities.push(makeActivity(place,dayIndex));
+    const place=libraryPlaces()[index],day=state.trip.days[dayIndex];
+    if(!place||!day||!Number.isInteger(dayIndex)||isInItinerary(place[0]))return;
+    const hasPlaceCoords=Number.isFinite(Number(place[5]))&&Number.isFinite(Number(place[6]));
+    const stops=day.activities.filter(a=>Number.isFinite(Number(a.lat))&&Number.isFinite(Number(a.lon)));
+    let warning="";
+    if(hasPlaceCoords&&stops.length){
+      const nearest=Math.min(...stops.map(stop=>geoDistance({lat:Number(place[5]),lon:Number(place[6])},stop)));
+      if(nearest>30)warning="This place is about "+Math.round(nearest)+" km from the nearest planned stop. Adding it may make this day difficult to travel. Add it anyway?";
+    }else if(!hasPlaceCoords||!stops.length){
+      warning="We can’t verify the distance from this day’s route because location coordinates are missing. Add it anyway?";
+    }
+    if(dayTools.total(day)+dayTools.defaultFor(place[2])>480){
+      warning=(warning?warning+"\n\n":"")+"This day may exceed 8 hours of planned activities. Add it anyway?";
+    }
+    if(warning&&!window.confirm(warning))return;
+    day.activities.push(makeActivity(place,dayIndex));
     render();save(true);toast(t("added")+": "+place[0]);
   }
   function replaceLibraryActivity(index,dayIndex,activityId){
@@ -2239,47 +2252,34 @@
     const host=$("activity-library-list");host.replaceChildren();
     const places=libraryPlaces(),query=$("library-search").value.trim().toLowerCase(),categoryFilter=$("library-category").value;
     $("library-destination").textContent=state.trip.destination;
-    let totalSuggestions=0;const assignedNames=new Set();
-    state.trip.days.forEach((day,dayIndex)=>{
-      const dayMatches=suggestionsForDay(dayIndex,3,assignedNames).filter(({place})=>
+    const candidates=places.map((place,index)=>({place,index}))
+      .filter(({place})=>!isInItinerary(place[0])&&
         (categoryFilter==="all"||place[2]===categoryFilter)&&
         (!query||(place[0]+" "+place[1]+" "+place[2]).toLowerCase().includes(query)));
-      if(!dayMatches.length)return;
-      dayMatches.forEach(({place})=>assignedNames.add(String(place[0]).toLowerCase()));
-      totalSuggestions+=dayMatches.length;
-      const group=document.createElement("section");group.className="library-day-group";
-      const heading=document.createElement("h4");heading.className="library-day-title";
-      heading.textContent=t("day")+" "+(dayIndex+1)+" · "+fmtDate(day.date)+" — "+dayTools.format(dayTools.total(day))+" planned · "+dayMatches.length+" extra ideas";
-      group.append(heading);
-      dayMatches.forEach(({place,index,match})=>{
-        const item=document.createElement("article");item.className="library-item";
-        const info=document.createElement("div");info.className="library-item-info";
-        const title=document.createElement("strong");title.textContent=place[0];
-        const note=document.createElement("p");note.textContent=place[1]+" · "+Math.round(match.distance)+" km from a planned stop";
-        const meta=document.createElement("span");meta.className="library-item-meta";
-        meta.textContent=(t(String(place[2]||"").toLowerCase())||place[2])+" · "+(Number(place[4])>0?money(place[4]):"Free")+" · "+dayTools.format(dayTools.defaultFor(place[2]));
-        info.append(title,note,meta);
-        const actions=document.createElement("div");actions.className="library-item-actions";
-        const add=document.createElement("button");add.type="button";add.className="library-add-button";add.textContent="＋ Add to Day "+(dayIndex+1);
-        add.addEventListener("click",()=>addLibraryActivity(index,dayIndex));
-        const replace=document.createElement("button");replace.type="button";replace.className="library-replace-button";replace.textContent="Replace a stop";
-        replace.disabled=!day.activities.length;
-        replace.addEventListener("click",()=>{
-          const chooser=document.createElement("div");chooser.className="library-replace-chooser";
-          const select=document.createElement("select");select.setAttribute("aria-label","Choose a Day "+(dayIndex+1)+" stop to replace");
-          day.activities.forEach(activity=>{const option=document.createElement("option");option.value=activity.id;option.textContent=activity.name;select.append(option);});
-          const confirm=document.createElement("button");confirm.type="button";confirm.className="library-replace-confirm";confirm.textContent="Replace selected";
-          confirm.addEventListener("click",()=>replaceLibraryActivity(index,dayIndex,select.value));
-          chooser.append(select,confirm);actions.replaceChildren(chooser);
-        });
-        actions.append(add,replace);item.append(info,actions);group.append(item);
-      });
-      host.append(group);
+    const heading=document.createElement("h4");heading.className="library-day-title";
+    heading.textContent="Explore more places";
+    const intro=document.createElement("p");intro.className="library-intro-note";
+    intro.textContent="Choose any available place and add it to whichever day suits your plans. We’ll flag a potentially impractical route before adding it.";
+    host.append(heading,intro);
+    candidates.forEach(({place,index})=>{
+      const item=document.createElement("article");item.className="library-item";
+      const info=document.createElement("div");info.className="library-item-info";
+      const title=document.createElement("strong");title.textContent=place[0];
+      const note=document.createElement("p");note.textContent=place[1]||"A place to consider for your trip.";
+      const meta=document.createElement("span");meta.className="library-item-meta";
+      meta.textContent=(t(String(place[2]||"").toLowerCase())||place[2]||"Place")+" · "+(Number(place[4])>0?money(place[4]):"Free")+" · "+dayTools.format(dayTools.defaultFor(place[2]));
+      info.append(title,note,meta);
+      const actions=document.createElement("div");actions.className="library-item-actions";
+      const select=document.createElement("select");select.className="library-day-picker";select.setAttribute("aria-label","Choose a day for "+place[0]);
+      updateDayOptions(select,0);
+      const add=document.createElement("button");add.type="button";add.className="library-add-button";add.textContent="＋ Add to selected day";
+      add.addEventListener("click",()=>addLibraryActivity(index,Number(select.value)));
+      actions.append(select,add);item.append(info,actions);host.append(item);
     });
-    $("library-count").textContent=totalSuggestions+" extra ideas across "+state.trip.days.length+" days";
-    if(!totalSuggestions){
+    $("library-count").textContent=candidates.length+" places to explore";
+    if(!candidates.length){
       const empty=document.createElement("p");empty.className="empty-state";
-      empty.textContent=tripKey(state.trip.destination)?"You’ve explored all the extra places currently in our "+state.trip.destination+" guide. We’re growing this collection with more locally relevant ideas — no filler recommendations.":"We don’t have a curated activity library for this custom destination yet. Add places you discover and keep them in your trip ideas.";
+      empty.textContent=tripKey(state.trip.destination)?"You’ve added all the places currently in our "+state.trip.destination+" guide, or none match this search. We’ll keep the guide quality-led rather than pad it with generic suggestions.":"We don’t have a curated activity library for this custom destination yet. You can still add a custom place to your trip.";
       host.append(empty);
     }
   }
