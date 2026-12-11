@@ -433,24 +433,31 @@ async function generateItinerary(input) {
       if (day.activities.length >= 3) return;
       const projected = workload(day.activities.concat(activity));
       const capacity = dayCapacity(index);
+      // Never exceed the day budget just to fit another attraction. Unscheduled
+      // selections remain in the place library so the traveller can add them later.
+      if (projected > capacity) return;
       const centre = centroid(day.activities);
       const distancePenalty = straightLineKm(activity, centre) * 1.6;
-      const overflow = Math.max(0, projected - capacity);
-      const score = (projected / capacity) * 100 + distancePenalty + (overflow * overflow / capacity) * 0.7;
+      const score = (projected / capacity) * 100 + distancePenalty;
       if (score < bestScore) { bestScore = score; bestDay = index; }
     });
-    if (bestDay < 0) throw new Error("The selected places cannot be fitted into the available days without overcrowding");
-    days[bestDay].activities.push(activity);
+    if (bestDay >= 0) days[bestDay].activities.push(activity);
   });
+  usedPlaceIds.clear();
   days.forEach((day, index) => {
+    day.activities.forEach(activity => usedPlaceIds.add(activity.placeId));
     day.plannedMinutes = day.activities.reduce((sum, item) => sum + item.durationMinutes, 0);
     day.bufferMinutes = Math.max(0, day.activities.length - 1) * 45 + (day.activities.length > 1 ? 60 : 0);
-    day.planningNote = travelDay && (index === 0 || index === dayCount - 1)
-      ? "Travel-day buffer reserved · nearby stops grouped"
-      : "Nearby stops grouped · meal and local-travel breaks allowed";
+    const travelNote = travelDay && (index === 0 || index === dayCount - 1)
+      ? "Travel-day buffer reserved"
+      : "Nearby stops grouped; meal and local-travel breaks allowed";
+    day.planningNote = travelNote + " · " + (day.plannedMinutes / 60).toFixed(1)
+      + "h activities + " + day.bufferMinutes + "m planning buffer";
   });
   const formatClock = minutes => String(Math.floor(minutes / 60)).padStart(2, "0") + ":" + String(minutes % 60).padStart(2, "0");
   const routeNotes = [];
+  const deferredCount = selectedActivities.length - usedPlaceIds.size;
+  if (deferredCount > 0) routeNotes.push(deferredCount + " selected place" + (deferredCount === 1 ? " was" : "s were") + " kept out of the daily schedule to protect time. Find them in Explore more places and add them to any day.");
   days.forEach((day, dayIndex) => {
     const remaining = day.activities.slice();
     const centre = {
