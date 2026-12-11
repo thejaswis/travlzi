@@ -2621,7 +2621,7 @@
       .map(place=>{
         const id=String(place[0]).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,64);
         return {id,name:String(place[0]).trim().slice(0,90),note:String(place[1]||"").trim().slice(0,140),category:String(place[2]||"Attraction"),lat:Number(place[5]),lon:Number(place[6]),cost:Math.max(0,Number(place[4])||0),costKnown:place[7]!==false};
-      }).filter(place=>place.id&&!seenCandidates.has(place.id)&&seenCandidates.add(place.id)).slice(0,36);
+      }).filter(place=>place.id&&!seenCandidates.has(place.id)&&seenCandidates.add(place.id)).slice(0,24);
     if(!candidatePlaces.length)throw new Error("Travlzi could not find named places with map locations for this destination yet. Please try again later.");
     const payload={
       destination:String(trip.destination||"").trim(),
@@ -2746,7 +2746,8 @@
       state.trip.days=aiDays;
       state.trip.ideas=[];
       state.trip.generation=plan.generation||{provider:"Amazon Bedrock",type:"AI-generated planning guidance"};
-      state.trip.aiSummary=String([plan.summary,plan.budgetNotes,plan.travelAccess?.note].filter(Boolean).join(" · ")||"").slice(0,500);
+      const groundingNote=plan.grounding?.candidateCount?("Selected "+Number(plan.grounding.selectedCount||0)+" places from "+Number(plan.grounding.candidateCount)+" mapped place records in Travlzi and OpenStreetMap."): "";
+      state.trip.aiSummary=String([plan.summary,plan.budgetNotes,plan.travelAccess?.note,groundingNote].filter(Boolean).join(" · ")||"").slice(0,500);
       state.trip.aiStatusNote="";
       state.trip.aiRecommendations=Array.isArray(plan.recommendations)?plan.recommendations.slice(0,5):[];
       state.trip.aiBudgetNotes=String(plan.budgetNotes||"").slice(0,500);
