@@ -3,6 +3,7 @@
   const $ = id => document.getElementById(id);
   const STORE_KEY = "travlzi.trip.v1";
   const PRICING_API = "https://fpaaenz7i5.execute-api.ap-south-1.amazonaws.com/api/pricing/estimate";
+  const ITINERARY_API = "https://fpaaenz7i5.execute-api.ap-south-1.amazonaws.com/api/itinerary";
   let sponsoredPartners = [];
   const today = new Date();
   const iso = date => { const d=new Date(date); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
@@ -1549,7 +1550,7 @@
   // Merge the separate catalogue so every Explore destination has a curated starter library.
   Object.assign(destinations, window.TRAVLZI_CURATED_DESTINATIONS || {});
   const discoveredDestinations = Object.create(null);
-  const state = {trip:null,map:null,markers:[],route:null,dragId:null,toastTimer:null,customCenter:null,currencyRates:{INR:1},currencyRateDate:null,geoLookupFor:null,lastGeocodeAt:0,budgetLimitedDays:0,pricingEstimate:null,pricingLoading:false,pricingRequestId:0,activityBudgetPerPerson:null,minimumRequiredPerPerson:null};
+  const state = {trip:null,map:null,markers:[],route:null,dragId:null,toastTimer:null,customCenter:null,currencyRates:{INR:1},currencyRateDate:null,geoLookupFor:null,lastGeocodeAt:0,budgetLimitedDays:0,pricingEstimate:null,pricingLoading:false,pricingRequestId:0,activityBudgetPerPerson:null,minimumRequiredPerPerson:null,aiRequestId:0};
   const RATE_CACHE_KEY="travlzi.currencyRates.v1";
   const supportedCurrencies=["INR","USD","EUR","GBP","AED","SGD","AUD","CAD","JPY","THB","LKR","MYR"];
   const currencyNames={INR:"Indian Rupee",USD:"US Dollar",EUR:"Euro",GBP:"British Pound",AED:"UAE Dirham",SGD:"Singapore Dollar",AUD:"Australian Dollar",CAD:"Canadian Dollar",JPY:"Japanese Yen",THB:"Thai Baht",LKR:"Sri Lankan Rupee",MYR:"Malaysian Ringgit"};
@@ -1775,6 +1776,7 @@
     state.trip.selectedComponents={flight:true,hotel:true,activities:true};
     syncComponentEstimate();
     if(rebuildItinerary){
+      state.trip.generation=null;state.trip.aiSummary="";state.trip.aiRecommendations=[];state.trip.travelAccess=null;state.trip.aiBudgetNotes="";
       state.trip.days=buildDays(state.trip);
       state.trip.ideas=[];
       state.pricingEstimate=buildBenchmarkEstimate(state.trip);
@@ -2033,6 +2035,7 @@
     next.travellers=next.adults+next.childAges.length;const oldCount=state.trip.days.length,newCount=Math.min(14,Math.round((new Date(end+"T12:00:00")-new Date(start+"T12:00:00"))/86400000)+1);
     const destinationChanged=next.destination.toLowerCase()!==String(state.trip.destination||"").toLowerCase();
     if(destinationChanged||oldCount!==newCount||state.trip.startDate!==start||state.trip.endDate!==end){
+      next.generation=null;next.aiSummary="";next.aiRecommendations=[];next.travelAccess=null;next.aiBudgetNotes="";
       next.days=buildDays(next);
       next.ideas=destinationChanged?[]:(state.trip.ideas||[]);
       if(destinationChanged)next.expenses=[];
@@ -2300,6 +2303,10 @@
     const plannedPerPerson=scheduledActivities.reduce((sum,a)=>sum+(Number(a.cost)||0),0);
     const groupSpend=plannedPerPerson*(Number(tTrip.travellers)||1),remaining=budgetPerPerson-plannedPerPerson;
     $("trip-title").textContent=tTrip.destination+" getaway";
+    const source=$("itinerary-source");
+    if(source)source.textContent=tTrip.generation?.provider==="Amazon Bedrock"?"✦ AI-generated with Amazon Bedrock":"Local place suggestions · not AI-generated";
+    const aiSummary=$("ai-plan-summary");
+    if(aiSummary){aiSummary.textContent=tTrip.aiSummary||"";aiSummary.hidden=!tTrip.aiSummary;}
     const partyNames={mixed:"Everyone",parents:"With parents",kids:"With kids",multigen:"Parents + kids",couple:"Couple-friendly",friends:"Friends & groups",solo:"Solo"};
     const interestNames={foodie:"Foodie",trekking:"Trekking",culture:"Culture",nature:"Nature",wildlife:"Wildlife",shopping:"Shopping",photography:"Photography",beaches:"Beaches"};
     const preferenceSummary=[partyNames[tTrip.travelParty||"mixed"]||"Everyone",...(tTrip.interests||[]).map(value=>interestNames[value]||value)].join(" · ");
@@ -2587,14 +2594,97 @@
     try{localStorage.setItem(cacheKey,JSON.stringify({...result,savedAt:Date.now()}));}catch(error){}
     return result;
   }
+  async function requestAIItinerary(trip) {
+    const groupNames={mixed:"mixed group",parents:"travelling with parents",kids:"travelling with children",multigen:"parents and children together",couple:"couple-friendly trip",friends:"friends and group trip",solo:"solo traveller"};
+    const interestNames={foodie:"food and local cuisine",trekking:"trekking and adventure",culture:"culture and heritage",nature:"nature and wildlife",wildlife:"wildlife",shopping:"shopping and markets",photography:"photography",beaches:"beaches and coast"};
+    const preferences=[
+      "Traveller group: "+(groupNames[trip.travelParty]||"mixed group"),
+      "Interests: "+((trip.interests||[]).map(value=>interestNames[value]||value).join(", ")||"a balanced mix"),
+      "Adults: "+(Number(trip.adults)||Number(trip.travellers)||1),
+      "Children travelling: "+((trip.childAges||[]).length)
+    ];
+    const payload={
+      destination:String(trip.destination||"").trim(),
+      origin:String(trip.origin||"").trim(),
+      startDate:trip.startDate,
+      endDate:trip.endDate,
+      travellers:Number(trip.travellers)||1,
+      budgetPerPerson:Math.round(Number(trip.budget)||0),
+      style:String(trip.travelStyle||"balanced"),
+      interests:preferences.join(". ").slice(0,500)
+    };
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),32000);
+    try{
+      const response=await fetch(ITINERARY_API,{
+        method:"POST",
+        headers:{"content-type":"application/json"},
+        body:JSON.stringify(payload),
+        signal:controller.signal,
+        cache:"no-store"
+      });
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(result.error||("Itinerary service returned "+response.status));
+      const expected=Math.max(1,Math.round((Date.parse(trip.endDate+"T00:00:00Z")-Date.parse(trip.startDate+"T00:00:00Z"))/86400000)+1);
+      if(!Array.isArray(result.days)||result.days.length!==expected)throw new Error("The AI service returned an incomplete day-by-day plan.");
+      return result;
+    }catch(error){
+      if(error&&error.name==="AbortError")throw new Error("AI generation took too long. Please try again.");
+      throw error;
+    }finally{clearTimeout(timeout);}
+  }
+  function mapAIActivitiesToDays(plan,trip){
+    const destinationKey=tripKey(trip.destination),normalized=String(trip.destination||"").trim().toLowerCase();
+    const placeData=destinationKey?destinations[destinationKey]:(discoveredDestinations[normalized]||null);
+    const knownPlaces=Array.isArray(placeData?.places)?placeData.places:[];
+    const normaliseName=value=>String(value||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+    const coordinatesFor=activity=>{
+      const names=[normaliseName(activity.name),normaliseName(activity.location)].filter(Boolean);
+      const match=knownPlaces.find(place=>names.includes(normaliseName(place[0])));
+      if(!match||!Number.isFinite(Number(match[5]))||!Number.isFinite(Number(match[6])))return {};
+      return {lat:Number(match[5]),lon:Number(match[6])};
+    };
+    const allowed=new Set(["Attraction","Food","Nature","Culture","Stay","Transport","Free time"]);
+    return plan.days.map((day,index)=>({
+      date:trip.days[index]?.date||day.date,
+      activities:(Array.isArray(day.activities)?day.activities:[]).map(activity=>{
+        const category=allowed.has(activity.category)?activity.category:"Attraction";
+        const duration=Number(activity.durationMinutes);
+        const cost=Number(activity.cost);
+        return {
+          id:uid(),
+          name:String(activity.name||"Local highlight").trim().slice(0,90),
+          note:String(activity.note||"Explore this place at a relaxed pace.").trim().slice(0,220),
+          category,
+          time:/^([01]\\d|2[0-3]):[0-5]\\d$/.test(String(activity.time||""))?activity.time:"09:00",
+          durationMinutes:Number.isFinite(duration)?Math.max(15,Math.min(720,Math.round(duration/15)*15)):90,
+          cost:Number.isFinite(cost)?Math.max(0,Math.round(cost)):0,
+          costKnown:true,
+          location:String(activity.location||trip.destination).trim().slice(0,120),
+          day:index,
+          ...coordinatesFor(activity)
+        };
+      })
+    }));
+  }
+  async function enrichAIActivityCoordinates(requestId){
+    const missing=state.trip.days.flatMap(day=>day.activities).filter(activity=>activity.category!=="Transport"&&!Number.isFinite(Number(activity.lat))&&activity.location).slice(0,6);
+    for(const activity of missing){
+      if(requestId!==state.aiRequestId)return;
+      await geocode(activity);
+    }
+    if(requestId===state.aiRequestId&&state.trip.generation?.provider==="Amazon Bedrock")renderMap();
+  }
   function refreshTrip(surprise=false){
     if(!updateTripFromForm())return;
+    state.trip.generation=null;state.trip.aiSummary="";state.trip.aiRecommendations=[];state.trip.travelAccess=null;state.trip.aiBudgetNotes="";
     state.trip.days=buildDays(state.trip,surprise);
     render();save(true);
     toast(surprise?"A fresh combination of places is ready.":"Your itinerary has been refreshed around your preferences.");
   }
   function refreshDay(dayIndex){
     if(!state.trip.days[dayIndex])return;
+    state.trip.generation=null;state.trip.aiSummary="";state.trip.aiRecommendations=[];state.trip.travelAccess=null;state.trip.aiBudgetNotes="";
     const rebuilt=buildDays(state.trip,true),used=new Set(state.trip.days.flatMap((day,index)=>index===dayIndex?[]:day.activities.map(activity=>String(activity.name||"").toLowerCase())));
     const replacement=(rebuilt[dayIndex]?.activities||[]).filter(activity=>!used.has(String(activity.name||"").toLowerCase()));
     if(!replacement.length){toast("No unused curated alternatives fit this day yet. Add ideas from the activity library.");return;}
@@ -2626,10 +2716,30 @@
         if(result){discoveredDestinations[normalized]=result;discovered=true;}
       }catch(error){console.warn("OpenStreetMap place discovery unavailable.",error);}
     }
-    state.trip.days=buildDays(state.trip);state.trip.ideas=[];state.customCenter=null;
-    render();save(true);renderTripCostEstimate();await resolveDestinationMapCenter();
-    if(state.budgetLimitedDays>0)toast("Some days have no suitable options within your maximum budget. Increase the maximum or choose a budget-conscious style.");
-    else toast(discovered?"Found real places from OpenStreetMap. Check local hours and prices before you go.":(tripKey(state.trip.destination)?"Your destination itinerary is ready. Adjust your stops any time.":"No verified places were found for this destination. Try another spelling or add stops manually."));
+    const requestId=++state.aiRequestId;
+    try{
+      const plan=await requestAIItinerary(state.trip);
+      if(requestId!==state.aiRequestId)return;
+      const aiDays=mapAIActivitiesToDays(plan,state.trip);
+      if(aiDays.some(day=>!day.activities.length))throw new Error("The AI plan included an empty day. Please retry.");
+      state.trip.days=aiDays;
+      state.trip.ideas=[];
+      state.trip.generation=plan.generation||{provider:"Amazon Bedrock",type:"AI-generated planning guidance"};
+      state.trip.aiSummary=String(plan.summary||"").slice(0,500);
+      state.trip.aiRecommendations=Array.isArray(plan.recommendations)?plan.recommendations.slice(0,5):[];
+      state.trip.aiBudgetNotes=String(plan.budgetNotes||"").slice(0,500);
+      state.trip.travelAccess=plan.travelAccess||null;
+      state.customCenter=null;
+      render();save(true);renderTripCostEstimate();await resolveDestinationMapCenter();
+      toast("Your AI-generated itinerary is ready. Check local opening hours, prices and travel details before booking.");
+      enrichAIActivityCoordinates(requestId);
+    }catch(error){
+      if(requestId!==state.aiRequestId)return;
+      console.warn("Travlzi AI itinerary generation failed.",error);
+      state.trip.generation=null;state.trip.aiSummary="";state.trip.aiRecommendations=[];state.trip.travelAccess=null;state.trip.aiBudgetNotes="";
+      render();
+      toast("AI generation is unavailable. The plan shown is local/curated, not AI-generated. "+(error.message||"Please try again later."));
+    }
   }
   function suggestTweak(){
     const ideas=[
