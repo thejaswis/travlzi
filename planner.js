@@ -1945,10 +1945,9 @@
     if(data){
       const located=places.filter(p=>Number.isFinite(Number(p[5]))&&Number.isFinite(Number(p[6])));
       if(!located.length)return days;
-      const distance=(a,b)=>{const rad=n=>n*Math.PI/180,R=6371,dLat=rad(b[0]-a[0]),dLon=rad(b[1]-a[1]),x=Math.sin(dLat/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x));};
       const seeds=[located[0]];
       while(seeds.length<Math.min(count,located.length)){
-        const next=located.filter(p=>!seeds.includes(p)).map(p=>({p,d:Math.min(...seeds.map(seed=>distance([p[5],p[6]],[seed[5],seed[6]])))})).sort((a,b)=>b.d-a.d)[0];
+        const next=located.filter(p=>!seeds.includes(p)).map(p=>({p,d:Math.min(...seeds.map(seed=>distanceKm([p[5],p[6]],[seed[5],seed[6]])))})).sort((a,b)=>b.d-a.d)[0];
         if(!next)break;seeds.push(next.p);
       }
       dayCenters=seeds.map(p=>[Number(p[5]),Number(p[6])]);
@@ -1958,12 +1957,13 @@
         groups=Array.from({length:count},()=>[]);
         located.forEach(place=>{
           let best=0,bestDistance=Infinity;
-          dayCenters.forEach((centre,index)=>{if(!centre)return;const d=distance([place[5],place[6]],centre);if(d<bestDistance){bestDistance=d;best=index;}});
+          dayCenters.forEach((centre,index)=>{if(!centre)return;const d=distanceKm([place[5],place[6]],centre);if(d<bestDistance){bestDistance=d;best=index;}});
           groups[best].push(place);
         });
         dayCenters=groups.map((group,index)=>group.length?[group.reduce((sum,p)=>sum+Number(p[5]),0)/group.length,group.reduce((sum,p)=>sum+Number(p[6]),0)/group.length]:dayCenters[index]);
       }
-      dayGroups=groups.map(group=>group.length?group:located);
+      // Keep the full pool available to every date; each date's geographic centre
+      // ranks its nearest remaining places, while round-robin filling balances workload.
     }
     const usedPlaces=new Set(),dayMinutes=Array(count).fill(0),daySpend=Array(count).fill(0);
     const totalActivityBudget=remainingBudget;
@@ -1975,7 +1975,11 @@
       for(let dayIndex=0;dayIndex<count;dayIndex++){
         const day=days[dayIndex];
         if(day.activities.length>=pace.maxStops)continue;
-        const candidates=dayGroups[dayIndex].slice().sort(rank);
+        const candidates=dayGroups[dayIndex].filter(candidate=>!usedPlaces.has(candidate)).sort((a,b)=>{
+          const preference=rank(a,b),centre=dayCenters[dayIndex];
+          if(!centre||!Number.isFinite(Number(a[5]))||!Number.isFinite(Number(a[6]))||!Number.isFinite(Number(b[5]))||!Number.isFinite(Number(b[6])))return preference;
+          return preference+(distanceKm([a[5],a[6]],centre)-distanceKm([b[5],b[6]],centre))*1.2;
+        });
         const dailyBudgetTarget=totalActivityBudget/Math.max(1,count);
         const place=candidates.find(candidate=>{
           if(usedPlaces.has(candidate))return false;
