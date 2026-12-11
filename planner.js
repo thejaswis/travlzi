@@ -1940,7 +1940,7 @@
       if(Math.abs(fit)>.1)return fit;
       return priceA-priceB||String(a[3]||"").localeCompare(String(b[3]||""));
     };
-    const dayGroups=Array.from({length:count},()=>places);
+    let dayGroups=Array.from({length:count},()=>places);
     let dayCenters=Array.from({length:count},()=>null);
     if(data){
       const located=places.filter(p=>Number.isFinite(Number(p[5]))&&Number.isFinite(Number(p[6])));
