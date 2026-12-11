@@ -2211,8 +2211,15 @@
     $("idea-count").textContent=(state.trip.ideas||[]).length+" "+t("places");
   }
   function libraryPlaces(){
-    const key=tripKey(state.trip.destination);
-    return key?destinations[key].places:customPlaces(state.trip.destination);
+    const key=tripKey(state.trip.destination),normalized=String(state.trip.destination||"").trim().toLowerCase();
+    if(key)return destinations[key].places;
+    const discovered=discoveredDestinations[normalized];
+    if(discovered&&Array.isArray(discovered.places))return discovered.places;
+    try{
+      const cached=JSON.parse(localStorage.getItem("travlzi.osm.places.v1."+normalized)||"null");
+      if(cached&&Array.isArray(cached.places)&&cached.places.length){discoveredDestinations[normalized]=cached;return cached.places;}
+    }catch(error){}
+    return customPlaces(state.trip.destination);
   }
   function isInItinerary(name){
     return state.trip.days.some(day=>day.activities.some(a=>a.name.toLowerCase()===String(name).toLowerCase()));
