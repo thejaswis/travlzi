@@ -1891,14 +1891,14 @@
     const party=trip.travelParty||"mixed";
     const interests=Array.isArray(trip.interests)?trip.interests:[];
     const pace={
-      kids:{maxStops:4,maxMinutes:390},
+      kids:{maxStops:3,maxMinutes:390},
       parents:{maxStops:3,maxMinutes:360},
       multigen:{maxStops:3,maxMinutes:360},
-      couple:{maxStops:4,maxMinutes:420},
-      friends:{maxStops:5,maxMinutes:480},
-      solo:{maxStops:5,maxMinutes:480},
-      mixed:{maxStops:5,maxMinutes:480}
-    }[party]||{maxStops:5,maxMinutes:480};
+      couple:{maxStops:3,maxMinutes:420},
+      friends:{maxStops:3,maxMinutes:480},
+      solo:{maxStops:3,maxMinutes:480},
+      mixed:{maxStops:3,maxMinutes:480}
+    }[party]||{maxStops:3,maxMinutes:480};
     const textOf=place=>(String(place[0]||"")+" "+String(place[1]||"")).toLowerCase();
     const has=(text,words)=>words.some(word=>text.includes(word));
     function fitScore(place){
@@ -1940,45 +1940,56 @@
       if(Math.abs(fit)>.1)return fit;
       return priceA-priceB||String(a[3]||"").localeCompare(String(b[3]||""));
     };
-    const fillDay=(day,group)=>{
-      const candidates=group.slice().sort(rank);
-      let spend=0,minutes=0;
-      const daysLeft=Math.max(1,count-days.indexOf(day));
-      const dailyTarget=remainingBudget/daysLeft;
-      candidates.forEach(place=>{
-        if(day.activities.length>=pace.maxStops)return;
-        const duration=dayTools.defaultFor(place[2]),cost=Math.max(0,Number(place[4])||0);
-        if(minutes+duration>pace.maxMinutes||cost>remainingBudget)return;
-        if(day.activities.length>0&&spend+cost>dailyTarget)return;
-        day.activities.push(makeActivity(place,days.indexOf(day)));
-        spend+=cost;remainingBudget=Math.max(0,remainingBudget-cost);minutes+=duration;
-      });
-      if(!day.activities.length&&candidates.length){
-        const timeEligible=candidates.filter(place=>dayTools.defaultFor(place[2])<=pace.maxMinutes);
-        if(timeEligible.length&&timeEligible.every(place=>Math.max(0,Number(place[4])||0)>remainingBudget))state.budgetLimitedDays++;
+    const dayGroups=Array.from({length:count},()=>places);
+    let dayCenters=Array.from({length:count},()=>null);
+    if(data){
+      const located=places.filter(p=>Number.isFinite(Number(p[5]))&&Number.isFinite(Number(p[6])));
+      if(!located.length)return days;
+      const distance=(a,b)=>{const rad=n=>n*Math.PI/180,R=6371,dLat=rad(b[0]-a[0]),dLon=rad(b[1]-a[1]),x=Math.sin(dLat/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x));};
+      const seeds=[located[0]];
+      while(seeds.length<Math.min(count,located.length)){
+        const next=located.filter(p=>!seeds.includes(p)).map(p=>({p,d:Math.min(...seeds.map(seed=>distance([p[5],p[6]],[seed[5],seed[6]])))})).sort((a,b)=>b.d-a.d)[0];
+        if(!next)break;seeds.push(next.p);
       }
-    };
-    if(!data){
-      days.forEach((day,i)=>fillDay(day,places.filter((_,n)=>n%count===i)));
-      return days;
+      dayCenters=seeds.map(p=>[Number(p[5]),Number(p[6])]);
+      while(dayCenters.length<count)dayCenters.push(dayCenters[dayCenters.length-1]||null);
+      let groups=[];
+      for(let pass=0;pass<8;pass++){
+        groups=Array.from({length:count},()=>[]);
+        located.forEach(place=>{
+          let best=0,bestDistance=Infinity;
+          dayCenters.forEach((centre,index)=>{if(!centre)return;const d=distance([place[5],place[6]],centre);if(d<bestDistance){bestDistance=d;best=index;}});
+          groups[best].push(place);
+        });
+        dayCenters=groups.map((group,index)=>group.length?[group.reduce((sum,p)=>sum+Number(p[5]),0)/group.length,group.reduce((sum,p)=>sum+Number(p[6]),0)/group.length]:dayCenters[index]);
+      }
+      dayGroups=groups.map(group=>group.length?group:located);
     }
-    const located=places.filter(p=>Number.isFinite(Number(p[5]))&&Number.isFinite(Number(p[6])));
-    if(!located.length)return days;
-    const distance=(a,b)=>{const rad=n=>n*Math.PI/180,R=6371,dLat=rad(b[0]-a[0]),dLon=rad(b[1]-a[1]),x=Math.sin(dLat/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x));};
-    const seeds=[located[0]];
-    while(seeds.length<Math.min(count,located.length)){
-      const next=located.filter(p=>!seeds.includes(p)).map(p=>({p,d:Math.min(...seeds.map(s=>distance([p[5],p[6]],[s[5],s[6]])))})).sort((a,b)=>b.d-a.d)[0];
-      if(!next)break;seeds.push(next.p);
+    const usedPlaces=new Set(),dayMinutes=Array(count).fill(0),daySpend=Array(count).fill(0);
+    const totalActivityBudget=remainingBudget;
+    const travelDay=Boolean(trip.origin&&String(trip.origin).trim().toLowerCase()!==String(trip.destination).trim().toLowerCase());
+    const dayCapacity=index=>travelDay&&(index===0||index===count-1)?Math.min(pace.maxMinutes,270):pace.maxMinutes;
+    let added=true;
+    while(added){
+      added=false;
+      for(let dayIndex=0;dayIndex<count;dayIndex++){
+        const day=days[dayIndex];
+        if(day.activities.length>=pace.maxStops)continue;
+        const candidates=dayGroups[dayIndex].slice().sort(rank);
+        const dailyBudgetTarget=totalActivityBudget/Math.max(1,count);
+        const place=candidates.find(candidate=>{
+          if(usedPlaces.has(candidate))return false;
+          const duration=dayTools.defaultFor(candidate[2]),cost=Math.max(0,Number(candidate[4])||0);
+          if(dayMinutes[dayIndex]+duration>dayCapacity(dayIndex)||cost>remainingBudget)return false;
+          return daySpend[dayIndex]+cost<=dailyBudgetTarget||day.activities.length===0;
+        });
+        if(!place)continue;
+        const duration=dayTools.defaultFor(place[2]),cost=Math.max(0,Number(place[4])||0);
+        day.activities.push(makeActivity(place,dayIndex));
+        usedPlaces.add(place);dayMinutes[dayIndex]+=duration;daySpend[dayIndex]+=cost;
+        remainingBudget=Math.max(0,remainingBudget-cost);added=true;
+      }
     }
-    let centers=seeds.map(p=>[Number(p[5]),Number(p[6])]);
-    while(centers.length<count)centers.push(centers[centers.length-1]);
-    let groups=[];
-    for(let pass=0;pass<8;pass++){
-      groups=Array.from({length:count},()=>[]);
-      located.forEach(p=>{let best=0,bestD=Infinity;centers.forEach((c,i)=>{const d=distance([p[5],p[6]],c);if(d<bestD){bestD=d;best=i;}});groups[best].push(p);});
-      centers=groups.map((g,i)=>g.length?[g.reduce((n,p)=>n+Number(p[5]),0)/g.length,g.reduce((n,p)=>n+Number(p[6]),0)/g.length]:centers[i]);
-    }
-    groups.forEach((group,i)=>fillDay(days[i],group));
     return days;
   }
   function toast(message){
