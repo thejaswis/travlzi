@@ -1238,3 +1238,5 @@
   .destination-story-copy { padding: 10px 11px; }
   .destination-story-copy h1 { font-size: 1.25rem; }
 }
+
+.itinerary-source{font-size:.68rem!important;font-weight:800;color:var(--teal)!important;margin-top:6px!important}.ai-plan-summary{max-width:760px;color:#526b6f!important;font-size:.75rem!important;line-height:1.55;margin-top:5px!important}.ai-plan-summary[hidden]{display:none}
