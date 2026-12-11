@@ -2614,7 +2614,8 @@
       "Traveller group: "+(groupNames[trip.travelParty]||"mixed group"),
       "Interests: "+((trip.interests||[]).map(value=>interestNames[value]||value).join(", ")||"a balanced mix"),
       "Adults: "+(Number(trip.adults)||Number(trip.travellers)||1),
-      "Children travelling: "+((trip.childAges||[]).length)
+      "Children travelling: "+((trip.childAges||[]).length),
+      "Child ages: "+((trip.childAges||[]).join(", ")||"not supplied")
     ];
     const seenCandidates=new Set();
     const candidatePlaces=libraryPlaces().filter(place=>Array.isArray(place)&&String(place[0]||"").trim()&&Number.isFinite(Number(place[5]))&&Number.isFinite(Number(place[6])))
@@ -2629,6 +2630,7 @@
       startDate:trip.startDate,
       endDate:trip.endDate,
       travellers:Number(trip.travellers)||1,
+      budgetMinPerPerson:Math.round(Number(trip.budgetMin)||0),
       budgetPerPerson:Math.round(Number(trip.budget)||0),
       style:String(trip.travelStyle||"balanced"),
       interests:preferences.join(". ").slice(0,500),
