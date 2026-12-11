@@ -367,44 +367,88 @@ async function generateItinerary(input) {
   if (!Array.isArray(plan.days) || plan.days.length !== dayCount) throw new Error("Model returned an incomplete itinerary");
   const candidateById = new Map(candidatePlaces.map(place => [place.id, place]));
   const usedPlaceIds = new Set();
-  const days = plan.days.map((day, index) => {
+  const selectedActivities = plan.days.flatMap(day => {
     const activities = Array.isArray(day.activities) ? day.activities : [];
     if (!activities.length || activities.length > 3) throw new Error("Model returned an empty or overcrowded day");
-    return {
-      date: dateAt(input.startDate, index),
-      activities: activities.map(activity => {
-        const placeId = boundedText(activity.placeId, 64);
-        const place = candidateById.get(placeId);
-        if (!place) throw new Error("Model selected a place outside the supplied destination catalogue");
-        if (usedPlaceIds.has(placeId)) throw new Error("Model repeated a place in the itinerary");
-        usedPlaceIds.add(placeId);
-        const rawDuration = Number(activity.durationMinutes);
-        const durationMinutes = Number.isFinite(rawDuration) ? Math.max(30, Math.min(240, Math.round(rawDuration / 15) * 15)) : 90;
-        return {
-          id: randomUUID(),
-          placeId,
-          name: place.name,
-          note: boundedText(activity.note, 220, place.note),
-          category: place.category,
-          time: "09:00",
-          durationMinutes,
-          cost: place.costKnown ? place.cost : 0,
-          costKnown: place.costKnown,
-          location: place.name,
-          lat: place.lat,
-          lon: place.lon
-        };
-      })
-    };
+    return activities.map(activity => {
+      const placeId = boundedText(activity.placeId, 64);
+      const place = candidateById.get(placeId);
+      if (!place) throw new Error("Model selected a place outside the supplied destination catalogue");
+      if (usedPlaceIds.has(placeId)) throw new Error("Model repeated a place in the itinerary");
+      usedPlaceIds.add(placeId);
+      const rawDuration = Number(activity.durationMinutes);
+      const durationMinutes = Number.isFinite(rawDuration) ? Math.max(30, Math.min(240, Math.round(rawDuration / 15) * 15)) : 90;
+      return {
+        id: randomUUID(), placeId, name: place.name,
+        note: boundedText(activity.note, 220, place.note),
+        category: place.category, time: "09:00", durationMinutes,
+        cost: place.costKnown ? place.cost : 0, costKnown: place.costKnown,
+        location: place.name, lat: place.lat, lon: place.lon
+      };
+    });
   });
+  if (selectedActivities.length < dayCount) throw new Error("The selected place catalogue is too small to make a useful plan for every date");
+  // The model selects suitable experiences; this deterministic scheduler decides which
+  // date they belong to. It balances estimated workload while keeping nearby places together.
+  const days = Array.from({ length: dayCount }, (_, index) => ({
+    date: dateAt(input.startDate, index), activities: []
+  }));
+  const travelDay = Boolean(input.origin && input.origin.trim().toLowerCase() !== input.destination.trim().toLowerCase());
+  const dayCapacity = index => dayCount === 1 ? 390 : (travelDay && (index === 0 || index === dayCount - 1) ? 270 : 390);
+  const radians = value => value * Math.PI / 180;
   const straightLineKm = (a, b) => {
-    const radians = value => value * Math.PI / 180;
-    const dLat = radians(b.lat - a.lat);
-    const dLon = radians(b.lon - a.lon);
+    const dLat = radians(b.lat - a.lat), dLon = radians(b.lon - a.lon);
     const lat1 = radians(a.lat), lat2 = radians(b.lat);
     const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
     return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
   };
+  const centroid = activities => ({
+    lat: activities.reduce((sum, item) => sum + item.lat, 0) / activities.length,
+    lon: activities.reduce((sum, item) => sum + item.lon, 0) / activities.length
+  });
+  const workload = activities => activities.reduce((sum, item) => sum + item.durationMinutes, 0)
+    + Math.max(0, activities.length - 1) * 45
+    + (activities.length > 1 ? 60 : 0);
+  // Seed each date with a geographically distinct anchor, then balance remaining
+  // stops by workload first and distance to that day's cluster second.
+  const unassigned = selectedActivities.slice();
+  const firstSeed = unassigned.reduce((best, item, index, list) =>
+    item.durationMinutes > list[best].durationMinutes ? index : best, 0);
+  days[0].activities.push(unassigned.splice(firstSeed, 1)[0]);
+  while (days.some(day => !day.activities.length) && unassigned.length) {
+    let bestIndex = 0, bestSpread = -1;
+    unassigned.forEach((item, index) => {
+      const nearestSeed = Math.min(...days.filter(day => day.activities.length)
+        .map(day => straightLineKm(item, day.activities[0])));
+      const spread = nearestSeed + item.durationMinutes / 10000;
+      if (spread > bestSpread) { bestSpread = spread; bestIndex = index; }
+    });
+    const emptyDay = days.find(day => !day.activities.length);
+    emptyDay.activities.push(unassigned.splice(bestIndex, 1)[0]);
+  }
+  unassigned.sort((a, b) => b.durationMinutes - a.durationMinutes || a.name.localeCompare(b.name));
+  unassigned.forEach(activity => {
+    let bestDay = -1, bestScore = Infinity;
+    days.forEach((day, index) => {
+      if (day.activities.length >= 3) return;
+      const projected = workload(day.activities.concat(activity));
+      const capacity = dayCapacity(index);
+      const centre = centroid(day.activities);
+      const distancePenalty = straightLineKm(activity, centre) * 1.6;
+      const overflow = Math.max(0, projected - capacity);
+      const score = (projected / capacity) * 100 + distancePenalty + (overflow * overflow / capacity) * 0.7;
+      if (score < bestScore) { bestScore = score; bestDay = index; }
+    });
+    if (bestDay < 0) throw new Error("The selected places cannot be fitted into the available days without overcrowding");
+    days[bestDay].activities.push(activity);
+  });
+  days.forEach((day, index) => {
+    day.plannedMinutes = day.activities.reduce((sum, item) => sum + item.durationMinutes, 0);
+    day.bufferMinutes = Math.max(0, day.activities.length - 1) * 45 + (day.activities.length > 1 ? 60 : 0);
+    day.planningNote = travelDay && (index === 0 || index === dayCount - 1)
+      ? "Travel-day buffer reserved · nearby stops grouped"
+      : "Nearby stops grouped · meal and local-travel breaks allowed";
+  });
   const formatClock = minutes => String(Math.floor(minutes / 60)).padStart(2, "0") + ":" + String(minutes % 60).padStart(2, "0");
   const routeNotes = [];
   days.forEach((day, dayIndex) => {
@@ -475,7 +519,7 @@ async function generateItinerary(input) {
     budgetNotes: boundedText(plan.budgetNotes, 500, "Activity costs are indicative where available. Confirm prices and access before travel."),
     budget: estimateBudget(input),
     travelAccess: destinationAccess ? { ...destinationAccess } : { mode: "unverified", note: "No curated airport gateway is available for this destination. Confirm the best flight, rail or road route before travel." },
-    grounding: { source: "Travlzi curated places and OpenStreetMap", candidateCount: candidatePlaces.length, selectedCount: usedPlaceIds.size },
+    grounding: { source: "Travlzi curated places and OpenStreetMap", candidateCount: candidatePlaces.length, selectedCount: usedPlaceIds.size, scheduling: "deterministic workload balancing and geographic clustering" },
     routeNotes,
     generation: { provider: "Amazon Bedrock", model: modelId, type: "AI-generated planning guidance grounded in destination place data" }
   };
