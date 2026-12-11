@@ -51,6 +51,7 @@ function validRequest(input) {
   if (input.candidatePlaces !== undefined && (!Array.isArray(input.candidatePlaces) || input.candidatePlaces.length > 40)) return false;
   if (input.roomSharing !== undefined && (!Number.isInteger(input.roomSharing) || input.roomSharing < 1 || input.roomSharing > 4)) return false;
   if (!Number.isFinite(input.budgetPerPerson) || input.budgetPerPerson < 0 || input.budgetPerPerson > 100000000) return false;
+  if (input.budgetMinPerPerson !== undefined && (!Number.isFinite(input.budgetMinPerPerson) || input.budgetMinPerPerson < 0 || input.budgetMinPerPerson > input.budgetPerPerson)) return false;
   const days = (Date.parse(input.endDate + "T00:00:00Z") - Date.parse(input.startDate + "T00:00:00Z")) / 86400000;
   return days >= 0 && days <= 30;
 }
@@ -325,6 +326,10 @@ async function generateItinerary(input) {
     startDate: input.startDate,
     endDate: input.endDate,
     travellers: input.travellers,
+    budgetRangePerPersonINR: {
+      min: Number.isFinite(input.budgetMinPerPerson) ? Math.round(input.budgetMinPerPerson) : 0,
+      max: Math.round(input.budgetPerPerson)
+    },
     budgetPerPersonINR: Math.round(input.budgetPerPerson),
     travelStyle: input.style,
     interests: boundedText(input.interests, 500, "A balanced mix of local highlights"),
@@ -342,7 +347,7 @@ async function generateItinerary(input) {
     "Select only places that suit the traveller group's interests, budget and trip length. For children, parents and mixed-age groups, favour accessible pacing and suitable experiences. " +
     "Use the supplied latitude and longitude to keep each day's stops geographically close. Avoid assigning distant places to the same day. Keep the first and last day lighter if travel/check-in/check-out is likely. Allow time for meals, breaks and local travel. " +
     "Use only the supplied destinationAccess for airport/gateway context. Do not invent airports or create airport transfers; the backend handles those. " +
-    "Treat catalogue costs as indicative only. For unknown costs, do not guess: the backend will mark them as unpriced. Keep the activity plan compatible with the per-person budget of INR " + Math.round(input.budgetPerPerson) + ".";
+    "Treat catalogue costs as indicative only. For unknown costs, do not guess: the backend will mark them as unpriced. Keep the activity plan compatible with the per-person budget range of INR " + (Number.isFinite(input.budgetMinPerPerson) ? Math.round(input.budgetMinPerPerson) : 0) + " to INR " + Math.round(input.budgetPerPerson) + ".";
   const response = await bedrock.send(new ConverseCommand({
     modelId,
     system,
