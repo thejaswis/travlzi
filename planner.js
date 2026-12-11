@@ -2099,8 +2099,13 @@
     meta.append(fitTags);
     if(idea){
       const suggestedDay=Number.isInteger(activity.suggestedDay)&&activity.suggestedDay>=0&&activity.suggestedDay<state.trip.days.length?activity.suggestedDay:null;
-      const match=suggestedDay!==null?{index:suggestedDay}:bestDayForPlace([activity.name,activity.note,activity.category,activity.time,activity.cost,activity.lat,activity.lon]);
-      if(match){const add=document.createElement("button");add.type="button";add.className="idea-add";add.textContent=t("addToDay")+" · "+t("day")+" "+(match.index+1);add.addEventListener("click",()=>moveIdeaToDay(activity.id,match.index));meta.append(add);}
+      const match=bestDayForPlace([activity.name,activity.note,activity.category,activity.time,activity.cost,activity.lat,activity.lon]);
+      const dayPicker=document.createElement("select");dayPicker.className="idea-day-picker";dayPicker.setAttribute("aria-label","Choose which day to add "+activity.name);
+      state.trip.days.forEach((day,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=t("day")+" "+(index+1)+" · "+fmtDate(day.date);dayPicker.append(option);});
+      dayPicker.value=String(suggestedDay!==null?suggestedDay:(match?match.index:0));
+      const add=document.createElement("button");add.type="button";add.className="idea-add";add.textContent=t("addToDay")+" · "+t("day");
+      add.addEventListener("click",()=>moveIdeaToDay(activity.id,Number(dayPicker.value)));
+      meta.append(dayPicker,add);
       card.append(time,info,meta);return card;
     }
     const edit=document.createElement("button");edit.type="button";edit.className="activity-edit";edit.textContent=t("edit");edit.addEventListener("click",()=>openEditDialog(activity));
@@ -2458,12 +2463,8 @@
     render();save(true);
   }
   function moveIdeaToDay(id,targetDay){
-    const i=(state.trip.ideas||[]).findIndex(a=>a.id===id);if(i<0)return;
-    const activity=state.trip.ideas[i];
-    const preferred=Number.isInteger(activity.suggestedDay)?activity.suggestedDay:null;
-    if(preferred!==null&&preferred!==targetDay)return;
-    const place=[activity.name,activity.note,activity.category,activity.time,activity.cost,activity.lat,activity.lon],match=bestDayForPlace(place);
-    if(preferred===null&&(!match||match.index!==targetDay))return;
+    if(!Number.isInteger(targetDay)||targetDay<0||targetDay>=state.trip.days.length)return;
+    const exists=(state.trip.ideas||[]).some(activity=>activity.id===id);if(!exists)return;
     moveActivityToContainer(id,true,"day",targetDay);
   }
   function swapDayPlan(dayIndex,direction){
