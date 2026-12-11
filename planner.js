@@ -2304,7 +2304,7 @@
     const groupSpend=plannedPerPerson*(Number(tTrip.travellers)||1),remaining=budgetPerPerson-plannedPerPerson;
     $("trip-title").textContent=tTrip.destination+" getaway";
     const source=$("itinerary-source");
-    if(source)source.textContent=tTrip.generation?.provider==="Amazon Bedrock"?"✦ AI-generated with Amazon Bedrock":"Local place suggestions · not AI-generated";
+    if(source)source.textContent=tTrip.generation?.provider==="Amazon Bedrock"?"✦ AI-generated with Amazon Bedrock":(tTrip.aiStatusNote||"Local place suggestions · not AI-generated");
     const aiSummary=$("ai-plan-summary");
     if(aiSummary){aiSummary.textContent=tTrip.aiSummary||"";aiSummary.hidden=!tTrip.aiSummary;}
     const partyNames={mixed:"Everyone",parents:"With parents",kids:"With kids",multigen:"Parents + kids",couple:"Couple-friendly",friends:"Friends & groups",solo:"Solo"};
@@ -2708,12 +2708,11 @@
       return;
     }
     const normalized=String(state.trip.destination||"").trim().toLowerCase();
-    let discovered=false;
     if(!tripKey(state.trip.destination)&&!discoveredDestinations[normalized]){
       toast("Finding real places for "+state.trip.destination+"…");
       try{
         const result=await discoverOpenStreetMapPlaces(state.trip.destination);
-        if(result){discoveredDestinations[normalized]=result;discovered=true;}
+        if(result)discoveredDestinations[normalized]=result;
       }catch(error){console.warn("OpenStreetMap place discovery unavailable.",error);}
     }
     const requestId=++state.aiRequestId;
@@ -2725,7 +2724,8 @@
       state.trip.days=aiDays;
       state.trip.ideas=[];
       state.trip.generation=plan.generation||{provider:"Amazon Bedrock",type:"AI-generated planning guidance"};
-      state.trip.aiSummary=String(plan.summary||"").slice(0,500);
+      state.trip.aiSummary=String([plan.summary,plan.budgetNotes,plan.travelAccess?.note].filter(Boolean).join(" · ")||"").slice(0,500);
+      state.trip.aiStatusNote="";
       state.trip.aiRecommendations=Array.isArray(plan.recommendations)?plan.recommendations.slice(0,5):[];
       state.trip.aiBudgetNotes=String(plan.budgetNotes||"").slice(0,500);
       state.trip.travelAccess=plan.travelAccess||null;
@@ -2736,7 +2736,7 @@
     }catch(error){
       if(requestId!==state.aiRequestId)return;
       console.warn("Travlzi AI itinerary generation failed.",error);
-      state.trip.generation=null;state.trip.aiSummary="";state.trip.aiRecommendations=[];state.trip.travelAccess=null;state.trip.aiBudgetNotes="";
+      state.trip.generation=null;state.trip.aiSummary="";state.trip.aiRecommendations=[];state.trip.travelAccess=null;state.trip.aiBudgetNotes="";state.trip.aiStatusNote="AI unavailable · showing local suggestions instead";
       render();
       toast("AI generation is unavailable. The plan shown is local/curated, not AI-generated. "+(error.message||"Please try again later."));
     }
