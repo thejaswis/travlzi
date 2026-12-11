@@ -308,7 +308,7 @@ async function generateItinerary(input) {
     "Each day must have date (YYYY-MM-DD) and activities (array of 2 to 3 objects). " +
     "Each activity must have name, note, category, time (24-hour HH:MM), durationMinutes (integer), cost (number in INR per person), and location (place or neighbourhood name). " +
     "Use category only from Attraction, Food, Nature, Culture, Stay, Transport, Free time. " +
-    "Use destinationAccess in the request as the trusted airport/gateway directory. Do not invent or substitute airport names or codes. If mode is flight, include an airport-to-accommodation transfer on the first day and an accommodation-to-airport transfer on the final day; if mode is surface, mention the stated road/rail continuation as a travel note and do not pretend the gateway is in the destination. " +
+    "Use destinationAccess in the request as the trusted airport/gateway directory. Do not invent or substitute airport names or codes. Do not create airport-transfer activities yourself: the backend adds these consistently after validating the itinerary. If mode is surface, mention the stated road/rail continuation as a travel note and do not pretend the gateway is in the destination. " +
     "Respect the per-person total budget of INR " + Math.round(input.budgetPerPerson) + ". If it is tight, prioritise free and low-cost activities and explain the trade-offs. " +
     "Keep the sum of activity costs modest; accommodation and inter-city transport are separate budget categories. Do not include a made-up hotel or transport fare.";
   const response = await bedrock.send(new ConverseCommand({
