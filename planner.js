@@ -2087,8 +2087,7 @@
           const distance=geoDistance(previous,activity);
           clock+=Number.isFinite(distance)&&distance>18?45:25;
         }
-        if(clock<12*60&&clock+activity.durationMinutes>12*60)clock=13*60+30;
-        if(clock>=12*60&&clock<13*60+30)clock=13*60+30;
+          if(clock>=12*60&&clock<13*60+30)clock=13*60+30;
         if(clock>=16*60&&clock<16*60+20)clock=16*60+20;
         activity.time=String(Math.floor(clock/60)).padStart(2,"0")+":"+String(clock%60).padStart(2,"0");
         activity.day=index;clock+=activity.durationMinutes;previous=activity;
