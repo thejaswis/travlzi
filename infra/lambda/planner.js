@@ -360,7 +360,8 @@ function generateItinerary(input) {
   const dayCapacity = i => {
     if (!travelDay) return pace.minutes;
     if (dayCount===1) return Math.max(210,pace.minutes-Math.min(transferMinutes,120));
-    if (i===0 || i===dayCount-1) return Math.max(300,Math.min(360,pace.minutes-90));
+    if (i===0) return Math.max(300,Math.min(360,pace.minutes-90));
+    if (i===dayCount-1) return Math.max(300,Math.min(330,pace.minutes-90));
     return pace.minutes;
   };
   const assigned = new Set();
