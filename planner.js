@@ -2066,7 +2066,7 @@
     const transferMinutes=gateway?(gateway.minutes||90):0;
     const makeTransfer=(name,note,time,minutes,dayIndex)=>({
       id:uid(),name,note,category:"Transport",time,cost:0,costKnown:false,
-      durationMinutes:minutes,location:gateway.name,lat:null,lon:null,day:dayIndex
+      durationMinutes:minutes,location:gateway.name,day:dayIndex
     });
     if(travelDay&&gateway){
       const transferNote=gateway.mode==="surface"
