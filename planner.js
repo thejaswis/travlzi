@@ -2758,7 +2758,7 @@
     // Do not call that route until the deterministic backend advertises itself.
     if(health.plannerEngine!=="deterministic-v2")throw new Error("Deterministic backend deployment is pending");
     const candidates=libraryPlaces().filter(place=>
-      Number.isFinite(Number(place[5]))&&Number.isFinite(Number(place[6]))
+      place[5]!==null&&place[5]!==undefined&&place[6]!==null&&place[6]!==undefined&&Number.isFinite(Number(place[5]))&&Number.isFinite(Number(place[6]))
     ).slice(0,40).map((place,index)=>({
       id:(String(place[0]).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48)||"place")+"-"+index,
       name:String(place[0]).slice(0,90),
