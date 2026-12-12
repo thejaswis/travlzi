@@ -2,7 +2,9 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const STORE_KEY = "travlzi.trip.v1";
-  const PRICING_API = "https://fpaaenz7i5.execute-api.ap-south-1.amazonaws.com/api/pricing/estimate";
+  const API_BASE = "https://fpaaenz7i5.execute-api.ap-south-1.amazonaws.com";
+  const PRICING_API = API_BASE + "/api/pricing/estimate";
+  const ITINERARY_API = API_BASE + "/api/itinerary";
   let sponsoredPartners = [];
   const today = new Date();
   const iso = date => { const d=new Date(date); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
@@ -1899,13 +1901,13 @@
     const party=trip.travelParty||"mixed";
     const interests=Array.isArray(trip.interests)?trip.interests:[];
     const pace={
-      kids:{maxStops:3,maxMinutes:390},
-      parents:{maxStops:3,maxMinutes:360},
-      multigen:{maxStops:3,maxMinutes:360},
-      couple:{maxStops:3,maxMinutes:420},
-      friends:{maxStops:3,maxMinutes:480},
-      solo:{maxStops:3,maxMinutes:480},
-      mixed:{maxStops:3,maxMinutes:480}
+      kids:{maxStops:4,maxMinutes:420},
+      parents:{maxStops:4,maxMinutes:390},
+      multigen:{maxStops:4,maxMinutes:390},
+      couple:{maxStops:4,maxMinutes:480},
+      friends:{maxStops:4,maxMinutes:480},
+      solo:{maxStops:4,maxMinutes:480},
+      mixed:{maxStops:4,maxMinutes:480}
     }[party]||{maxStops:3,maxMinutes:480};
     const textOf=place=>(String(place[0]||"")+" "+String(place[1]||"")).toLowerCase();
     const has=(text,words)=>words.some(word=>text.includes(word));
@@ -1978,7 +1980,7 @@
     const usedPlaces=new Set(),dayMinutes=Array(count).fill(0),daySpend=Array(count).fill(0);
     const totalActivityBudget=remainingBudget;
     const travelDay=Boolean(trip.origin&&String(trip.origin).trim().toLowerCase()!==String(trip.destination).trim().toLowerCase());
-    const dayCapacity=index=>travelDay&&(index===0||index===count-1)?Math.min(pace.maxMinutes,270):pace.maxMinutes;
+    const dayCapacity=index=>travelDay&&(index===0||index===count-1)?Math.min(pace.maxMinutes,300):pace.maxMinutes;
     let added=true;
     while(added){
       added=false;
@@ -2004,10 +2006,98 @@
         remainingBudget=Math.max(0,remainingBudget-cost);added=true;
       }
     }
+    const gatewayDirectory={
+      goa:{code:"GOI",name:"Goa airport",mode:"flight"},
+      kerala:{code:"COK",name:"Cochin International Airport",mode:"flight"},
+      pondicherry:{code:"MAA",name:"Chennai airport",mode:"surface",minutes:180},
+      puducherry:{code:"MAA",name:"Chennai airport",mode:"surface",minutes:180},
+      mysuru:{code:"BLR",name:"Bengaluru airport",mode:"surface",minutes:210},
+      mysore:{code:"BLR",name:"Bengaluru airport",mode:"surface",minutes:210},
+      rishikesh:{code:"DED",name:"Dehradun airport",mode:"surface",minutes:60},
+      darjeeling:{code:"IXB",name:"Bagdogra airport",mode:"surface",minutes:210},
+      agatti:{code:"AGX",name:"Agatti airport",mode:"flight"},
+      "agatti island":{code:"AGX",name:"Agatti airport",mode:"flight"},
+      jaipur:{code:"JAI",name:"Jaipur airport",mode:"flight"},
+      varanasi:{code:"VNS",name:"Varanasi airport",mode:"flight"},
+      udaipur:{code:"UDR",name:"Udaipur airport",mode:"flight"},
+      bengaluru:{code:"BLR",name:"Bengaluru airport",mode:"flight"},
+      mumbai:{code:"BOM",name:"Mumbai airport",mode:"flight"},
+      delhi:{code:"DEL",name:"Delhi airport",mode:"flight"},
+      agra:{code:"DEL",name:"Delhi airport",mode:"surface",minutes:210},
+      jodhpur:{code:"JDH",name:"Jodhpur airport",mode:"flight"},
+      jaisalmer:{code:"JSA",name:"Jaisalmer airport",mode:"flight"},
+      amritsar:{code:"ATQ",name:"Amritsar airport",mode:"flight"},
+      shimla:{code:"IXC",name:"Chandigarh airport",mode:"surface",minutes:240},
+      manali:{code:"KUU",name:"Bhuntar airport",mode:"surface",minutes:120},
+      srinagar:{code:"SXR",name:"Srinagar airport",mode:"flight"},
+      leh:{code:"IXL",name:"Leh airport",mode:"flight"},
+      kolkata:{code:"CCU",name:"Kolkata airport",mode:"flight"},
+      gangtok:{code:"IXB",name:"Bagdogra airport",mode:"surface",minutes:240},
+      hyderabad:{code:"HYD",name:"Hyderabad airport",mode:"flight"},
+      chennai:{code:"MAA",name:"Chennai airport",mode:"flight"},
+      bali:{code:"DPS",name:"Bali airport",mode:"flight"},
+      singapore:{code:"SIN",name:"Singapore Changi Airport",mode:"flight"},
+      bangkok:{code:"BKK",name:"Bangkok airport",mode:"flight"},
+      "kuala lumpur":{code:"KUL",name:"Kuala Lumpur airport",mode:"flight"},
+      dubai:{code:"DXB",name:"Dubai airport",mode:"flight"},
+      kyoto:{code:"KIX",name:"Kansai airport",mode:"surface",minutes:120},
+      tokyo:{code:"HND",name:"Haneda airport",mode:"flight"},
+      seoul:{code:"ICN",name:"Incheon airport",mode:"flight"},
+      "hong kong":{code:"HKG",name:"Hong Kong airport",mode:"flight"},
+      "new york city":{code:"JFK",name:"New York airport",mode:"flight"},
+      london:{code:"LHR",name:"Heathrow airport",mode:"flight"},
+      barcelona:{code:"BCN",name:"Barcelona airport",mode:"flight"},
+      amsterdam:{code:"AMS",name:"Amsterdam Schiphol",mode:"flight"},
+      prague:{code:"PRG",name:"Prague airport",mode:"flight"},
+      vienna:{code:"VIE",name:"Vienna airport",mode:"flight"},
+      "san francisco":{code:"SFO",name:"San Francisco airport",mode:"flight"},
+      "los angeles":{code:"LAX",name:"Los Angeles airport",mode:"flight"},
+      sydney:{code:"SYD",name:"Sydney airport",mode:"flight"},
+      paris:{code:"CDG",name:"Paris Charles de Gaulle",mode:"flight"},
+      rome:{code:"FCO",name:"Rome Fiumicino",mode:"flight"},
+      istanbul:{code:"IST",name:"Istanbul airport",mode:"flight"},
+      cairo:{code:"CAI",name:"Cairo airport",mode:"flight"},
+      "cape town":{code:"CPT",name:"Cape Town airport",mode:"flight"},
+      interlaken:{code:"ZRH",name:"Zurich airport",mode:"surface",minutes:150},
+      inverness:{code:"INV",name:"Inverness airport",mode:"flight"}
+    };
+    const destinationKey=String(trip.destination||"").trim().toLowerCase().replace(/\\s+/g," ");
+    const gateway=gatewayDirectory[destinationKey];
+    const transferMinutes=gateway?(gateway.minutes||90):0;
+    const makeTransfer=(name,note,time,minutes,dayIndex)=>({
+      id:uid(),name,note,category:"Transport",time,cost:0,costKnown:false,
+      durationMinutes:minutes,location:gateway.name,lat:null,lon:null,day:dayIndex
+    });
+    if(travelDay&&gateway){
+      const transferNote=gateway.mode==="surface"
+        ?"Gateway transfer allowance only (about "+Math.round(transferMinutes/60)+"h). Verify the actual road/rail connection and current conditions."
+        :"Airport transfer allowance only (about 90 min). Verify your terminal, accommodation route and traffic.";
+      days[0].activities.unshift(makeTransfer("Arrival: "+gateway.name+" → "+trip.destination,transferNote,"08:00",transferMinutes,0));
+      const lastIndex=days.length-1;
+      days[lastIndex].activities.push(makeTransfer("Departure: "+trip.destination+" → "+gateway.name,transferNote,"15:30",transferMinutes,lastIndex));
+    }
     days.forEach((day,index)=>{
-      day.plannedMinutes=dayMinutes[index];
-      day.planningNote=(travelDay&&(index===0||index===count-1)?"Travel-day pacing reserved":"Places grouped by area")
-        +" · "+(dayMinutes[index]/60).toFixed(1)+"h activity time; local travel not included";
+      const arrival=day.activities.find(a=>String(a.name).startsWith("Arrival:"));
+      const departure=day.activities.find(a=>String(a.name).startsWith("Departure:"));
+      const sightseeing=day.activities.filter(a=>a.category!=="Transport");
+      let clock=travelDay&&index===0?Math.max(9*60,8*60+transferMinutes+20):9*60;
+      let previous=null;
+      sightseeing.forEach(activity=>{
+        if(previous){
+          const distance=geoDistance(previous,activity);
+          clock+=Number.isFinite(distance)&&distance>18?45:25;
+        }
+        if(clock<12*60&&clock+activity.durationMinutes>12*60)clock=13*60+30;
+        if(clock>=12*60&&clock<13*60+30)clock=13*60+30;
+        if(clock>=16*60&&clock<16*60+20)clock=16*60+20;
+        activity.time=String(Math.floor(clock/60)).padStart(2,"0")+":"+String(clock%60).padStart(2,"0");
+        activity.day=index;clock+=activity.durationMinutes;previous=activity;
+      });
+      if(departure)departure.time=String(Math.floor(Math.max(15*60+30,clock+20)/60)).padStart(2,"0")+":"+String(Math.max(15*60+30,clock+20)%60).padStart(2,"0");
+      const localBuffer=Math.max(0,sightseeing.length-1)*30;
+      day.plannedMinutes=dayMinutes[index]+localBuffer+(arrival?arrival.durationMinutes:0)+(departure?departure.durationMinutes:0);
+      day.planningNote=(travelDay&&(index===0||index===count-1)?"Arrival/departure day":"Full sightseeing day")
+        +" · "+sightseeing.length+" planned places · "+(dayMinutes[index]/60).toFixed(1)+"h activity time + local travel allowance. Lunch and afternoon slots are scheduled.";
     });
     return days;
   }
