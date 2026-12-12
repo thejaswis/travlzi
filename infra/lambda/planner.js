@@ -354,13 +354,13 @@ function generateItinerary(input) {
     if((party==="kids" || party==="parents" || party==="multigen") && /extreme|strenuous|technical climb|high-altitude/.test(t)) value-=10;
     return value;
   };
-  const duration = p => p.category==="Food" ? 75 : p.category==="Nature" ? 120 : p.category==="Culture" ? 105 : 90;
+  const duration = p => p.category==="Food" ? 60 : p.category==="Nature" ? 90 : p.category==="Culture" ? 90 : 75;
   const ranked = places.map(p=>({...p,_score:score(p),_duration:duration(p)}))
     .sort((a,b)=>b._score-a._score || Number(a.cost||0)-Number(b.cost||0) || a.name.localeCompare(b.name));
   const dayCapacity = i => {
     if (!travelDay) return pace.minutes;
-    if (dayCount===1) return Math.max(150,pace.minutes-transferMinutes);
-    if (i===0 || i===dayCount-1) return Math.max(150,Math.min(300,pace.minutes-transferMinutes-30));
+    if (dayCount===1) return Math.max(210,pace.minutes-Math.min(transferMinutes,120));
+    if (i===0 || i===dayCount-1) return Math.max(300,Math.min(360,pace.minutes-90));
     return pace.minutes;
   };
   const assigned = new Set();
