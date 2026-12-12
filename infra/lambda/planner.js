@@ -460,9 +460,10 @@ function generateItinerary(input) {
       if(clock<12*60 && clock+p._duration>12*60)clock=13*60+30;
       if(clock>=12*60 && clock<13*60+30)clock=13*60+30;
       if(clock>=16*60 && clock<16*60+20)clock=16*60+20;
-      p.time=formatClock(clock);p.day=index;p.id=p.id||randomUUID();
+      p.time=formatClock(clock);p.day=index;p.id=p.id||randomUUID();p.durationMinutes=p._duration;p.location=p.name;
+      delete p._duration;delete p._score;
       p.note=p.note+" Check current opening hours, entry conditions and prices before visiting.";
-      activities.push(p);clock+=p._duration;previous=p;
+      activities.push(p);clock+=p.durationMinutes;previous=p;
     });
     if(departure)activities.push({...departure,time:formatClock(Math.max(15*60+30,clock+20)),day:index});
     day.activities=activities;
@@ -513,8 +514,8 @@ exports.handler = async function handler(event) {
     try {
       return json(200, await generateItinerary(payload));
     } catch (error) {
-      console.error("Bedrock itinerary generation failed:", (error && error.name) || "UnknownError", String((error && error.message) || "No error message").slice(0, 1000));
-      return json(503, { error: "AI itinerary generation is temporarily unavailable. Please try again shortly.", code: "AI_GENERATION_FAILED" });
+      console.error("Deterministic itinerary generation failed:", (error && error.name) || "UnknownError", String((error && error.message) || "No error message").slice(0, 1000));
+      return json(503, { error: "Travlzi could not build this itinerary right now. Please try again.", code: "PLANNER_GENERATION_FAILED" });
     }
   }
 
