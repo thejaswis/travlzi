@@ -2061,7 +2061,7 @@
       interlaken:{code:"ZRH",name:"Zurich airport",mode:"surface",minutes:150},
       inverness:{code:"INV",name:"Inverness airport",mode:"flight"}
     };
-    const destinationKey=String(trip.destination||"").trim().toLowerCase().replace(/\\s+/g," ");
+    const destinationKey=String(trip.destination||"").trim().toLowerCase().replace(/\s+/g," ");
     const gateway=gatewayDirectory[destinationKey];
     const transferMinutes=gateway?(gateway.minutes||90):0;
     const makeTransfer=(name,note,time,minutes,dayIndex)=>({
