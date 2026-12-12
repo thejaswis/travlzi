@@ -455,7 +455,6 @@ function generateItinerary(input) {
     let previous=null;
     ordered.forEach((p,j)=>{
       if(previous)clock+=km(previous,p)>18?45:25;
-      if(clock<12*60 && clock+p._duration>12*60)clock=13*60+30;
       if(clock>=12*60 && clock<13*60+30)clock=13*60+30;
       if(clock>=16*60 && clock<16*60+20)clock=16*60+20;
       p.time=formatClock(clock);p.day=index;p.id=p.id||randomUUID();p.durationMinutes=p._duration;p.location=p.name;
