@@ -2,12 +2,9 @@ const {
   DynamoDBClient, GetItemCommand, UpdateItemCommand, QueryCommand,
   PutItemCommand, DeleteItemCommand
 } = require("@aws-sdk/client-dynamodb");
-const { BedrockRuntimeClient, ConverseCommand } = require("@aws-sdk/client-bedrock-runtime");
 const { randomUUID } = require("node:crypto");
 
 const ddb = new DynamoDBClient({});
-const bedrock = new BedrockRuntimeClient({ region: process.env.AWS_REGION, maxAttempts: 3, retryMode: "adaptive" });
-const modelId = process.env.BEDROCK_MODEL_ID || "global.amazon.nova-2-lite-v1:0";
 const tableName = process.env.USER_DATA_TABLE;
 const json = (statusCode, body) => ({
   statusCode,
