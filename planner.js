@@ -2750,6 +2750,44 @@
     state.trip.days[dayIndex].activities=replacement;replacement.forEach(activity=>activity.day=dayIndex);
     render();save(true);toast("Day "+(dayIndex+1)+" has been refreshed.");
   }
+  async function requestDeterministicBackendPlan(trip){
+    const healthResponse=await fetch(API_BASE+"/health",{cache:"no-store"});
+    if(!healthResponse.ok)throw new Error("Planner health check unavailable");
+    const health=await healthResponse.json();
+    // Older deployments still point /api/itinerary at the Bedrock implementation.
+    // Do not call that route until the deterministic backend advertises itself.
+    if(health.plannerEngine!=="deterministic-v2")throw new Error("Deterministic backend deployment is pending");
+    const candidates=libraryPlaces().filter(place=>
+      Number.isFinite(Number(place[5]))&&Number.isFinite(Number(place[6]))
+    ).slice(0,40).map((place,index)=>({
+      id:(String(place[0]).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48)||"place")+"-"+index,
+      name:String(place[0]).slice(0,90),
+      note:String(place[1]||"").slice(0,120),
+      category:["Attraction","Food","Nature","Culture"].includes(place[2])?place[2]:"Attraction",
+      lat:Number(place[5]),lon:Number(place[6]),
+      cost:Math.max(0,Number(place[4])||0),costKnown:place[7]!==false
+    }));
+    if(!candidates.length)throw new Error("No mapped place catalogue is available");
+    const payload={
+      destination:trip.destination,origin:trip.origin||"",
+      startDate:trip.startDate,endDate:trip.endDate,
+      travellers:Math.max(1,Number(trip.travellers)||1),
+      travelParty:trip.travelParty||"mixed",
+      style:trip.travelStyle||"balanced",
+      interests:(Array.isArray(trip.interests)?trip.interests:[]).join(","),
+      budgetMinPerPerson:Math.max(0,Number(trip.budgetMin)||0),
+      budgetPerPerson:Math.max(0,Number(trip.budget)||0),
+      candidatePlaces:candidates
+    };
+    const response=await fetch(ITINERARY_API,{
+      method:"POST",headers:{"content-type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(result.error||"The planning service could not build this trip");
+    if(!Array.isArray(result.days)||!result.days.length)throw new Error("The planning service returned an incomplete itinerary");
+    return result;
+  }
   async function smartBuild(){
     if(!updateTripFromForm())return;
     // Pricing is a local benchmark calculation; itinerary creation itself does not call AI.
@@ -2781,11 +2819,28 @@
     }
     state.trip.generation=null;
     state.trip.aiSummary="";
-    state.trip.aiStatusNote="Built by Travlzi's planning engine · no AI required";
+    state.trip.aiStatusNote="Built by Travlzi's deterministic planning engine · no AI required";
     state.trip.aiRecommendations=[];
     state.trip.travelAccess=null;
     state.trip.aiBudgetNotes="";
-    state.trip.days=buildDays(state.trip);
+    state.trip.routeNotes=[];
+    let engineNote="";
+    try{
+      const planned=await requestDeterministicBackendPlan(state.trip);
+      state.trip.days=planned.days.map((day,index)=>({
+        ...day,activities:(day.activities||[]).map(activity=>({...activity,id:activity.id||uid(),day:index}))
+      }));
+      state.trip.travelAccess=planned.travelAccess||null;
+      state.trip.routeNotes=Array.isArray(planned.routeNotes)?planned.routeNotes:[];
+      state.trip.planning=planned.planning||null;
+      state.trip.aiSummary=planned.summary||"";
+      state.trip.aiBudgetNotes=planned.budgetNotes||"";
+      engineNote="The server-side deterministic planner scheduled the trip.";
+    }catch(error){
+      console.info("Using the browser planner until the deterministic backend is deployed:",error.message);
+      state.trip.days=buildDays(state.trip);
+      engineNote="Using Travlzi's local planner; server-side scheduling will activate after the backend update is deployed.";
+    }
     state.trip.ideas=[];
     state.customCenter=null;
     render();
@@ -2797,7 +2852,7 @@
       toast("We couldn't find mapped places for this destination yet. You can add places manually or try again later. "+discoveryNote);
       return;
     }
-    toast("Your itinerary is ready. Travlzi grouped places by area and balanced the days around your pace and budget. "+discoveryNote);
+    toast("Your itinerary is ready. Travlzi planned around trip length, arrival/departure transfers, nearby places and afternoon time. "+engineNote+" "+discoveryNote);
   }
     function suggestTweak(){
     const ideas=[
