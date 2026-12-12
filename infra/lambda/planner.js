@@ -297,7 +297,7 @@ function sanitizeCandidatePlaces(raw) {
     const category = ALLOWED_PLACE_CATEGORIES.has(item.category) ? item.category : "Attraction";
     const lat = Number(item.lat);
     const lon = Number(item.lon);
-    if (!/^[a-z0-9-]{1,64}$/.test(id) || !name ||
+    if (!/^[a-z0-9-]{1,64}$/.test(id) || !name || item.lat === null || item.lat === undefined || item.lon === null || item.lon === undefined ||
         !Number.isFinite(lat) || lat < -90 || lat > 90 ||
         !Number.isFinite(lon) || lon < -180 || lon > 180) return null;
     const nameKey = name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
