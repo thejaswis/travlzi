@@ -316,219 +316,176 @@ function sanitizeCandidatePlaces(raw) {
     };
   }).filter(Boolean);
 }
-async function generateItinerary(input) {
+function generateItinerary(input) {
   const dayCount = Math.max(1, Math.round((Date.parse(input.endDate + "T00:00:00Z") - Date.parse(input.startDate + "T00:00:00Z")) / 86400000) + 1);
-  const candidatePlaces = sanitizeCandidatePlaces(input.candidatePlaces);
-  if (!candidatePlaces.length) throw new Error("No grounded place candidates were supplied");
-  const request = {
-    destination: input.destination.trim(),
-    origin: input.origin.trim(),
-    startDate: input.startDate,
-    endDate: input.endDate,
-    travellers: input.travellers,
-    budgetRangePerPersonINR: {
-      min: Number.isFinite(input.budgetMinPerPerson) ? Math.round(input.budgetMinPerPerson) : 0,
-      max: Math.round(input.budgetPerPerson)
-    },
-    budgetPerPersonINR: Math.round(input.budgetPerPerson),
-    travelStyle: input.style,
-    interests: boundedText(input.interests, 500, "A balanced mix of local highlights"),
-    destinationAccess: airportAccessFor(input.destination),
-    placeCatalogue: candidatePlaces.map(({id,name,category,note,lat,lon,cost,costKnown}) => ({id,name,category,note,lat,lon,cost,costKnown}))
-  };
-  const system = [{
-    text: "You are Travlzi's itinerary organiser. You do not research or invent destinations. You MUST build the itinerary only from the supplied placeCatalogue. Return ONLY valid JSON. Every activity must contain a placeId copied exactly from one catalogue entry. Never invent, rename, merge or substitute a place, restaurant, neighbourhood or attraction. Preserve the catalogue's identity and category. Choose fewer meaningful stops when the catalogue, dates or pace do not support a full day. Group geographically close places on the same day using their supplied coordinates. Keep the plan realistic for the supplied dates, group size, interests and budget; include meal/rest gaps and a light arrival/departure day where appropriate. Do not claim live opening hours, availability, prices, fares, weather, closures or booking status. Avoid unsafe or age-inappropriate suggestions. If a detail may change, tell the traveller to verify it."
-  }];
-  const userPrompt = "Organise a grounded day-by-day itinerary for this request: " + JSON.stringify(request) +
-    ". Return exactly these top-level keys: summary (string), days (array), budgetNotes (string). " +
-    "The days array must contain exactly " + dayCount + " items, one for each date from " + input.startDate + " through " + input.endDate + ". " +
-    "Each day must have date (YYYY-MM-DD) and activities (array of 1 to 3 objects; choose the number that genuinely fits the day, destination, traveller group and pace; never add filler). " +
-    "Each activity must contain placeId (exact catalogue id), durationMinutes (integer), and a short practical note. The backend will order stops by geographic proximity and assign planning time blocks; do not invent travel times. Do not return activity names, coordinates, categories, costs or locations: the backend attaches those from the catalogue. " +
-    "Select only places that suit the traveller group's interests, budget and trip length. For children, parents and mixed-age groups, favour accessible pacing and suitable experiences. " +
-    "Use the supplied latitude and longitude to keep each day's stops geographically close. Avoid assigning distant places to the same day. Keep the first and last day lighter if travel/check-in/check-out is likely. Allow time for meals, breaks and local travel. " +
-    "Use only the supplied destinationAccess for airport/gateway context. Do not invent airports or create airport transfers; the backend handles those. " +
-    "Treat catalogue costs as indicative only. For unknown costs, do not guess: the backend will mark them as unpriced. Keep the activity plan compatible with the per-person budget range of INR " + (Number.isFinite(input.budgetMinPerPerson) ? Math.round(input.budgetMinPerPerson) : 0) + " to INR " + Math.round(input.budgetPerPerson) + ".";
-  const response = await bedrock.send(new ConverseCommand({
-    modelId,
-    system,
-    messages: [{ role: "user", content: [{ text: userPrompt }] }],
-    inferenceConfig: { maxTokens: 2600, temperature: 0.35 }
-  }));
-  const output = response.output || {};
-  const message = output.message || {};
-  const content = message.content || [];
-  const text = content.map(block => block.text || "").join("").trim();
-  const fence = String.fromCharCode(96).repeat(3);
-  const cleaned = text.startsWith(fence) ? text.slice(text.indexOf("\n") + 1).replace(new RegExp("\\n" + fence + "$"), "") : text;
-  const first = cleaned.indexOf("{");
-  const last = cleaned.lastIndexOf("}");
-  if (first < 0 || last <= first) throw new Error("Model response was not valid JSON");
-  const plan = JSON.parse(cleaned.slice(first, last + 1));
-  if (!Array.isArray(plan.days) || plan.days.length !== dayCount) throw new Error("Model returned an incomplete itinerary");
-  const candidateById = new Map(candidatePlaces.map(place => [place.id, place]));
-  const usedPlaceIds = new Set();
-  const selectedActivities = plan.days.flatMap(day => {
-    const activities = Array.isArray(day.activities) ? day.activities : [];
-    if (!activities.length || activities.length > 3) throw new Error("Model returned an empty or overcrowded day");
-    return activities.map(activity => {
-      const placeId = boundedText(activity.placeId, 64);
-      const place = candidateById.get(placeId);
-      if (!place) throw new Error("Model selected a place outside the supplied destination catalogue");
-      if (usedPlaceIds.has(placeId)) throw new Error("Model repeated a place in the itinerary");
-      usedPlaceIds.add(placeId);
-      const rawDuration = Number(activity.durationMinutes);
-      const durationMinutes = Number.isFinite(rawDuration) ? Math.max(30, Math.min(240, Math.round(rawDuration / 15) * 15)) : 90;
-      return {
-        id: randomUUID(), placeId, name: place.name,
-        note: boundedText(activity.note, 220, place.note),
-        category: place.category, time: "09:00", durationMinutes,
-        cost: place.costKnown ? place.cost : 0, costKnown: place.costKnown,
-        location: place.name, lat: place.lat, lon: place.lon
-      };
-    });
-  });
-  if (selectedActivities.length < dayCount) throw new Error("The selected place catalogue is too small to make a useful plan for every date");
-  // The model selects suitable experiences; this deterministic scheduler decides which
-  // date they belong to. It balances estimated workload while keeping nearby places together.
-  const days = Array.from({ length: dayCount }, (_, index) => ({
-    date: dateAt(input.startDate, index), activities: []
-  }));
+  const places = sanitizeCandidatePlaces(input.candidatePlaces);
+  if (!places.length) throw new Error("No grounded place candidates were supplied");
+  const party = ["kids","parents","multigen","couple","friends","solo"].includes(input.travelParty) ? input.travelParty : "mixed";
+  const interests = boundedText(input.interests, 500, "").toLowerCase().split(/[,\s]+/).filter(Boolean);
+  const style = boundedText(input.style, 40, "balanced").toLowerCase();
+  const pace = party === "kids" ? {maxStops:4, minutes:390} :
+    party === "parents" || party === "multigen" ? {maxStops:4, minutes:390} :
+    party === "couple" ? {maxStops:4, minutes:450} :
+    {maxStops:4, minutes:480};
   const travelDay = Boolean(input.origin && input.origin.trim().toLowerCase() !== input.destination.trim().toLowerCase());
-  const dayCapacity = index => dayCount === 1 ? 390 : (travelDay && (index === 0 || index === dayCount - 1) ? 270 : 390);
-  const radians = value => value * Math.PI / 180;
-  const straightLineKm = (a, b) => {
-    const dLat = radians(b.lat - a.lat), dLon = radians(b.lon - a.lon);
-    const lat1 = radians(a.lat), lat2 = radians(b.lat);
-    const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
-    return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+  const access = airportAccessFor(input.destination);
+  const transferMinutes = access ? (access.mode === "surface" ? 180 : 90) : 0;
+  const days = Array.from({length:dayCount}, (_,i) => ({
+    date: dateAt(input.startDate,i), activities: [], plannedMinutes:0, bufferMinutes:0
+  }));
+  const radians = n => n * Math.PI / 180;
+  const km = (a,b) => {
+    if (!Number.isFinite(a.lat) || !Number.isFinite(a.lon) || !Number.isFinite(b.lat) || !Number.isFinite(b.lon)) return 999;
+    const dLat=radians(b.lat-a.lat),dLon=radians(b.lon-a.lon);
+    const h=Math.sin(dLat/2)**2+Math.cos(radians(a.lat))*Math.cos(radians(b.lat))*Math.sin(dLon/2)**2;
+    return 6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));
   };
-  const centroid = activities => ({
-    lat: activities.reduce((sum, item) => sum + item.lat, 0) / activities.length,
-    lon: activities.reduce((sum, item) => sum + item.lon, 0) / activities.length
-  });
-  const workload = activities => activities.reduce((sum, item) => sum + item.durationMinutes, 0)
-    + Math.max(0, activities.length - 1) * 45
-    + (activities.length > 1 ? 60 : 0);
-  // Seed each date with a geographically distinct anchor, then balance remaining
-  // stops by workload first and distance to that day's cluster second.
-  const unassigned = selectedActivities.slice();
-  const firstSeed = unassigned.reduce((best, item, index, list) =>
-    item.durationMinutes > list[best].durationMinutes ? index : best, 0);
-  days[0].activities.push(unassigned.splice(firstSeed, 1)[0]);
-  while (days.some(day => !day.activities.length) && unassigned.length) {
-    let bestIndex = 0, bestSpread = -1;
-    unassigned.forEach((item, index) => {
-      const nearestSeed = Math.min(...days.filter(day => day.activities.length)
-        .map(day => straightLineKm(item, day.activities[0])));
-      const spread = nearestSeed + item.durationMinutes / 10000;
-      if (spread > bestSpread) { bestSpread = spread; bestIndex = index; }
-    });
-    const emptyDay = days.find(day => !day.activities.length);
-    emptyDay.activities.push(unassigned.splice(bestIndex, 1)[0]);
-  }
-  unassigned.sort((a, b) => b.durationMinutes - a.durationMinutes || a.name.localeCompare(b.name));
-  unassigned.forEach(activity => {
-    let bestDay = -1, bestScore = Infinity;
-    days.forEach((day, index) => {
-      if (day.activities.length >= 3) return;
-      const projected = workload(day.activities.concat(activity));
-      const capacity = dayCapacity(index);
-      // Never exceed the day budget just to fit another attraction. Unscheduled
-      // selections remain in the place library so the traveller can add them later.
-      if (projected > capacity) return;
-      const centre = centroid(day.activities);
-      const distancePenalty = straightLineKm(activity, centre) * 1.6;
-      const score = (projected / capacity) * 100 + distancePenalty;
-      if (score < bestScore) { bestScore = score; bestDay = index; }
-    });
-    if (bestDay >= 0) days[bestDay].activities.push(activity);
-  });
-  usedPlaceIds.clear();
-  days.forEach((day, index) => {
-    day.activities.forEach(activity => usedPlaceIds.add(activity.placeId));
-    day.plannedMinutes = day.activities.reduce((sum, item) => sum + item.durationMinutes, 0);
-    day.bufferMinutes = Math.max(0, day.activities.length - 1) * 45 + (day.activities.length > 1 ? 60 : 0);
-    const travelNote = travelDay && (index === 0 || index === dayCount - 1)
-      ? "Travel-day buffer reserved"
-      : "Nearby stops grouped; meal and local-travel breaks allowed";
-    day.planningNote = travelNote + " · " + (day.plannedMinutes / 60).toFixed(1)
-      + "h activities + " + day.bufferMinutes + "m planning buffer";
-  });
-  const formatClock = minutes => String(Math.floor(minutes / 60)).padStart(2, "0") + ":" + String(minutes % 60).padStart(2, "0");
-  const routeNotes = [];
-  const deferredCount = selectedActivities.length - usedPlaceIds.size;
-  if (deferredCount > 0) routeNotes.push(deferredCount + " selected place" + (deferredCount === 1 ? " was" : "s were") + " kept out of the daily schedule to protect time. Find them in Explore more places and add them to any day.");
-  days.forEach((day, dayIndex) => {
-    const remaining = day.activities.slice();
-    const centre = {
-      lat: remaining.reduce((sum, item) => sum + item.lat, 0) / remaining.length,
-      lon: remaining.reduce((sum, item) => sum + item.lon, 0) / remaining.length
-    };
-    let firstIndex = 0;
-    remaining.forEach((item, index) => {
-      if (straightLineKm(item, centre) < straightLineKm(remaining[firstIndex], centre)) firstIndex = index;
-    });
-    const ordered = [remaining.splice(firstIndex, 1)[0]];
-    const legs = [];
-    while (remaining.length) {
-      const previous = ordered[ordered.length - 1];
-      let nearestIndex = 0;
-      let nearestDistance = straightLineKm(previous, remaining[0]);
-      remaining.forEach((item, index) => {
-        const distance = straightLineKm(previous, item);
-        if (distance < nearestDistance) { nearestDistance = distance; nearestIndex = index; }
+  const textOf = p => (p.name+" "+p.note+" "+p.category).toLowerCase();
+  const score = p => {
+    const t=textOf(p); let value=({Attraction:4,Culture:4,Food:3,Nature:4})[p.category]||1;
+    if(style==="relaxed") value += /garden|beach|lake|viewpoint|waterfront|park/.test(t)?3:-1;
+    if(style==="adventure") value += /trek|hike|trail|waterfall|wildlife|cycling|kayak/.test(t)?5:0;
+    if(style==="culture") value += /museum|heritage|temple|palace|fort|historic|market/.test(t)?5:0;
+    if(style==="family") value += /zoo|aquarium|park|garden|beach|interactive|museum/.test(t)?4:0;
+    if(style==="budget") value += p.costKnown && p.cost===0 ? 2 : -0.5;
+    if(interests.some(x=>["foodie","food"].includes(x)) && (p.category==="Food" || /market|street food|cafe|restaurant/.test(t))) value+=5;
+    if(interests.some(x=>["trekking","adventure"].includes(x)) && /trek|hike|trail|climb|adventure/.test(t)) value+=6;
+    if(interests.some(x=>["culture","heritage"].includes(x)) && (p.category==="Culture" || /heritage|museum|temple|palace|fort/.test(t))) value+=5;
+    if(interests.some(x=>["nature","wildlife"].includes(x)) && (p.category==="Nature" || /wildlife|bird|sanctuary|lake|waterfall|forest/.test(t))) value+=5;
+    if(interests.some(x=>["beaches","beach"].includes(x)) && /beach|coast|sea|shore/.test(t)) value+=6;
+    if(interests.includes("shopping") && /market|shopping|bazaar|mall|craft/.test(t)) value+=5;
+    if((party==="kids" || party==="parents" || party==="multigen") && /extreme|strenuous|technical climb|high-altitude/.test(t)) value-=10;
+    return value;
+  };
+  const duration = p => p.category==="Food" ? 75 : p.category==="Nature" ? 120 : p.category==="Culture" ? 105 : 90;
+  const ranked = places.map(p=>({...p,_score:score(p),_duration:duration(p)}))
+    .sort((a,b)=>b._score-a._score || Number(a.cost||0)-Number(b.cost||0) || a.name.localeCompare(b.name));
+  const dayCapacity = i => {
+    if (!travelDay) return pace.minutes;
+    if (dayCount===1) return Math.max(150,pace.minutes-transferMinutes);
+    if (i===0 || i===dayCount-1) return Math.max(150,Math.min(300,pace.minutes-transferMinutes-30));
+    return pace.minutes;
+  };
+  const assigned = new Set();
+  const dayWork = Array(dayCount).fill(0);
+  const daySpend = Array(dayCount).fill(0);
+  const totalBudget = Math.max(0,Number(input.budgetPerPerson)||0)*0.4;
+  const budgetPerDay = totalBudget/dayCount;
+  const centres = [];
+  // Seed each day with a different high-quality, geographically separated place.
+  if (ranked.length) {
+    const first=ranked[0]; centres.push(first);
+    while(centres.length<Math.min(dayCount,ranked.length)) {
+      let next=null,best=-1;
+      ranked.filter(p=>!centres.includes(p)).forEach(p=>{
+        const separation=Math.min(...centres.map(seed=>km(p,seed)));
+        const value=separation + p._score*0.08;
+        if(value>best){best=value;next=p;}
       });
-      legs.push(nearestDistance);
-      ordered.push(remaining.splice(nearestIndex, 1)[0]);
+      if(!next)break;centres.push(next);
     }
-    let clock = 9 * 60;
-    ordered.forEach((activity, index) => {
-      if (index > 0) clock += 45;
-      if (activity.category === "Food" && clock < 12 * 60) clock = 12 * 60;
-      activity.time = formatClock(clock);
-      clock += activity.durationMinutes;
-    });
-    day.activities = ordered;
-    const longestLeg = legs.length ? Math.max(...legs) : 0;
-    if (longestLeg > 18) routeNotes.push("Day " + (dayIndex + 1) + " has a stop more than " + Math.round(longestLeg) + " km in straight-line distance from the previous stop. Check the actual road or transit route before finalising that day.");
+  }
+  centres.forEach((place,index)=>{
+    if(index>=dayCount)return;
+    const cost=place.costKnown?place.cost:0;
+    if(place._duration<=dayCapacity(index) && cost<=totalBudget) {
+      days[index].activities.push(place);assigned.add(place.id);
+      dayWork[index]+=place._duration;daySpend[index]+=cost;
+    }
   });
-  const destinationAccess = airportAccessFor(input.destination);
-  if (destinationAccess && destinationAccess.mode === "flight") {
-    const firstDay = days[0];
-    const lastDay = days[days.length - 1];
-    const arrival = {
-      id: randomUUID(), name: "Airport → accommodation transfer",
-      note: "Arrival transfer from " + destinationAccess.name + " (" + destinationAccess.code + "). Confirm your flight terminal, accommodation address and local fare before travel.",
-      category: "Transport", time: "08:00", durationMinutes: 60, cost: 0,
-      location: destinationAccess.name
-    };
-    const departure = {
-      id: randomUUID(), name: "Accommodation → airport transfer",
-      note: "Allow time for traffic and airport check-in at " + destinationAccess.name + " (" + destinationAccess.code + "). Confirm the pickup time locally.",
-      category: "Transport", time: "16:00", durationMinutes: 60, cost: 0,
-      location: destinationAccess.name
-    };
-    firstDay.activities.unshift(arrival);
-    if (lastDay === firstDay) lastDay.activities.push(departure);
-    else lastDay.activities.push(departure);
+  // Fill available morning and afternoon capacity. A day may hold 2–4 stops,
+  // but never gets filler places just to hit a quota.
+  let progress=true;
+  while(progress) {
+    progress=false;
+    for(let i=0;i<dayCount;i++) {
+      if(days[i].activities.length>=pace.maxStops)continue;
+      const options=ranked.filter(p=>!assigned.has(p.id)).map(p=>{
+        const anchor=days[i].activities[0] || centres[i];
+        return {p, distance:anchor?km(p,anchor):0};
+      }).sort((a,b)=>{
+        const aFit=a.p._score-a.distance*0.22;
+        const bFit=b.p._score-b.distance*0.22;
+        return bFit-aFit;
+      });
+      const pick=options.find(({p})=>{
+        const nextWork=dayWork[i]+p._duration+(days[i].activities.length?30:0);
+        const cost=p.costKnown?p.cost:0;
+        return nextWork<=dayCapacity(i) && daySpend[i]+cost<=Math.max(budgetPerDay,days[i].activities.length?daySpend[i]:0);
+      });
+      if(!pick)continue;
+      days[i].activities.push(pick.p);assigned.add(pick.p.id);
+      dayWork[i]+=pick.p._duration+(days[i].activities.length>1?30:0);
+      daySpend[i]+=pick.p.costKnown?pick.p.cost:0;progress=true;
+    }
   }
-  const totalActivityCost = days.reduce((sum, day) => sum + day.activities.reduce((daySum, activity) => daySum + activity.cost, 0), 0);
-  const activityCap = Math.max(0, input.budgetPerPerson * 0.4);
-  if (totalActivityCost > activityCap && totalActivityCost > 0) {
-    const factor = activityCap / totalActivityCost;
-    days.forEach(day => day.activities.forEach(activity => { activity.cost = Math.floor(activity.cost * factor); }));
+  const formatClock = m => String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+  const makeTransfer = (name,note,time,minutes) => ({
+    id:randomUUID(),name,note,category:"Transport",time,durationMinutes:minutes,cost:0,costKnown:false,
+    location:access ? access.city : input.destination,lat:null,lon:null,day:0
+  });
+  if (travelDay && access) {
+    const gateway=access.name+" ("+access.code+")";
+    const noteSuffix=access.mode==="surface"
+      ? "This gateway is outside the destination; allow an indicative "+Math.round(transferMinutes/60)+"h onward road/rail transfer. Confirm the actual service and route."
+      : "Allow an indicative 90 minutes for airport exit and the local transfer. Confirm your accommodation route and traffic conditions.";
+    days[0].activities.unshift(makeTransfer("Arrival: "+gateway+" → "+input.destination,
+      "Airport-to-destination transfer. "+noteSuffix,"08:00",transferMinutes));
+    const last=days[dayCount-1];
+    last.activities.push({...makeTransfer("Departure: "+input.destination+" → "+gateway,
+      "Return transfer to the departure gateway. "+noteSuffix,"15:30",transferMinutes),day:dayCount-1});
   }
-  const remainingPlaces = candidatePlaces.filter(place => !usedPlaceIds.has(place.id)).slice(0, 5);
+  days.forEach((day,index)=>{
+    // Order each day's mapped stops by nearest-neighbour distance.
+    const transfers=day.activities.filter(a=>a.category==="Transport");
+    const mapped=day.activities.filter(a=>a.category!=="Transport");
+    const ordered=[];
+    if(mapped.length) {
+      ordered.push(mapped.splice(0,1)[0]);
+      while(mapped.length) {
+        const prev=ordered[ordered.length-1];
+        let best=0,bestDistance=km(prev,mapped[0]);
+        mapped.forEach((p,j)=>{const d=km(prev,p);if(d<bestDistance){best=j;bestDistance=d;}});
+        ordered.push(mapped.splice(best,1)[0]);
+      }
+    }
+    const arrival=transfers.find(a=>a.name.startsWith("Arrival:"));
+    const departure=transfers.find(a=>a.name.startsWith("Departure:"));
+    const activities=[];
+    if(arrival)activities.push(arrival);
+    let clock=travelDay&&index===0?Math.max(10*60,8*60+transferMinutes):9*60;
+    let previous=null;
+    ordered.forEach((p,j)=>{
+      if(previous)clock+=km(previous,p)>18?45:25;
+      if(clock<12*60 && clock+p._duration>12*60)clock=13*60+30;
+      if(clock>=12*60 && clock<13*60+30)clock=13*60+30;
+      if(clock>=16*60 && clock<16*60+20)clock=16*60+20;
+      p.time=formatClock(clock);p.day=index;p.id=p.id||randomUUID();
+      p.note=p.note+" Check current opening hours, entry conditions and prices before visiting.";
+      activities.push(p);clock+=p._duration;previous=p;
+    });
+    if(departure)activities.push({...departure,time:formatClock(Math.max(15*60+30,clock+20)),day:index});
+    day.activities=activities;
+    day.plannedMinutes=dayWork[index]+transfers.reduce((sum,a)=>sum+a.durationMinutes,0);
+    day.bufferMinutes=Math.max(0,activities.filter(a=>a.category!=="Transport").length-1)*30;
+    const count=activities.filter(a=>a.category!=="Transport").length;
+    const dayLabel=travelDay&&(index===0||index===dayCount-1)?"Arrival/departure day":"Full sightseeing day";
+    day.planningNote=dayLabel+" · "+count+" planned places · "+(day.plannedMinutes/60).toFixed(1)+"h planned activity/transfer time. Lunch and afternoon breaks are built into the timeline.";
+  });
+  const routeNotes=[];
+  if(travelDay && access) routeNotes.push("Airport/gateway transfers are planning allowances, not live traffic or flight-arrival estimates. Confirm your airport, terminal, route and transport before travel.");
+  if(travelDay && !access) routeNotes.push("No verified airport gateway is configured for this destination. Travlzi has not invented an airport transfer; confirm the best arrival route.");
+  const unused=ranked.filter(p=>!assigned.has(p.id)).slice(0,12).map(p=>({id:p.id,name:p.name,category:p.category,note:p.note,lat:p.lat,lon:p.lon,cost:p.cost,costKnown:p.costKnown}));
   return {
-    summary: boundedText(plan.summary, 500, "A personalised trip plan for " + input.destination + "."),
+    summary:"A date-aware plan for "+input.destination+" with travel time, meal breaks and nearby places considered.",
     days,
-    recommendations: remainingPlaces.map(place => place.name + " — " + place.note),
-    budgetNotes: boundedText(plan.budgetNotes, 500, "Activity costs are indicative where available. Confirm prices and access before travel."),
-    budget: estimateBudget(input),
-    travelAccess: destinationAccess ? { ...destinationAccess } : { mode: "unverified", note: "No curated airport gateway is available for this destination. Confirm the best flight, rail or road route before travel." },
-    grounding: { source: "Travlzi curated places and OpenStreetMap", candidateCount: candidatePlaces.length, selectedCount: usedPlaceIds.size, scheduling: "deterministic workload balancing and geographic clustering" },
+    recommendations:unused,
     routeNotes,
-    generation: { provider: "Amazon Bedrock", model: modelId, type: "AI-generated planning guidance grounded in destination place data" }
+    travelAccess:access?{...access,transferMinutes,estimateOnly:true}:{mode:"unverified",note:"No curated airport gateway is available; verify arrival options."},
+    planning:{engine:"deterministic",dayCount,travelDay,placeCount:places.length,scheduledCount:assigned.size,unscheduledCount:unused.length,afternoonSlots:"enabled"},
+    budgetNotes:"Activity costs are indicative where known. Unknown place costs are not guessed; verify current prices before visiting.",
+    budget:estimateBudget(input),
+    generation:{provider:"Travlzi",model:"deterministic-planner-v2",type:"Rule-based itinerary scheduling; no AI service required"}
   };
 }
 
