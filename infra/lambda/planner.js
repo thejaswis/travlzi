@@ -419,7 +419,7 @@ function generateItinerary(input) {
   const formatClock = m => String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
   const makeTransfer = (name,note,time,minutes) => ({
     id:randomUUID(),name,note,category:"Transport",time,durationMinutes:minutes,cost:0,costKnown:false,
-    location:access ? access.city : input.destination,lat:null,lon:null,day:0
+    location:access ? access.city : input.destination,day:0
   });
   if (travelDay && access) {
     const gateway=access.name+" ("+access.code+")";
@@ -501,7 +501,7 @@ exports.handler = async function handler(event) {
     return json(200, { estimate: estimateBudget(payload) });
   }
   if (route === "POST /api/itinerary") {
-    if ((event.body || "").length > 10000) return json(413, { error: "Request body is too large" });
+    if ((event.body || "").length > 20000) return json(413, { error: "Request body is too large" });
     let payload;
     try { payload = JSON.parse(event.body || ""); } catch { return json(400, { error: "Request body must be valid JSON" }); }
     if (!validRequest(payload)) return json(400, { error: "Invalid itinerary request" });
