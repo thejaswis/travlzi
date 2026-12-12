@@ -2299,6 +2299,10 @@
   function renderDays(){
     state.pricingEstimate=buildBenchmarkEstimate(state.trip);
     const container=$("days-container");container.replaceChildren();
+    if(Array.isArray(state.trip.routeNotes)&&state.trip.routeNotes.length){
+      const routeNotice=document.createElement("p");routeNotice.className="day-planning-note route-planning-note";
+      routeNotice.textContent=state.trip.routeNotes.join(" ");container.append(routeNotice);
+    }
     state.trip.days.forEach((day,index)=>{
       const section=document.createElement("section");section.className="day-card";section.dataset.day=index;
       const head=document.createElement("div"),left=document.createElement("div"),title=document.createElement("strong"),date=document.createElement("small");
