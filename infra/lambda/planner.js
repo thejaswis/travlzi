@@ -494,7 +494,7 @@ exports.handler = async function handler(event) {
   const method = event.requestContext?.http?.method;
   const route = event.routeKey || method + " " + (event.rawPath || "");
   if (method === "GET" && event.rawPath === "/health") {
-    return json(200, { service: "travlzi-api", status: "ok", accounts: "enabled" });
+    return json(200, { service: "travlzi-api", status: "ok", accounts: "enabled", plannerEngine: "deterministic-v2" });
   }
   if (route === "POST /api/pricing/estimate") {
     if ((event.body || "").length > 10000) return json(413, { error: "Request body is too large" });
