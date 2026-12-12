@@ -2,7 +2,9 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const STORE_KEY = "travlzi.trip.v1";
-  const PRICING_API = "https://fpaaenz7i5.execute-api.ap-south-1.amazonaws.com/api/pricing/estimate";
+  const API_BASE = "https://fpaaenz7i5.execute-api.ap-south-1.amazonaws.com";
+  const PRICING_API = API_BASE + "/api/pricing/estimate";
+  const ITINERARY_API = API_BASE + "/api/itinerary";
   let sponsoredPartners = [];
   const today = new Date();
   const iso = date => { const d=new Date(date); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
@@ -1870,7 +1872,51 @@
     return Object.keys(destinations).find(k=>key===k||key.includes(k)||destinations[k].name.toLowerCase().replace(/[^a-z0-9]+/g,"-")===key)||null;
   }
   function customPlaces(){return [];}
-  const dayTools={defaults:{Food:60,Transport:45,Stay:30,Nature:90,Culture:90,Attraction:90,"Free time":60},defaultFor(c){return this.defaults[c]||90;},format(n){n=Math.max(0,Math.round(Number(n)||0));const h=Math.floor(n/60),m=n%60;return h?(m?h+"h "+m+"m":h+"h"):m+"m";},normalise(trip){(trip.days||[]).forEach((d,i)=>{if(!Array.isArray(d.activities))d.activities=[];d.activities.forEach(a=>{const n=Number(a.durationMinutes);a.durationMinutes=Number.isFinite(n)&&n>=15?Math.min(720,Math.round(n/15)*15):this.defaultFor(a.category);a.day=i;});});(trip.ideas||[]).forEach(a=>{const n=Number(a.durationMinutes);a.durationMinutes=Number.isFinite(n)&&n>=15?Math.min(720,Math.round(n/15)*15):this.defaultFor(a.category);a.day=-1;});return trip;},total(d){return (d.activities||[]).reduce((n,a)=>n+(Number(a.durationMinutes)||this.defaultFor(a.category)),0);}};
+  const dayTools={defaults:{Food:60,Transport:45,Stay:30,Nature:90,Culture:90,Attraction:75,"Free time":60},defaultFor(c){return this.defaults[c]||90;},format(n){n=Math.max(0,Math.round(Number(n)||0));const h=Math.floor(n/60),m=n%60;return h?(m?h+"h "+m+"m":h+"h"):m+"m";},normalise(trip){(trip.days||[]).forEach((d,i)=>{if(!Array.isArray(d.activities))d.activities=[];d.activities.forEach(a=>{const n=Number(a.durationMinutes);a.durationMinutes=Number.isFinite(n)&&n>=15?Math.min(720,Math.round(n/15)*15):this.defaultFor(a.category);a.day=i;});});(trip.ideas||[]).forEach(a=>{const n=Number(a.durationMinutes);a.durationMinutes=Number.isFinite(n)&&n>=15?Math.min(720,Math.round(n/15)*15):this.defaultFor(a.category);a.day=-1;});return trip;},total(d){return (d.activities||[]).reduce((n,a)=>n+(Number(a.durationMinutes)||this.defaultFor(a.category)),0);}};
+  function placementWarning(activity,dayIndex,ignoreId=null){
+    const day=state.trip.days[dayIndex];if(!day)return "Choose a valid day for this place.";
+    const existing=day.activities.filter(item=>item.id!==ignoreId);
+    const total=existing.reduce((sum,item)=>sum+(Number(item.durationMinutes)||dayTools.defaultFor(item.category)),0);
+    const duration=Number(activity.durationMinutes)||dayTools.defaultFor(activity.category);
+    const warnings=[];
+    if(total+duration>480)warnings.push("This day would have more than 8 hours of planned activities.");
+    const hasCoords=activity.lat!==null&&activity.lat!==undefined&&activity.lon!==null&&activity.lon!==undefined&&Number.isFinite(Number(activity.lat))&&Number.isFinite(Number(activity.lon));
+    const located=existing.filter(item=>item.lat!==null&&item.lat!==undefined&&item.lon!==null&&item.lon!==undefined&&Number.isFinite(Number(item.lat))&&Number.isFinite(Number(item.lon)));
+    if(hasCoords&&located.length){
+      const nearest=Math.min(...located.map(item=>geoDistance(activity,item)));
+      if(nearest>30)warnings.push("This place is about "+Math.round(nearest)+" km from the nearest stop on this day.");
+    }else if(!hasCoords&&existing.length){
+      warnings.push("We couldn't verify this place's distance from the day's route. Check the location before travelling.");
+    }
+    return warnings.length?warnings.join("\n\n")+"\n\nAdd it anyway?":"";
+  }
+  function rescheduleDay(dayIndex){
+    const day=state.trip.days[dayIndex];if(!day)return;
+    let clock=9*60,previous=null;
+    day.activities.forEach(activity=>{
+      if(activity.category==="Transport"){
+        if(/^arrival:/i.test(activity.name||"")){activity.time=activity.time||"08:00";clock=Math.max(clock,8*60+(Number(activity.durationMinutes)||0));}
+        else if(/^departure:/i.test(activity.name||"")){activity.time=activity.time||"15:30";}
+        return;
+      }
+      if(previous){
+        const distance=geoDistance(previous,activity);
+        clock+=Number.isFinite(distance)&&distance>18?45:25;
+      }
+      if(clock>=12*60&&clock<13*60+30)clock=13*60+30;
+      if(clock>=12*60&&clock<13*60+30)clock=13*60+30;
+      activity.time=String(Math.floor(clock/60)).padStart(2,"0")+":"+String(clock%60).padStart(2,"0");
+      activity.day=dayIndex;clock+=Number(activity.durationMinutes)||dayTools.defaultFor(activity.category);previous=activity;
+    });
+    const departure=day.activities.find(activity=>/^departure:/i.test(activity.name||""));
+    if(departure){
+      const latest=day.activities.filter(activity=>activity.category!=="Transport").reduce((sum,a)=>Math.max(sum,(Number(a.time.slice(0,2))*60+Number(a.time.slice(3,5))+(Number(a.durationMinutes)||0))),9*60);
+      const depart=Math.max(15*60+30,latest+25);
+      departure.time=String(Math.floor(depart/60)).padStart(2,"0")+":"+String(depart%60).padStart(2,"0");
+    }
+    day.plannedMinutes=dayTools.total(day);
+    day.planningNote="Schedule recalculated after your changes · "+day.activities.length+" stops. Check current opening hours and real travel times.";
+  }
   function makeActivity(place,dayIndex){
     return {id:uid(),name:place[0],note:place[1],category:place[2],time:place[3],cost:place[4],costKnown:place[7]!==false,lat:place[5],lon:place[6],durationMinutes:dayTools.defaultFor(place[2]),day:dayIndex};
   }
@@ -1899,13 +1945,13 @@
     const party=trip.travelParty||"mixed";
     const interests=Array.isArray(trip.interests)?trip.interests:[];
     const pace={
-      kids:{maxStops:3,maxMinutes:390},
-      parents:{maxStops:3,maxMinutes:360},
-      multigen:{maxStops:3,maxMinutes:360},
-      couple:{maxStops:3,maxMinutes:420},
-      friends:{maxStops:3,maxMinutes:480},
-      solo:{maxStops:3,maxMinutes:480},
-      mixed:{maxStops:3,maxMinutes:480}
+      kids:{maxStops:4,maxMinutes:420},
+      parents:{maxStops:4,maxMinutes:390},
+      multigen:{maxStops:4,maxMinutes:390},
+      couple:{maxStops:4,maxMinutes:480},
+      friends:{maxStops:4,maxMinutes:480},
+      solo:{maxStops:4,maxMinutes:480},
+      mixed:{maxStops:4,maxMinutes:480}
     }[party]||{maxStops:3,maxMinutes:480};
     const textOf=place=>(String(place[0]||"")+" "+String(place[1]||"")).toLowerCase();
     const has=(text,words)=>words.some(word=>text.includes(word));
@@ -1978,7 +2024,7 @@
     const usedPlaces=new Set(),dayMinutes=Array(count).fill(0),daySpend=Array(count).fill(0);
     const totalActivityBudget=remainingBudget;
     const travelDay=Boolean(trip.origin&&String(trip.origin).trim().toLowerCase()!==String(trip.destination).trim().toLowerCase());
-    const dayCapacity=index=>travelDay&&(index===0||index===count-1)?Math.min(pace.maxMinutes,270):pace.maxMinutes;
+    const dayCapacity=index=>travelDay&&(index===0||index===count-1)?Math.max(300,Math.min(360,pace.maxMinutes-90)):pace.maxMinutes;
     let added=true;
     while(added){
       added=false;
@@ -2004,10 +2050,97 @@
         remainingBudget=Math.max(0,remainingBudget-cost);added=true;
       }
     }
+    const gatewayDirectory={
+      goa:{code:"GOI",name:"Goa airport",mode:"flight"},
+      kerala:{code:"COK",name:"Cochin International Airport",mode:"flight"},
+      pondicherry:{code:"MAA",name:"Chennai airport",mode:"surface",minutes:180},
+      puducherry:{code:"MAA",name:"Chennai airport",mode:"surface",minutes:180},
+      mysuru:{code:"BLR",name:"Bengaluru airport",mode:"surface",minutes:210},
+      mysore:{code:"BLR",name:"Bengaluru airport",mode:"surface",minutes:210},
+      rishikesh:{code:"DED",name:"Dehradun airport",mode:"surface",minutes:60},
+      darjeeling:{code:"IXB",name:"Bagdogra airport",mode:"surface",minutes:210},
+      agatti:{code:"AGX",name:"Agatti airport",mode:"flight"},
+      "agatti island":{code:"AGX",name:"Agatti airport",mode:"flight"},
+      jaipur:{code:"JAI",name:"Jaipur airport",mode:"flight"},
+      varanasi:{code:"VNS",name:"Varanasi airport",mode:"flight"},
+      udaipur:{code:"UDR",name:"Udaipur airport",mode:"flight"},
+      bengaluru:{code:"BLR",name:"Bengaluru airport",mode:"flight"},
+      mumbai:{code:"BOM",name:"Mumbai airport",mode:"flight"},
+      delhi:{code:"DEL",name:"Delhi airport",mode:"flight"},
+      agra:{code:"DEL",name:"Delhi airport",mode:"surface",minutes:210},
+      jodhpur:{code:"JDH",name:"Jodhpur airport",mode:"flight"},
+      jaisalmer:{code:"JSA",name:"Jaisalmer airport",mode:"flight"},
+      amritsar:{code:"ATQ",name:"Amritsar airport",mode:"flight"},
+      shimla:{code:"IXC",name:"Chandigarh airport",mode:"surface",minutes:240},
+      manali:{code:"KUU",name:"Bhuntar airport",mode:"surface",minutes:120},
+      srinagar:{code:"SXR",name:"Srinagar airport",mode:"flight"},
+      leh:{code:"IXL",name:"Leh airport",mode:"flight"},
+      kolkata:{code:"CCU",name:"Kolkata airport",mode:"flight"},
+      gangtok:{code:"IXB",name:"Bagdogra airport",mode:"surface",minutes:240},
+      hyderabad:{code:"HYD",name:"Hyderabad airport",mode:"flight"},
+      chennai:{code:"MAA",name:"Chennai airport",mode:"flight"},
+      bali:{code:"DPS",name:"Bali airport",mode:"flight"},
+      singapore:{code:"SIN",name:"Singapore Changi Airport",mode:"flight"},
+      bangkok:{code:"BKK",name:"Bangkok airport",mode:"flight"},
+      "kuala lumpur":{code:"KUL",name:"Kuala Lumpur airport",mode:"flight"},
+      dubai:{code:"DXB",name:"Dubai airport",mode:"flight"},
+      kyoto:{code:"KIX",name:"Kansai airport",mode:"surface",minutes:120},
+      tokyo:{code:"HND",name:"Haneda airport",mode:"flight"},
+      seoul:{code:"ICN",name:"Incheon airport",mode:"flight"},
+      "hong kong":{code:"HKG",name:"Hong Kong airport",mode:"flight"},
+      "new york city":{code:"JFK",name:"New York airport",mode:"flight"},
+      london:{code:"LHR",name:"Heathrow airport",mode:"flight"},
+      barcelona:{code:"BCN",name:"Barcelona airport",mode:"flight"},
+      amsterdam:{code:"AMS",name:"Amsterdam Schiphol",mode:"flight"},
+      prague:{code:"PRG",name:"Prague airport",mode:"flight"},
+      vienna:{code:"VIE",name:"Vienna airport",mode:"flight"},
+      "san francisco":{code:"SFO",name:"San Francisco airport",mode:"flight"},
+      "los angeles":{code:"LAX",name:"Los Angeles airport",mode:"flight"},
+      sydney:{code:"SYD",name:"Sydney airport",mode:"flight"},
+      paris:{code:"CDG",name:"Paris Charles de Gaulle",mode:"flight"},
+      rome:{code:"FCO",name:"Rome Fiumicino",mode:"flight"},
+      istanbul:{code:"IST",name:"Istanbul airport",mode:"flight"},
+      cairo:{code:"CAI",name:"Cairo airport",mode:"flight"},
+      "cape town":{code:"CPT",name:"Cape Town airport",mode:"flight"},
+      interlaken:{code:"ZRH",name:"Zurich airport",mode:"surface",minutes:150},
+      inverness:{code:"INV",name:"Inverness airport",mode:"flight"}
+    };
+    const destinationKey=String(trip.destination||"").trim().toLowerCase().replace(/\s+/g," ");
+    const gateway=gatewayDirectory[destinationKey];
+    const transferMinutes=gateway?(gateway.minutes||90):0;
+    const makeTransfer=(name,note,time,minutes,dayIndex)=>({
+      id:uid(),name,note,category:"Transport",time,cost:0,costKnown:false,
+      durationMinutes:minutes,location:gateway.name,day:dayIndex
+    });
+    if(travelDay&&gateway){
+      const transferNote=gateway.mode==="surface"
+        ?"Gateway transfer allowance only (about "+Math.round(transferMinutes/60)+"h). Verify the actual road/rail connection and current conditions."
+        :"Airport transfer allowance only (about 90 min). Verify your terminal, accommodation route and traffic.";
+      days[0].activities.unshift(makeTransfer("Arrival: "+gateway.name+" → "+trip.destination,transferNote,"08:00",transferMinutes,0));
+      const lastIndex=days.length-1;
+      days[lastIndex].activities.push(makeTransfer("Departure: "+trip.destination+" → "+gateway.name,transferNote,"15:30",transferMinutes,lastIndex));
+    }
     days.forEach((day,index)=>{
-      day.plannedMinutes=dayMinutes[index];
-      day.planningNote=(travelDay&&(index===0||index===count-1)?"Travel-day pacing reserved":"Places grouped by area")
-        +" · "+(dayMinutes[index]/60).toFixed(1)+"h activity time; local travel not included";
+      const arrival=day.activities.find(a=>String(a.name).startsWith("Arrival:"));
+      const departure=day.activities.find(a=>String(a.name).startsWith("Departure:"));
+      const sightseeing=day.activities.filter(a=>a.category!=="Transport");
+      let clock=travelDay&&index===0?Math.max(9*60,8*60+transferMinutes+20):9*60;
+      let previous=null;
+      sightseeing.forEach(activity=>{
+        if(previous){
+          const distance=geoDistance(previous,activity);
+          clock+=Number.isFinite(distance)&&distance>18?45:25;
+        }
+          if(clock>=12*60&&clock<13*60+30)clock=13*60+30;
+        if(clock>=16*60&&clock<16*60+20)clock=16*60+20;
+        activity.time=String(Math.floor(clock/60)).padStart(2,"0")+":"+String(clock%60).padStart(2,"0");
+        activity.day=index;clock+=activity.durationMinutes;previous=activity;
+      });
+      if(departure)departure.time=String(Math.floor(Math.max(15*60+30,clock+20)/60)).padStart(2,"0")+":"+String(Math.max(15*60+30,clock+20)%60).padStart(2,"0");
+      const localBuffer=Math.max(0,sightseeing.length-1)*30;
+      day.plannedMinutes=dayMinutes[index]+localBuffer+(arrival?arrival.durationMinutes:0)+(departure?departure.durationMinutes:0);
+      day.planningNote=(travelDay&&(index===0||index===count-1)?"Arrival/departure day":"Full sightseeing day")
+        +" · "+sightseeing.length+" planned places · "+(dayMinutes[index]/60).toFixed(1)+"h activity time + local travel allowance. Lunch and afternoon slots are scheduled.";
     });
     return days;
   }
@@ -2209,6 +2342,10 @@
   function renderDays(){
     state.pricingEstimate=buildBenchmarkEstimate(state.trip);
     const container=$("days-container");container.replaceChildren();
+    if(Array.isArray(state.trip.routeNotes)&&state.trip.routeNotes.length){
+      const routeNotice=document.createElement("p");routeNotice.className="day-planning-note route-planning-note";
+      routeNotice.textContent=state.trip.routeNotes.join(" ");container.append(routeNotice);
+    }
     state.trip.days.forEach((day,index)=>{
       const section=document.createElement("section");section.className="day-card";section.dataset.day=index;
       const head=document.createElement("div"),left=document.createElement("div"),title=document.createElement("strong"),date=document.createElement("small");
@@ -2290,9 +2427,11 @@
     if(dayTools.total(day)+dayTools.defaultFor(place[2])>480){
       warning=(warning?warning+"\n\n":"")+"This day may exceed 8 hours of planned activities. Add it anyway?";
     }
-    if(warning&&!window.confirm(warning))return;
-    day.activities.push(makeActivity(place,dayIndex));
-    render();save(true);toast(t("added")+": "+place[0]);
+    const activity=makeActivity(place,dayIndex);
+    const placement=placementWarning(activity,dayIndex);
+    if(placement&&!window.confirm(placement))return;
+    day.activities.push(activity);rescheduleDay(dayIndex);
+    render();save(true);toast(t("added")+": "+place[0]+" · day schedule updated");
   }
   function replaceLibraryActivity(index,dayIndex,activityId){
     const place=libraryPlaces()[index],day=state.trip.days[dayIndex];
@@ -2303,7 +2442,7 @@
     replacement.time=previous.time||replacement.time;
     state.trip.ideas=state.trip.ideas||[];
     state.trip.ideas.push({...previous,day:-1,suggestedDay:dayIndex});
-    day.activities.splice(activityIndex,1,replacement);
+    day.activities.splice(activityIndex,1,replacement);rescheduleDay(dayIndex);
     render();save(true);toast("Replaced "+previous.name+" with "+replacement.name+". The old stop is in suggestions.");
   }
   function renderLibrary(){
@@ -2500,15 +2639,15 @@
     renderDays();renderIdeas();renderLibrary();renderStats();renderExpenses();renderMap();
   }
   function moveActivityToContainer(id,sourceIsIdea,targetKind,targetDay,beforeId=null){
-    let activity=null;
+    let activity=null,sourceDay=-1,sourceIndex=-1;
     if(sourceIsIdea){
       const index=(state.trip.ideas||[]).findIndex(item=>item.id===id);
       if(index<0)return;
-      activity=state.trip.ideas.splice(index,1)[0];
+      sourceIndex=index;activity=state.trip.ideas.splice(index,1)[0];
     }else{
-      for(const day of state.trip.days){
-        const index=day.activities.findIndex(item=>item.id===id);
-        if(index>=0){activity=day.activities.splice(index,1)[0];break;}
+      for(let dayIndex=0;dayIndex<state.trip.days.length;dayIndex++){
+        const index=state.trip.days[dayIndex].activities.findIndex(item=>item.id===id);
+        if(index>=0){sourceDay=dayIndex;sourceIndex=index;activity=state.trip.days[dayIndex].activities.splice(index,1)[0];break;}
       }
       if(!activity)return;
     }
@@ -2517,11 +2656,21 @@
       activity.day=-1;state.trip.ideas=state.trip.ideas||[];destination=state.trip.ideas;
     }else{
       const index=Math.max(0,Math.min(state.trip.days.length-1,Number(targetDay)||0));
+      const warning=placementWarning(activity,index);
+      if(warning&&!window.confirm(warning)){
+        if(sourceIsIdea)state.trip.ideas.splice(sourceIndex,0,activity);
+        else state.trip.days[sourceDay].activities.splice(sourceIndex,0,activity);
+        return;
+      }
       activity.day=index;destination=state.trip.days[index].activities;
     }
     const insertAt=beforeId?destination.findIndex(item=>item.id===beforeId):-1;
     if(insertAt>=0)destination.splice(insertAt,0,activity);else destination.push(activity);
-    toast(targetKind==="ideas"?"Moved to unscheduled ideas.":"Moved to Day "+(Number(targetDay)+1)+".");
+    if(targetKind==="day"){
+      rescheduleDay(Number(targetDay));
+      if(sourceDay>=0&&sourceDay!==Number(targetDay))rescheduleDay(sourceDay);
+    }
+    toast(targetKind==="ideas"?"Moved to unscheduled ideas.":"Added to Day "+(Number(targetDay)+1)+"; the day schedule was recalculated.");
     render();save(true);
   }
   function moveIdeaToDay(id,targetDay){
@@ -2534,7 +2683,8 @@
     const first=state.trip.days[dayIndex],second=state.trip.days[other];
     [first.activities,second.activities]=[second.activities,first.activities];
     first.activities.forEach(a=>a.day=dayIndex);second.activities.forEach(a=>a.day=other);
-    render();save(true);toast(t("daySwapped"));
+    rescheduleDay(dayIndex);rescheduleDay(other);
+    render();save(true);toast(t("daySwapped")+" · schedules recalculated");
   }
   function removeActivity(id){
     let removed=null,sourceDay=-1;
@@ -2545,7 +2695,7 @@
     if(!removed){state.trip.ideas=(state.trip.ideas||[]).filter(a=>a.id!==id);render();save(true);return;}
     state.trip.ideas=state.trip.ideas||[];
     state.trip.ideas.push({...removed,day:-1,suggestedDay:sourceDay});
-    render();save(true);toast("Moved to Day "+(sourceDay+1)+" suggestions.");
+    rescheduleDay(sourceDay);render();save(true);toast("Moved to Day "+(sourceDay+1)+" suggestions; remaining stops rescheduled.");
   }
   function openDialog(dayIndex=0){
     updateDayOptions($("activity-day"),dayIndex);$("activity-day").disabled=false;
@@ -2598,13 +2748,20 @@
       const locationChanged=a.location&&a.location!==existing.location;
       const updated={...existing,...a,id:existing.id,lat:existing.lat,lon:existing.lon,day:existingDay};
       if(locationChanged)await geocode(updated);
-      state.trip.days[existingDay].activities[existingIndex]=updated;
-      toast("Activity updated.");
+      const warning=placementWarning(updated,existingDay,existingId);
+      if(warning&&!window.confirm(warning))return;
+      state.trip.days[existingDay].activities[existingIndex]=updated;rescheduleDay(existingDay);
+      toast("Activity updated · day schedule recalculated.");
     }else{
       const activity={...a,id:uid(),day:dayIndex};
       await geocode(activity);
-      if(asIdea)state.trip.ideas.push(activity);else state.trip.days[dayIndex].activities.push(activity);
-      toast(asIdea?t("keepAsIdea"):t("added"));
+      if(asIdea)state.trip.ideas.push(activity);
+      else{
+        const warning=placementWarning(activity,dayIndex);
+        if(warning&&!window.confirm(warning))return;
+        state.trip.days[dayIndex].activities.push(activity);rescheduleDay(dayIndex);
+      }
+      toast(asIdea?t("keepAsIdea"):t("added")+" · day schedule updated");
     }
     $("activity-dialog").close();render();save(true);
   }
@@ -2660,6 +2817,44 @@
     state.trip.days[dayIndex].activities=replacement;replacement.forEach(activity=>activity.day=dayIndex);
     render();save(true);toast("Day "+(dayIndex+1)+" has been refreshed.");
   }
+  async function requestDeterministicBackendPlan(trip){
+    const healthResponse=await fetch(API_BASE+"/health",{cache:"no-store"});
+    if(!healthResponse.ok)throw new Error("Planner health check unavailable");
+    const health=await healthResponse.json();
+    // Older deployments still point /api/itinerary at the Bedrock implementation.
+    // Do not call that route until the deterministic backend advertises itself.
+    if(health.plannerEngine!=="deterministic-v2")throw new Error("Deterministic backend deployment is pending");
+    const candidates=libraryPlaces().filter(place=>
+      place[5]!==null&&place[5]!==undefined&&place[6]!==null&&place[6]!==undefined&&Number.isFinite(Number(place[5]))&&Number.isFinite(Number(place[6]))
+    ).slice(0,40).map((place,index)=>({
+      id:(String(place[0]).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48)||"place")+"-"+index,
+      name:String(place[0]).slice(0,90),
+      note:String(place[1]||"").slice(0,120),
+      category:["Attraction","Food","Nature","Culture"].includes(place[2])?place[2]:"Attraction",
+      lat:Number(place[5]),lon:Number(place[6]),
+      cost:Math.max(0,Number(place[4])||0),costKnown:place[7]!==false
+    }));
+    if(!candidates.length)throw new Error("No mapped place catalogue is available");
+    const payload={
+      destination:trip.destination,origin:trip.origin||"",
+      startDate:trip.startDate,endDate:trip.endDate,
+      travellers:Math.max(1,Number(trip.travellers)||1),
+      travelParty:trip.travelParty||"mixed",
+      style:trip.travelStyle||"balanced",
+      interests:(Array.isArray(trip.interests)?trip.interests:[]).join(","),
+      budgetMinPerPerson:Math.max(0,Number(trip.budgetMin)||0),
+      budgetPerPerson:Math.max(0,Number(trip.budget)||0),
+      candidatePlaces:candidates
+    };
+    const response=await fetch(ITINERARY_API,{
+      method:"POST",headers:{"content-type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(result.error||"The planning service could not build this trip");
+    if(!Array.isArray(result.days)||!result.days.length)throw new Error("The planning service returned an incomplete itinerary");
+    return result;
+  }
   async function smartBuild(){
     if(!updateTripFromForm())return;
     // Pricing is a local benchmark calculation; itinerary creation itself does not call AI.
@@ -2691,11 +2886,28 @@
     }
     state.trip.generation=null;
     state.trip.aiSummary="";
-    state.trip.aiStatusNote="Built by Travlzi's planning engine · no AI required";
+    state.trip.aiStatusNote="Built by Travlzi's deterministic planning engine · no AI required";
     state.trip.aiRecommendations=[];
     state.trip.travelAccess=null;
     state.trip.aiBudgetNotes="";
-    state.trip.days=buildDays(state.trip);
+    state.trip.routeNotes=[];
+    let engineNote="";
+    try{
+      const planned=await requestDeterministicBackendPlan(state.trip);
+      state.trip.days=planned.days.map((day,index)=>({
+        ...day,activities:(day.activities||[]).map(activity=>({...activity,id:activity.id||uid(),day:index}))
+      }));
+      state.trip.travelAccess=planned.travelAccess||null;
+      state.trip.routeNotes=Array.isArray(planned.routeNotes)?planned.routeNotes:[];
+      state.trip.planning=planned.planning||null;
+      state.trip.aiSummary=planned.summary||"";
+      state.trip.aiBudgetNotes=planned.budgetNotes||"";
+      engineNote="The server-side deterministic planner scheduled the trip.";
+    }catch(error){
+      console.info("Using the browser planner until the deterministic backend is deployed:",error.message);
+      state.trip.days=buildDays(state.trip);
+      engineNote="Using Travlzi's local planner; server-side scheduling will activate after the backend update is deployed.";
+    }
     state.trip.ideas=[];
     state.customCenter=null;
     render();
@@ -2707,7 +2919,7 @@
       toast("We couldn't find mapped places for this destination yet. You can add places manually or try again later. "+discoveryNote);
       return;
     }
-    toast("Your itinerary is ready. Travlzi grouped places by area and balanced the days around your pace and budget. "+discoveryNote);
+    toast("Your itinerary is ready. Travlzi planned around trip length, arrival/departure transfers, nearby places and afternoon time. "+engineNote+" "+discoveryNote);
   }
     function suggestTweak(){
     const ideas=[
