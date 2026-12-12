@@ -48,8 +48,10 @@ function validRequest(input) {
   if (!Number.isInteger(input.travellers) || input.travellers < 1 || input.travellers > 20) return false;
   if (typeof input.style !== "string" || input.style.length > 40) return false;
   if (input.interests !== undefined && (typeof input.interests !== "string" || input.interests.length > 500)) return false;
+  if (input.candidatePlaces !== undefined && (!Array.isArray(input.candidatePlaces) || input.candidatePlaces.length > 40)) return false;
   if (input.roomSharing !== undefined && (!Number.isInteger(input.roomSharing) || input.roomSharing < 1 || input.roomSharing > 4)) return false;
   if (!Number.isFinite(input.budgetPerPerson) || input.budgetPerPerson < 0 || input.budgetPerPerson > 100000000) return false;
+  if (input.budgetMinPerPerson !== undefined && (!Number.isFinite(input.budgetMinPerPerson) || input.budgetMinPerPerson < 0 || input.budgetMinPerPerson > input.budgetPerPerson)) return false;
   const days = (Date.parse(input.endDate + "T00:00:00Z") - Date.parse(input.startDate + "T00:00:00Z")) / 86400000;
   return days >= 0 && days <= 30;
 }
@@ -98,6 +100,66 @@ const DESTINATION_FLIGHT_BANDS = {
   "new york city":"northAmerica","new york":"northAmerica","san francisco":"northAmerica","los angeles":"northAmerica",
   "sydney":"oceania"
 };
+// Curated airport access directory. "flight" means the destination has a known commercial airport;
+ // "surface" identifies a practical gateway where the final leg is normally by road/rail.
+ // Airport access is destination-level guidance, not a claim that a direct flight operates from the chosen origin.
+const DESTINATION_AIRPORT_ACCESS = {
+  goa:{mode:"flight",code:"GOI",name:"Manohar International Airport / Goa International Airport",city:"Goa"},
+  kerala:{mode:"flight",code:"COK",name:"Cochin International Airport",city:"Kochi"},
+  pondicherry:{mode:"surface",code:"MAA",name:"Chennai International Airport",city:"Chennai",note:"Continue to Puducherry by road or rail; verify the best connection."},
+  "agatti island":{mode:"flight",code:"AGX",name:"Agatti Airport",city:"Agatti",note:"Limited island air service; verify schedules and permits."},
+  jaipur:{mode:"flight",code:"JAI",name:"Jaipur International Airport",city:"Jaipur"},
+  mysuru:{mode:"surface",code:"BLR",name:"Kempegowda International Airport",city:"Bengaluru",note:"Continue to Mysuru by road or rail; check whether limited Mysuru services operate on your dates."},
+  varanasi:{mode:"flight",code:"VNS",name:"Lal Bahadur Shastri International Airport",city:"Varanasi"},
+  udaipur:{mode:"flight",code:"UDR",name:"Maharana Pratap Airport",city:"Udaipur"},
+  rishikesh:{mode:"surface",code:"DED",name:"Dehradun Airport",city:"Dehradun",note:"Continue to Rishikesh by road."},
+  darjeeling:{mode:"surface",code:"IXB",name:"Bagdogra Airport",city:"Bagdogra",note:"Continue to Darjeeling by road."},
+  bengaluru:{mode:"flight",code:"BLR",name:"Kempegowda International Airport",city:"Bengaluru"},
+  mumbai:{mode:"flight",code:"BOM",name:"Chhatrapati Shivaji Maharaj International Airport",city:"Mumbai"},
+  delhi:{mode:"flight",code:"DEL",name:"Indira Gandhi International Airport",city:"Delhi"},
+  agra:{mode:"surface",code:"DEL",name:"Indira Gandhi International Airport",city:"Delhi",note:"Consider rail or road from Delhi; verify any limited Agra flight service separately."},
+  jodhpur:{mode:"flight",code:"JDH",name:"Jodhpur Airport",city:"Jodhpur"},
+  jaisalmer:{mode:"flight",code:"JSA",name:"Jaisalmer Airport",city:"Jaisalmer",note:"Seasonal or limited services; confirm availability."},
+  amritsar:{mode:"flight",code:"ATQ",name:"Sri Guru Ram Dass Jee International Airport",city:"Amritsar"},
+  shimla:{mode:"surface",code:"IXC",name:"Shaheed Bhagat Singh International Airport",city:"Chandigarh",note:"Continue to Shimla by road; limited Shimla air service may not operate."},
+  manali:{mode:"surface",code:"KUU",name:"Bhuntar Airport",city:"Kullu",note:"Limited services; Chandigarh is an alternative gateway with a longer road transfer."},
+  srinagar:{mode:"flight",code:"SXR",name:"Sheikh ul-Alam International Airport",city:"Srinagar"},
+  leh:{mode:"flight",code:"IXL",name:"Kushok Bakula Rimpochee Airport",city:"Leh"},
+  kolkata:{mode:"flight",code:"CCU",name:"Netaji Subhas Chandra Bose International Airport",city:"Kolkata"},
+  gangtok:{mode:"surface",code:"IXB",name:"Bagdogra Airport",city:"Bagdogra",note:"Continue to Gangtok by road; verify local permits and transfer conditions."},
+  hyderabad:{mode:"flight",code:"HYD",name:"Rajiv Gandhi International Airport",city:"Hyderabad"},
+  chennai:{mode:"flight",code:"MAA",name:"Chennai International Airport",city:"Chennai"},
+  bali:{mode:"flight",code:"DPS",name:"I Gusti Ngurah Rai International Airport",city:"Denpasar"},
+  singapore:{mode:"flight",code:"SIN",name:"Singapore Changi Airport",city:"Singapore"},
+  bangkok:{mode:"flight",code:"BKK",name:"Suvarnabhumi Airport",city:"Bangkok"},
+  "kuala lumpur":{mode:"flight",code:"KUL",name:"Kuala Lumpur International Airport",city:"Kuala Lumpur"},
+  dubai:{mode:"flight",code:"DXB",name:"Dubai International Airport",city:"Dubai"},
+  kyoto:{mode:"surface",code:"KIX",name:"Kansai International Airport",city:"Osaka",note:"Continue to Kyoto by rail."},
+  tokyo:{mode:"flight",code:"HND",name:"Haneda Airport",city:"Tokyo"},
+  seoul:{mode:"flight",code:"ICN",name:"Incheon International Airport",city:"Seoul"},
+  "hong kong":{mode:"flight",code:"HKG",name:"Hong Kong International Airport",city:"Hong Kong"},
+  "new york city":{mode:"flight",code:"JFK",name:"John F. Kennedy International Airport",city:"New York"},
+  london:{mode:"flight",code:"LHR",name:"Heathrow Airport",city:"London"},
+  barcelona:{mode:"flight",code:"BCN",name:"Barcelona–El Prat Airport",city:"Barcelona"},
+  amsterdam:{mode:"flight",code:"AMS",name:"Amsterdam Airport Schiphol",city:"Amsterdam"},
+  prague:{mode:"flight",code:"PRG",name:"Václav Havel Airport Prague",city:"Prague"},
+  vienna:{mode:"flight",code:"VIE",name:"Vienna International Airport",city:"Vienna"},
+  "san francisco":{mode:"flight",code:"SFO",name:"San Francisco International Airport",city:"San Francisco"},
+  "los angeles":{mode:"flight",code:"LAX",name:"Los Angeles International Airport",city:"Los Angeles"},
+  sydney:{mode:"flight",code:"SYD",name:"Sydney Kingsford Smith Airport",city:"Sydney"},
+  paris:{mode:"flight",code:"CDG",name:"Charles de Gaulle Airport",city:"Paris"},
+  rome:{mode:"flight",code:"FCO",name:"Leonardo da Vinci–Fiumicino Airport",city:"Rome"},
+  istanbul:{mode:"flight",code:"IST",name:"Istanbul Airport",city:"Istanbul"},
+  cairo:{mode:"flight",code:"CAI",name:"Cairo International Airport",city:"Cairo"},
+  "cape town":{mode:"flight",code:"CPT",name:"Cape Town International Airport",city:"Cape Town"},
+  interlaken:{mode:"surface",code:"ZRH",name:"Zurich Airport",city:"Zurich",note:"Continue to Interlaken by rail."},
+  inverness:{mode:"flight",code:"INV",name:"Inverness Airport",city:"Inverness"}
+};
+function airportAccessFor(destination) {
+  const key=String(destination||"").trim().toLowerCase().replace(/\s+/g," ");
+  const aliases={"puducherry":"pondicherry","mysore":"mysuru","new york":"new york city","agatti":"agatti island"};
+  return DESTINATION_AIRPORT_ACCESS[aliases[key]||key]||null;
+}
 const EUROPE_DESTINATIONS = new Set([
   "interlaken","inverness","london","paris","rome","barcelona","amsterdam","prague","vienna"
 ]);
@@ -226,29 +288,66 @@ function dateAt(startDate, offset) {
 function boundedText(value, maxLength, fallback = "") {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : fallback;
 }
+const ALLOWED_PLACE_CATEGORIES = new Set(["Attraction", "Food", "Nature", "Culture"]);
+function sanitizeCandidatePlaces(raw) {
+  if (!Array.isArray(raw)) return [];
+  const seenIds = new Set();
+  const seenNames = new Set();
+  return raw.slice(0, 40).map(item => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+    const id = boundedText(item.id, 64);
+    const name = boundedText(item.name, 90);
+    const category = ALLOWED_PLACE_CATEGORIES.has(item.category) ? item.category : "Attraction";
+    const lat = Number(item.lat);
+    const lon = Number(item.lon);
+    if (!/^[a-z0-9-]{1,64}$/.test(id) || !name ||
+        !Number.isFinite(lat) || lat < -90 || lat > 90 ||
+        !Number.isFinite(lon) || lon < -180 || lon > 180) return null;
+    const nameKey = name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    if (seenIds.has(id) || seenNames.has(nameKey)) return null;
+    seenIds.add(id);
+    seenNames.add(nameKey);
+    const rawCost = Number(item.cost);
+    return {
+      id, name, category, lat, lon,
+      note: boundedText(item.note, 120, "Check current access and opening details before visiting."),
+      cost: Number.isFinite(rawCost) ? Math.max(0, Math.min(100000, Math.round(rawCost))) : 0,
+      costKnown: item.costKnown === true
+    };
+  }).filter(Boolean);
+}
 async function generateItinerary(input) {
   const dayCount = Math.max(1, Math.round((Date.parse(input.endDate + "T00:00:00Z") - Date.parse(input.startDate + "T00:00:00Z")) / 86400000) + 1);
+  const candidatePlaces = sanitizeCandidatePlaces(input.candidatePlaces);
+  if (!candidatePlaces.length) throw new Error("No grounded place candidates were supplied");
   const request = {
     destination: input.destination.trim(),
     origin: input.origin.trim(),
     startDate: input.startDate,
     endDate: input.endDate,
     travellers: input.travellers,
+    budgetRangePerPersonINR: {
+      min: Number.isFinite(input.budgetMinPerPerson) ? Math.round(input.budgetMinPerPerson) : 0,
+      max: Math.round(input.budgetPerPerson)
+    },
     budgetPerPersonINR: Math.round(input.budgetPerPerson),
     travelStyle: input.style,
-    interests: boundedText(input.interests, 500, "A balanced mix of local highlights")
+    interests: boundedText(input.interests, 500, "A balanced mix of local highlights"),
+    destinationAccess: airportAccessFor(input.destination),
+    placeCatalogue: candidatePlaces.map(({id,name,category,note,lat,lon,cost,costKnown}) => ({id,name,category,note,lat,lon,cost,costKnown}))
   };
   const system = [{
-    text: "You are Travlzi, a careful and practical travel-planning assistant. Create useful itineraries for destinations anywhere in the world. Return ONLY valid JSON, with no markdown or surrounding explanation. Do not claim to know live prices, live availability, current opening hours, current closures, flight fares, hotel rates, visa rules, weather or booking status. Never invent booking links. Activity costs must be approximate per-person INR estimates, not quotes. Keep the plan realistic for the supplied dates, group size, interests and budget. Prefer grouping nearby places on the same day, leave sensible meal and rest breaks, and avoid unsafe or age-inappropriate activities. If a detail may change, say to verify it before travel."
+    text: "You are Travlzi's itinerary organiser. You do not research or invent destinations. You MUST build the itinerary only from the supplied placeCatalogue. Return ONLY valid JSON. Every activity must contain a placeId copied exactly from one catalogue entry. Never invent, rename, merge or substitute a place, restaurant, neighbourhood or attraction. Preserve the catalogue's identity and category. Choose fewer meaningful stops when the catalogue, dates or pace do not support a full day. Group geographically close places on the same day using their supplied coordinates. Keep the plan realistic for the supplied dates, group size, interests and budget; include meal/rest gaps and a light arrival/departure day where appropriate. Do not claim live opening hours, availability, prices, fares, weather, closures or booking status. Avoid unsafe or age-inappropriate suggestions. If a detail may change, tell the traveller to verify it."
   }];
-  const userPrompt = "Create a day-by-day trip plan for this request: " + JSON.stringify(request) +
-    ". Return a JSON object with exactly these top-level keys: summary (string), days (array), recommendations (array of 3 to 5 short strings), budgetNotes (string). " +
+  const userPrompt = "Organise a grounded day-by-day itinerary for this request: " + JSON.stringify(request) +
+    ". Return exactly these top-level keys: summary (string), days (array), budgetNotes (string). " +
     "The days array must contain exactly " + dayCount + " items, one for each date from " + input.startDate + " through " + input.endDate + ". " +
-    "Each day must have date (YYYY-MM-DD) and activities (array of 2 to 3 objects). " +
-    "Each activity must have name, note, category, time (24-hour HH:MM), durationMinutes (integer), cost (number in INR per person), and location (place or neighbourhood name). " +
-    "Use category only from Attraction, Food, Nature, Culture, Stay, Transport, Free time. " +
-    "Respect the per-person total budget of INR " + Math.round(input.budgetPerPerson) + ". If it is tight, prioritise free and low-cost activities and explain the trade-offs. " +
-    "Keep the sum of activity costs modest; accommodation and inter-city transport are separate budget categories. Do not include a made-up hotel or transport fare.";
+    "Each day must have date (YYYY-MM-DD) and activities (array of 1 to 3 objects; choose the number that genuinely fits the day, destination, traveller group and pace; never add filler). " +
+    "Each activity must contain placeId (exact catalogue id), durationMinutes (integer), and a short practical note. The backend will order stops by geographic proximity and assign planning time blocks; do not invent travel times. Do not return activity names, coordinates, categories, costs or locations: the backend attaches those from the catalogue. " +
+    "Select only places that suit the traveller group's interests, budget and trip length. For children, parents and mixed-age groups, favour accessible pacing and suitable experiences. " +
+    "Use the supplied latitude and longitude to keep each day's stops geographically close. Avoid assigning distant places to the same day. Keep the first and last day lighter if travel/check-in/check-out is likely. Allow time for meals, breaks and local travel. " +
+    "Use only the supplied destinationAccess for airport/gateway context. Do not invent airports or create airport transfers; the backend handles those. " +
+    "Treat catalogue costs as indicative only. For unknown costs, do not guess: the backend will mark them as unpriced. Keep the activity plan compatible with the per-person budget range of INR " + (Number.isFinite(input.budgetMinPerPerson) ? Math.round(input.budgetMinPerPerson) : 0) + " to INR " + Math.round(input.budgetPerPerson) + ".";
   const response = await bedrock.send(new ConverseCommand({
     modelId,
     system,
@@ -266,43 +365,170 @@ async function generateItinerary(input) {
   if (first < 0 || last <= first) throw new Error("Model response was not valid JSON");
   const plan = JSON.parse(cleaned.slice(first, last + 1));
   if (!Array.isArray(plan.days) || plan.days.length !== dayCount) throw new Error("Model returned an incomplete itinerary");
-  const allowedCategories = new Set(["Attraction", "Food", "Nature", "Culture", "Stay", "Transport", "Free time"]);
-  const days = plan.days.map((day, index) => {
-    const activities = Array.isArray(day.activities) ? day.activities.slice(0, 4) : [];
-    if (!activities.length) throw new Error("Model returned a day without activities");
-    return {
-      date: dateAt(input.startDate, index),
-      activities: activities.map((activity, activityIndex) => {
-        const category = allowedCategories.has(activity.category) ? activity.category : "Attraction";
-        const rawCost = Number(activity.cost);
-        const cost = Number.isFinite(rawCost) ? Math.max(0, Math.min(rawCost, input.budgetPerPerson * 0.4)) : 0;
-        const rawDuration = Number(activity.durationMinutes);
-        return {
-          id: randomUUID(),
-          name: boundedText(activity.name, 90, "Local highlight"),
-          note: boundedText(activity.note, 220, "Explore this area at a relaxed pace."),
-          category,
-          time: typeof activity.time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(activity.time) ? activity.time : ["09:00", "11:00", "13:30", "16:00"][activityIndex],
-          durationMinutes: Number.isFinite(rawDuration) ? Math.max(15, Math.min(360, Math.round(rawDuration / 15) * 15)) : 90,
-          cost: Math.round(cost),
-          location: boundedText(activity.location, 120, input.destination)
-        };
-      })
-    };
+  const candidateById = new Map(candidatePlaces.map(place => [place.id, place]));
+  const usedPlaceIds = new Set();
+  const selectedActivities = plan.days.flatMap(day => {
+    const activities = Array.isArray(day.activities) ? day.activities : [];
+    if (!activities.length || activities.length > 3) throw new Error("Model returned an empty or overcrowded day");
+    return activities.map(activity => {
+      const placeId = boundedText(activity.placeId, 64);
+      const place = candidateById.get(placeId);
+      if (!place) throw new Error("Model selected a place outside the supplied destination catalogue");
+      if (usedPlaceIds.has(placeId)) throw new Error("Model repeated a place in the itinerary");
+      usedPlaceIds.add(placeId);
+      const rawDuration = Number(activity.durationMinutes);
+      const durationMinutes = Number.isFinite(rawDuration) ? Math.max(30, Math.min(240, Math.round(rawDuration / 15) * 15)) : 90;
+      return {
+        id: randomUUID(), placeId, name: place.name,
+        note: boundedText(activity.note, 220, place.note),
+        category: place.category, time: "09:00", durationMinutes,
+        cost: place.costKnown ? place.cost : 0, costKnown: place.costKnown,
+        location: place.name, lat: place.lat, lon: place.lon
+      };
+    });
   });
+  if (selectedActivities.length < dayCount) throw new Error("The selected place catalogue is too small to make a useful plan for every date");
+  // The model selects suitable experiences; this deterministic scheduler decides which
+  // date they belong to. It balances estimated workload while keeping nearby places together.
+  const days = Array.from({ length: dayCount }, (_, index) => ({
+    date: dateAt(input.startDate, index), activities: []
+  }));
+  const travelDay = Boolean(input.origin && input.origin.trim().toLowerCase() !== input.destination.trim().toLowerCase());
+  const dayCapacity = index => dayCount === 1 ? 390 : (travelDay && (index === 0 || index === dayCount - 1) ? 270 : 390);
+  const radians = value => value * Math.PI / 180;
+  const straightLineKm = (a, b) => {
+    const dLat = radians(b.lat - a.lat), dLon = radians(b.lon - a.lon);
+    const lat1 = radians(a.lat), lat2 = radians(b.lat);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+    return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+  };
+  const centroid = activities => ({
+    lat: activities.reduce((sum, item) => sum + item.lat, 0) / activities.length,
+    lon: activities.reduce((sum, item) => sum + item.lon, 0) / activities.length
+  });
+  const workload = activities => activities.reduce((sum, item) => sum + item.durationMinutes, 0)
+    + Math.max(0, activities.length - 1) * 45
+    + (activities.length > 1 ? 60 : 0);
+  // Seed each date with a geographically distinct anchor, then balance remaining
+  // stops by workload first and distance to that day's cluster second.
+  const unassigned = selectedActivities.slice();
+  const firstSeed = unassigned.reduce((best, item, index, list) =>
+    item.durationMinutes > list[best].durationMinutes ? index : best, 0);
+  days[0].activities.push(unassigned.splice(firstSeed, 1)[0]);
+  while (days.some(day => !day.activities.length) && unassigned.length) {
+    let bestIndex = 0, bestSpread = -1;
+    unassigned.forEach((item, index) => {
+      const nearestSeed = Math.min(...days.filter(day => day.activities.length)
+        .map(day => straightLineKm(item, day.activities[0])));
+      const spread = nearestSeed + item.durationMinutes / 10000;
+      if (spread > bestSpread) { bestSpread = spread; bestIndex = index; }
+    });
+    const emptyDay = days.find(day => !day.activities.length);
+    emptyDay.activities.push(unassigned.splice(bestIndex, 1)[0]);
+  }
+  unassigned.sort((a, b) => b.durationMinutes - a.durationMinutes || a.name.localeCompare(b.name));
+  unassigned.forEach(activity => {
+    let bestDay = -1, bestScore = Infinity;
+    days.forEach((day, index) => {
+      if (day.activities.length >= 3) return;
+      const projected = workload(day.activities.concat(activity));
+      const capacity = dayCapacity(index);
+      // Never exceed the day budget just to fit another attraction. Unscheduled
+      // selections remain in the place library so the traveller can add them later.
+      if (projected > capacity) return;
+      const centre = centroid(day.activities);
+      const distancePenalty = straightLineKm(activity, centre) * 1.6;
+      const score = (projected / capacity) * 100 + distancePenalty;
+      if (score < bestScore) { bestScore = score; bestDay = index; }
+    });
+    if (bestDay >= 0) days[bestDay].activities.push(activity);
+  });
+  usedPlaceIds.clear();
+  days.forEach((day, index) => {
+    day.activities.forEach(activity => usedPlaceIds.add(activity.placeId));
+    day.plannedMinutes = day.activities.reduce((sum, item) => sum + item.durationMinutes, 0);
+    day.bufferMinutes = Math.max(0, day.activities.length - 1) * 45 + (day.activities.length > 1 ? 60 : 0);
+    const travelNote = travelDay && (index === 0 || index === dayCount - 1)
+      ? "Travel-day buffer reserved"
+      : "Nearby stops grouped; meal and local-travel breaks allowed";
+    day.planningNote = travelNote + " · " + (day.plannedMinutes / 60).toFixed(1)
+      + "h activities + " + day.bufferMinutes + "m planning buffer";
+  });
+  const formatClock = minutes => String(Math.floor(minutes / 60)).padStart(2, "0") + ":" + String(minutes % 60).padStart(2, "0");
+  const routeNotes = [];
+  const deferredCount = selectedActivities.length - usedPlaceIds.size;
+  if (deferredCount > 0) routeNotes.push(deferredCount + " selected place" + (deferredCount === 1 ? " was" : "s were") + " kept out of the daily schedule to protect time. Find them in Explore more places and add them to any day.");
+  days.forEach((day, dayIndex) => {
+    const remaining = day.activities.slice();
+    const centre = {
+      lat: remaining.reduce((sum, item) => sum + item.lat, 0) / remaining.length,
+      lon: remaining.reduce((sum, item) => sum + item.lon, 0) / remaining.length
+    };
+    let firstIndex = 0;
+    remaining.forEach((item, index) => {
+      if (straightLineKm(item, centre) < straightLineKm(remaining[firstIndex], centre)) firstIndex = index;
+    });
+    const ordered = [remaining.splice(firstIndex, 1)[0]];
+    const legs = [];
+    while (remaining.length) {
+      const previous = ordered[ordered.length - 1];
+      let nearestIndex = 0;
+      let nearestDistance = straightLineKm(previous, remaining[0]);
+      remaining.forEach((item, index) => {
+        const distance = straightLineKm(previous, item);
+        if (distance < nearestDistance) { nearestDistance = distance; nearestIndex = index; }
+      });
+      legs.push(nearestDistance);
+      ordered.push(remaining.splice(nearestIndex, 1)[0]);
+    }
+    let clock = 9 * 60;
+    ordered.forEach((activity, index) => {
+      if (index > 0) clock += 45;
+      if (activity.category === "Food" && clock < 12 * 60) clock = 12 * 60;
+      activity.time = formatClock(clock);
+      clock += activity.durationMinutes;
+    });
+    day.activities = ordered;
+    const longestLeg = legs.length ? Math.max(...legs) : 0;
+    if (longestLeg > 18) routeNotes.push("Day " + (dayIndex + 1) + " has a stop more than " + Math.round(longestLeg) + " km in straight-line distance from the previous stop. Check the actual road or transit route before finalising that day.");
+  });
+  const destinationAccess = airportAccessFor(input.destination);
+  if (destinationAccess && destinationAccess.mode === "flight") {
+    const firstDay = days[0];
+    const lastDay = days[days.length - 1];
+    const arrival = {
+      id: randomUUID(), name: "Airport → accommodation transfer",
+      note: "Arrival transfer from " + destinationAccess.name + " (" + destinationAccess.code + "). Confirm your flight terminal, accommodation address and local fare before travel.",
+      category: "Transport", time: "08:00", durationMinutes: 60, cost: 0,
+      location: destinationAccess.name
+    };
+    const departure = {
+      id: randomUUID(), name: "Accommodation → airport transfer",
+      note: "Allow time for traffic and airport check-in at " + destinationAccess.name + " (" + destinationAccess.code + "). Confirm the pickup time locally.",
+      category: "Transport", time: "16:00", durationMinutes: 60, cost: 0,
+      location: destinationAccess.name
+    };
+    firstDay.activities.unshift(arrival);
+    if (lastDay === firstDay) lastDay.activities.push(departure);
+    else lastDay.activities.push(departure);
+  }
   const totalActivityCost = days.reduce((sum, day) => sum + day.activities.reduce((daySum, activity) => daySum + activity.cost, 0), 0);
   const activityCap = Math.max(0, input.budgetPerPerson * 0.4);
   if (totalActivityCost > activityCap && totalActivityCost > 0) {
     const factor = activityCap / totalActivityCost;
     days.forEach(day => day.activities.forEach(activity => { activity.cost = Math.floor(activity.cost * factor); }));
   }
+  const remainingPlaces = candidatePlaces.filter(place => !usedPlaceIds.has(place.id)).slice(0, 5);
   return {
     summary: boundedText(plan.summary, 500, "A personalised trip plan for " + input.destination + "."),
     days,
-    recommendations: Array.isArray(plan.recommendations) ? plan.recommendations.slice(0, 5).map(item => boundedText(item, 180)).filter(Boolean) : [],
-    budgetNotes: boundedText(plan.budgetNotes, 500, "Activity costs are estimates per person in INR. Confirm prices and availability before booking."),
+    recommendations: remainingPlaces.map(place => place.name + " — " + place.note),
+    budgetNotes: boundedText(plan.budgetNotes, 500, "Activity costs are indicative where available. Confirm prices and access before travel."),
     budget: estimateBudget(input),
-    generation: { provider: "Amazon Bedrock", model: modelId, type: "AI-generated planning guidance" }
+    travelAccess: destinationAccess ? { ...destinationAccess } : { mode: "unverified", note: "No curated airport gateway is available for this destination. Confirm the best flight, rail or road route before travel." },
+    grounding: { source: "Travlzi curated places and OpenStreetMap", candidateCount: candidatePlaces.length, selectedCount: usedPlaceIds.size, scheduling: "deterministic workload balancing and geographic clustering" },
+    routeNotes,
+    generation: { provider: "Amazon Bedrock", model: modelId, type: "AI-generated planning guidance grounded in destination place data" }
   };
 }
 
@@ -324,6 +550,9 @@ exports.handler = async function handler(event) {
     let payload;
     try { payload = JSON.parse(event.body || ""); } catch { return json(400, { error: "Request body must be valid JSON" }); }
     if (!validRequest(payload)) return json(400, { error: "Invalid itinerary request" });
+    if (!sanitizeCandidatePlaces(payload.candidatePlaces).length) {
+      return json(422, { error: "Travlzi could not find named, mappable places for this destination. No unverified attractions were added.", code: "NO_GROUNDED_PLACES" });
+    }
     try {
       return json(200, await generateItinerary(payload));
     } catch (error) {

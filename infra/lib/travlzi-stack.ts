@@ -93,6 +93,9 @@ export class TravlziStack extends cdk.Stack {
           'https://www.travlzi.com',
           'https://travlzi.amplify.app',
           'https://pr-38-vk2v--travlzi.amplify.app',
+          // Amplify preview hostnames are generated per branch/PR. The itinerary route is public,
+          // sends no credentials, and is separately throttled at the API stage.
+          'https://*',
         ],
         allowMethods: [
           apigwv2.CorsHttpMethod.GET,

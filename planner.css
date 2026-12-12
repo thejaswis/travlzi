@@ -220,13 +220,15 @@
 @media(max-width:760px){.destination-story{grid-template-columns:1fr}.destination-story-image-wrap,.destination-story-image-wrap img{min-height:250px;height:260px}.destination-story-copy{padding:27px 24px 30px}.destination-story-copy h1{font-size:clamp(2.5rem,12vw,3.6rem)}}
 
 /* Paid itinerary export callout */
-.export-feature{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 12px;padding:9px 11px;border:1px solid #d8b56b;border-radius:12px;background:linear-gradient(135deg,#fff8e9,#fffdf7);box-shadow:0 5px 16px rgba(126,91,32,.09)}
-.export-feature-copy{display:flex;flex-direction:column;gap:2px}
+.export-feature{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 12px;padding:10px 12px;border:1px solid #d8b56b;border-radius:12px;background:linear-gradient(135deg,#fff5dc,#fffdf7);box-shadow:0 5px 16px rgba(126,91,32,.12)}
+.export-feature-copy{display:flex;flex-direction:column;gap:3px}
 .export-feature-kicker{font-size:.59rem;letter-spacing:.13em;font-weight:900;color:#87601e}
-.export-feature-note{font-size:.66rem;color:#6e6758}
-.export-feature-button{grid-column:2;grid-row:1/3;background:#174c50;color:#fff;font-weight:900;white-space:nowrap;box-shadow:0 3px 0 #0e3639}
-.export-feature-button:hover{background:#23666a}
+.export-feature-note{font-size:.66rem;color:#6e6758;line-height:1.35}
+.export-feature-button{grid-column:2;grid-row:1/3;background:#174c50;color:#fff;font-weight:900;white-space:nowrap;box-shadow:0 3px 0 #0e3639;animation:export-cta-pulse 2.1s ease-in-out infinite;transform-origin:center}
+.export-feature-button:hover{background:#23666a;animation-play-state:paused}
 .export-feature-status{grid-column:1/-1;font-size:.59rem;color:#88785b}
+@keyframes export-cta-pulse{0%,100%{box-shadow:0 3px 0 #0e3639,0 0 0 0 rgba(216,181,107,0)}50%{box-shadow:0 3px 0 #0e3639,0 0 0 5px rgba(216,181,107,.28)}}
+@media(prefers-reduced-motion:reduce){.export-feature-button{animation:none}}
 @media(max-width:800px){.toolbar-actions{align-items:stretch}.toolbar-actions>.button{flex:0 0 auto}.toolbar-actions .export-feature{flex:1;min-width:0}.export-feature-button{font-size:.72rem;padding:10px}}
 
 /* Budget-range guidance and fit feedback */
@@ -1238,3 +1240,8 @@
   .destination-story-copy { padding: 10px 11px; }
   .destination-story-copy h1 { font-size: 1.25rem; }
 }
+
+.itinerary-source{font-size:.68rem!important;font-weight:800;color:var(--teal)!important;margin-top:6px!important}.ai-plan-summary{max-width:760px;color:#526b6f!important;font-size:.75rem!important;line-height:1.55;margin-top:5px!important}.ai-plan-summary[hidden]{display:none}
+
+/* Explain the deterministic day allocation without overwhelming the itinerary cards. */
+.day-planning-note{margin:0 0 10px;padding:7px 10px;border-left:2px solid var(--accent,#8a9b73);color:var(--muted,#68736a);font-size:.78rem;line-height:1.4;background:rgba(120,140,105,.07);border-radius:0 7px 7px 0}
