@@ -2168,7 +2168,7 @@
     }
     days.forEach((day,index)=>{
       const arrival=day.activities.find(a=>String(a.name).startsWith("Arrival:"));
-      const departure=day.activities.find(a=>String(a.name).startsWith("Departure:"));
+      const departure=day.activities.find(a=>String(a.name).startsWith("Pack, check out & return:"));
       const sightseeing=day.activities.filter(a=>a.category!=="Transport"&&!a.fixedBlock);
       let clock=index===0?14*60:9*60;
       let previous=null;
