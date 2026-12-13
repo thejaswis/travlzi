@@ -1551,7 +1551,7 @@
   // Merge the separate catalogue so every Explore destination has a curated starter library.
   Object.assign(destinations, window.TRAVLZI_CURATED_DESTINATIONS || {});
   const discoveredDestinations = Object.create(null);
-  const PLACE_ALIASES = {"bangalore":"Bengaluru","bengaluru":"Bengaluru","bombay":"Mumbai","mumbai":"Mumbai","madras":"Chennai","chennai":"Chennai","calcutta":"Kolkata","kolkata":"Kolkata","mysore":"Mysuru","mysuru":"Mysuru","pondicherry":"Puducherry","puducherry":"Puducherry","cochin":"Kochi","kochi":"Kochi","trivandrum":"Thiruvananthapuram","thiruvananthapuram":"Thiruvananthapuram","banaras":"Varanasi","benares":"Varanasi","varanasi":"Varanasi","ooty":"Ooty","udhagamandalam":"Ooty","gurgaon":"Gurugram","gurugram":"Gurugram","calicut":"Kozhikode","kozhikode":"Kozhikode","alleppey":"Alappuzha","alappuzha":"Alappuzha","trichur":"Thrissur","thrissur":"Thrissur","new york":"New York City","new york city":"New York City","agatti":"Agatti Island"};
+  const PLACE_ALIASES = {"bangalore":"Bengaluru","bengaluru":"Bengaluru","bombay":"Mumbai","mumbai":"Mumbai","madras":"Chennai","chennai":"Chennai","calcutta":"Kolkata","kolkata":"Kolkata","mysore":"Mysuru","mysuru":"Mysuru","pondicherry":"Puducherry","puducherry":"Puducherry","cochin":"Kochi","kochi":"Kochi","trivandrum":"Thiruvananthapuram","thiruvananthapuram":"Thiruvananthapuram","banaras":"Varanasi","benares":"Varanasi","kashi":"Varanasi","varanasi":"Varanasi","ooty":"Ooty","udhagamandalam":"Ooty","gurgaon":"Gurugram","gurugram":"Gurugram","calicut":"Kozhikode","kozhikode":"Kozhikode","alleppey":"Alappuzha","alappuzha":"Alappuzha","trichur":"Thrissur","thrissur":"Thrissur","new delhi":"Delhi","dilli":"Delhi","new york":"New York City","new york city":"New York City","nyc":"New York City","kl":"Kuala Lumpur","hk":"Hong Kong","agatti":"Agatti Island"};
   const normalisePlaceInput = value => {const raw=String(value||"").trim().replace(/\\s+/g," ");return PLACE_ALIASES[raw.toLowerCase()]||raw;};
   function refreshPlaceSuggestions(inputId,listId){
     const input=$(inputId),list=$(listId);if(!input||!list)return;
@@ -2093,6 +2093,12 @@
     const gatewayDirectory={
       goa:{code:"GOI",name:"Goa airport",mode:"flight"},
       kerala:{code:"COK",name:"Cochin International Airport",mode:"flight"},
+      kochi:{code:"COK",name:"Cochin International Airport",mode:"flight"},
+      thiruvananthapuram:{code:"TRV",name:"Thiruvananthapuram International Airport",mode:"flight"},
+      kozhikode:{code:"CCJ",name:"Calicut International Airport",mode:"flight"},
+      gurugram:{code:"DEL",name:"Delhi airport",mode:"surface",minutes:60},
+      ooty:{code:"CJB",name:"Coimbatore airport",mode:"surface",minutes:180},
+      alappuzha:{code:"COK",name:"Cochin International Airport",mode:"surface",minutes:150},
       pondicherry:{code:"MAA",name:"Chennai airport",mode:"surface",minutes:180},
       puducherry:{code:"MAA",name:"Chennai airport",mode:"surface",minutes:180},
       mysuru:{code:"BLR",name:"Bengaluru airport",mode:"surface",minutes:210},
