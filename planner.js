@@ -1741,11 +1741,11 @@
     const note=document.createElement("small");note.textContent=travellers+" traveller"+(travellers===1?"":"s")+" · indicative planning ranges · not live prices";
     heading.append(title,note);
     const rows=document.createElement("div");rows.className="itinerary-trip-cost-breakdown";
-    const line=(label,value,sub)=>{const perPerson=singleEstimate(value);const item=document.createElement("div");item.className="itinerary-trip-cost-line";const name=document.createElement("span");name.textContent=label;const amount=document.createElement("strong");amount.textContent=money(perPerson)+" per person";item.append(name,amount);const small=document.createElement("small");small.textContent=money(perPerson*travellers)+" group total for "+travellers+" · "+sub;item.append(small);rows.append(item);};
+    const line=(label,value,sub,groupTotalOverride)=>{const perPerson=singleEstimate(value);const groupTotal=Number.isFinite(groupTotalOverride)?groupTotalOverride:perPerson*travellers;const item=document.createElement("div");item.className="itinerary-trip-cost-line";const name=document.createElement("span");name.textContent=label;const amount=document.createElement("strong");amount.textContent=money(perPerson)+" per person";item.append(name,amount);const small=document.createElement("small");small.textContent=money(groupTotal)+" group total for "+travellers+" traveller"+(travellers===1?"":"s")+" · "+sub;item.append(small);rows.append(item);};
     const flightRange=estimate.flightsReturnPerPerson;
     line("Return travel",flightRange,"return journey · indicative range "+money(flightRange.min)+"–"+money(flightRange.max)+" per person from "+(state.trip.origin||"your starting point")+" to "+state.trip.destination);
     const stayRange=estimate.hotelPerPersonForTrip;
-    line("Accommodation",stayRange,estimate.nights+" nights × "+estimate.roomsNeeded+" room"+(estimate.roomsNeeded===1?"":"s")+" × approx. "+money(roomNight)+" per room / night");
+    line("Accommodation",stayRange,estimate.nights+" nights × "+estimate.roomsNeeded+" room"+(estimate.roomsNeeded===1?"":"s")+" × approx. "+money(roomNight)+" per room / night",roomNight*estimate.nights*estimate.roomsNeeded);
     line("Local transport",estimate.localTransportPerPersonForTrip,"estimated daily transfers between planned stops");
     line("Meals",estimate.mealsPerPersonForTrip,"average daily meal allowance");
     line("Activities & entry",estimate.activitiesPerPersonForTrip,"based on the activities currently in your itinerary");
