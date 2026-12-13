@@ -95,6 +95,14 @@
       <div class="toolbar-actions"><button class="button button-soft" id="add-activity-button" type="button"><span data-i18n="addActivity">＋ Add activity</span></button><div class="export-feature"><div class="export-feature-copy"><span class="export-feature-kicker">YOUR TRIP, READY TO GO</span><span class="export-feature-note">Download your PDF + get exclusive pro tips</span></div><button class="button export-feature-button" id="export-button" type="button" aria-label="Download trip PDF and get pro tips for ₹299"><span>↓ Download PDF + Pro Tips · ₹299</span></button><span class="export-feature-status">One-time fee · Secure checkout coming soon</span></div></div>
     </section>
 
+    <section class="transport-suggestions panel" id="transport-suggestions" aria-labelledby="transport-suggestions-title">
+      <div class="transport-suggestions-heading">
+        <div><p class="eyebrow">GETTING AROUND</p><h3 id="transport-suggestions-title">Transport that fits your trip</h3><p id="transport-suggestions-intro">City-aware options shaped around your selected budget tier.</p></div>
+        <span class="transport-city-label" id="transport-city-label"></span>
+      </div>
+      <div class="transport-tier-grid" id="transport-tier-grid" aria-live="polite"></div>
+      <p class="transport-suggestions-note">Suggestions are indicative, not live fares or bookings. Check local availability, safety, operating hours and current prices before travelling.</p>
+    </section>
 
     <section class="itinerary-refresh-bar" aria-label="Itinerary options"><div><strong>Make this trip yours</strong><span>Refresh the plan around your traveller type and interests. Your saved preferences stay with this trip.</span></div><div class="itinerary-refresh-actions"><button class="button button-soft" id="regenerate-trip" type="button">↻ Regenerate trip</button><button class="button button-primary" id="surprise-trip" type="button">✦ Surprise me</button></div></section>
     <section class="stats-row" aria-label="Trip summary">
@@ -109,7 +117,7 @@
         <div class="section-mini-heading"><div><p class="eyebrow" data-i18n="moveThings">MOVE THINGS AROUND</p><h2 data-i18n="dayByDay">Your day-by-day plan</h2></div></div>
         <div id="days-container" class="days-container" aria-live="polite"></div>
         <section class="library-panel panel" id="activity-library">
-          <div class="library-heading"><div><p class="eyebrow" data-i18n="activityLibraryEyebrow">DON'T MISS A GOOD IDEA</p><h3 data-i18n="activityLibrary">Available activities</h3><p><span data-i18n="libraryFor">Explore ideas for</span> <strong id="library-destination">Goa</strong><span data-i18n="libraryNote">. Each day has up to three extra ideas. Add one, replace a stop, or move a planned stop here to save it for later.</span></p></div><span class="idea-count" id="library-count">0 places</span></div>
+          <div class="library-heading"><div><p class="eyebrow" data-i18n="activityLibraryEyebrow">DON'T MISS A GOOD IDEA</p><h3 data-i18n="activityLibrary">More places to explore</h3><p><span data-i18n="libraryFor">Explore ideas for</span> <strong id="library-destination">Goa</strong><span data-i18n="libraryNote">. Every unscheduled place from the destination guide appears here. Add it to any day; remove a planned stop from its day card to keep it as an idea.</span></p></div><span class="idea-count" id="library-count">0 places</span></div>
           <div class="library-controls">
             <label class="field library-search"><span data-i18n="searchActivities">Search activities</span><input id="library-search" type="search" placeholder="Search places, food, nature…" data-i18n-placeholder="searchPlaceholder"></label>
             <label class="field"><span data-i18n="filterCategory">Category</span><select id="library-category"><option value="all" data-i18n="allCategories">All categories</option><option value="Attraction" data-i18n="attraction">Attractions</option><option value="Food" data-i18n="food">Food</option><option value="Nature" data-i18n="nature">Nature</option><option value="Culture" data-i18n="culture">Culture</option><option value="Stay" data-i18n="stay">Stay</option><option value="Transport" data-i18n="transport">Transport</option><option value="Free time" data-i18n="freeTime">Free time</option></select></label>
@@ -121,7 +129,7 @@
           </aside>
         </section>
         <section class="unscheduled panel" id="unscheduled-panel">
-          <div class="unscheduled-heading"><div><span class="eyebrow" data-i18n="maybeLater">MAYBE LATER</span><h3 data-i18n="ideasToFit">Ideas to fit in</h3><p data-i18n="ideasNote">Keep interesting places here until you decide where they belong.</p></div><span class="idea-count" id="idea-count">0 ideas</span></div>
+          <div class="unscheduled-heading"><div><span class="eyebrow" data-i18n="maybeLater">MAYBE LATER</span><h3 data-i18n="ideasToFit">Your saved ideas</h3><p data-i18n="ideasNote">Keep interesting places here until you decide where they belong.</p></div><span class="idea-count" id="idea-count">0 ideas</span></div>
           <div id="unscheduled-list" class="unscheduled-list"><p class="empty-state">No saved ideas yet. Add an activity and keep it here for later.</p></div>
         </section>
       </div>
