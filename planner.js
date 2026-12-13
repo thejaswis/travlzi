@@ -1687,7 +1687,9 @@
   }
   const BUDGET_TIER_MULTIPLIERS={economy:1.15,premium:1.75,luxury:2.6};
   function minimumBudgetForTrip(trip){
-    const estimate=buildBenchmarkEstimate({...trip,days:[]}).tripEstimate;
+    const count=Math.max(1,Math.round((new Date(trip.endDate+"T12:00:00")-new Date(trip.startDate+"T12:00:00"))/86400000)+1);
+    const days=Array.from({length:count},(_,index)=>({date:addDays(trip.startDate,index),activities:[]}));
+    const estimate=buildBenchmarkEstimate({...trip,days}).tripEstimate;
     return singleEstimate(estimate.flightsReturnPerPerson)+singleEstimate(estimate.hotelPerPersonForTrip)+singleEstimate(estimate.mealsPerPersonForTrip)+singleEstimate(estimate.localTransportPerPersonForTrip)+singleEstimate(estimate.contingencyPerPerson)+Math.round(estimate.nights*500);
   }
   function applyBudgetTier(trip){
@@ -1793,6 +1795,9 @@
       +singleEstimate(estimate.contingencyPerPerson);
     state.minimumRequiredPerPerson=minimumRequired;
     state.trip.budgetMin=minimumRequired;
+    applyBudgetTier(state.trip);
+    $("budget-min").value=Math.round(fromINR(state.trip.budgetMin));
+    $("budget-max").value=Math.round(fromINR(state.trip.budget));
     const minimumField=$("budget-min");
     if(minimumField){minimumField.readOnly=true;minimumField.value=Math.ceil(fromINR(minimumRequired));}
     const fixedCosts=singleEstimate(estimate.flightsReturnPerPerson)
