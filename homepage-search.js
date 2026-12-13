@@ -13,7 +13,7 @@
   const canonicalHomePlace=value=>{const raw=String(value||"").trim().replace(/\\s+/g," ");return homePlaceAliases[raw.toLowerCase()]||raw;};
   function bindHomePlaceSuggestions(inputName,listId){
     const input=form.querySelector('input[name="'+inputName+'"]'),list=document.getElementById(listId);if(!input||!list)return;
-    const names=Array.from(list.options).map(option=>option.value);list.replaceChildren();
+    const names=["Kerala","Jaipur","Mysuru","Varanasi","Goa","Udaipur","Rishikesh","Darjeeling","Puducherry","Bengaluru","Mumbai","Delhi","Agra","Jodhpur","Jaisalmer","Amritsar","Shimla","Manali","Srinagar","Leh","Kolkata","Gangtok","Hyderabad","Chennai","Agatti Island","Kyoto","Bali","Interlaken","Paris","Rome","Istanbul","Cairo","Cape Town","Singapore","New York City","Inverness","London","Barcelona","Amsterdam","Prague","Vienna","Dubai","Bangkok","Kuala Lumpur","Tokyo","Seoul","Hong Kong","San Francisco","Los Angeles","Sydney"];list.replaceChildren();
     const update=()=>{
       const query=input.value.trim().toLowerCase();list.replaceChildren();if(query.length<2)return;
       const matches=names.filter(name=>name.toLowerCase().includes(query)||Object.entries(homePlaceAliases).some(([alias,canonical])=>canonical.toLowerCase()===name.toLowerCase()&&alias.includes(query)));
