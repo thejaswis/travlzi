@@ -1944,8 +1944,11 @@
       const depart=14*60;
       departure.time=String(Math.floor(depart/60)).padStart(2,"0")+":"+String(depart%60).padStart(2,"0");
     }
+    day.activities.sort((a,b)=>String(a.time||"").localeCompare(String(b.time||"")));
     day.plannedMinutes=dayTools.total(day);
-    day.planningNote="Schedule recalculated after your changes · "+day.activities.length+" stops. Check current opening hours and real travel times.";
+    day.planningNote=dayIndex===0?"Day 1 · Arrival, hotel check-in and relaxation until 2 PM; sightseeing only in the afternoon."
+      :dayIndex===lastIndex?"Last day · Morning activities only; lunch, packing, checkout and return journey from 2 PM."
+      :"Schedule recalculated after your changes · "+day.activities.length+" stops. Check current opening hours and real travel times.";
   }
   function makeActivity(place,dayIndex){
     return {id:uid(),name:place[0],note:place[1],category:place[2],time:place[3],cost:place[4],costKnown:place[7]!==false,lat:place[5],lon:place[6],durationMinutes:dayTools.defaultFor(place[2]),day:dayIndex};
@@ -2175,6 +2178,7 @@
       if(index===count-1){
         if(!departure)day.activities.push({id:uid(),name:"Pack, check out & head back",note:"Keep the afternoon free after lunch from 2 PM for packing, checkout and your return journey.",category:"Free time",time:"14:00",durationMinutes:240,cost:0,costKnown:false,day:index,fixedBlock:true});
       }
+      day.activities.sort((a,b)=>String(a.time||"").localeCompare(String(b.time||"")));
       const localBuffer=Math.max(0,sightseeing.length-1)*30;
       day.plannedMinutes=dayMinutes[index]+localBuffer+(arrival?arrival.durationMinutes:0)+(departure?departure.durationMinutes:0);
       day.planningNote=index===0&&count===1?"One-day trip: arrival and relaxation in the morning; return journey after 2 PM."
@@ -2540,8 +2544,9 @@
     const interestNames={foodie:"Foodie",trekking:"Trekking",culture:"Culture",nature:"Nature",wildlife:"Wildlife",shopping:"Shopping",photography:"Photography",beaches:"Beaches"};
     const preferenceSummary=[partyNames[tTrip.travelParty||"mixed"]||"Everyone",...(tTrip.interests||[]).map(value=>interestNames[value]||value)].join(" · ");
     const adultCount=Number(tTrip.adults)||Math.max(1,(Number(tTrip.travellers)||1)-(tTrip.childAges||[]).length),childAges=normaliseChildAges(tTrip.childAges),partySummary=adultCount+" adult"+(adultCount===1?"":"s")+(childAges.length?" · "+childAges.length+" child"+(childAges.length===1?"":"ren")+" ("+childAges.map(age=>age===0?"under 1":age).join(", ")+")":"");$("trip-subtitle").textContent=days+" "+(days===1?t("day"):t("daysUnit"))+" · "+partySummary+" · "+t("from")+" "+(tTrip.origin||"your city")+" · "+preferenceSummary;
-    $("stat-days").textContent=days+" "+(days===1?t("day"):t("daysUnit"));$("stat-stops").textContent=stops+" "+t("stops");$("stat-budget").textContent=money(budgetMinPerPerson)+"–"+money(budgetPerPerson);$("stat-pace").textContent=styleLabel(tTrip.travelStyle);
-    $("budget-total").textContent=(budgetMinPerPerson>0?money(budgetMinPerPerson*(Number(tTrip.travellers)||1))+"–":"")+money(groupBudget);
+    const budgetTierLabel=({economy:"Economy",premium:"Premium",luxury:"Luxury"})[tTrip.budgetTier||"economy"]||"Economy";
+    $("stat-days").textContent=days+" "+(days===1?t("day"):t("daysUnit"));$("stat-stops").textContent=stops+" "+t("stops");$("stat-budget").textContent=budgetTierLabel+" · "+money(budgetPerPerson);$("stat-pace").textContent=styleLabel(tTrip.travelStyle);
+    $("budget-total").textContent=money(groupBudget);
     $("budget-progress-text").textContent=money(groupSpend)+" / "+money(groupBudget);
     const budgetFit=$("budget-fit-status");
     if(budgetFit){
@@ -2549,10 +2554,10 @@
       budgetFit.classList.remove("is-warning","is-good");
       if(plannedPerPerson>budgetPerPerson){
         budgetFit.classList.add("is-warning");
-        budgetFit.textContent="This plan is above your maximum of "+money(budgetPerPerson)+" per person. Increase your maximum budget or choose lower-cost activities.";
+        budgetFit.textContent="This plan is above your "+budgetTierLabel+" planning allowance of "+money(budgetPerPerson)+" per person. Consider a higher comfort tier or lower-cost choices.";
       }else if(limitedDays>0){
         budgetFit.classList.add("is-warning");
-        budgetFit.textContent="Your budget is too low for some days. Increase the maximum budget to include more curated options, or choose a budget-conscious trip style.";
+        budgetFit.textContent="The "+budgetTierLabel+" allowance is limiting some activity choices. Consider a higher comfort tier or a more budget-conscious travel style.";
       }else if(!stops){
         budgetFit.textContent="No curated, costed activities are available for this destination yet. Try another destination or add activities manually.";
       }else if(plannedPerPerson<budgetMinPerPerson){
@@ -2560,7 +2565,7 @@
         budgetFit.textContent="This itinerary fits below your maximum. It is also below your minimum target, so you can add optional experiences—or enjoy the savings.";
       }else{
         budgetFit.classList.add("is-good");
-        budgetFit.textContent="Good fit: estimated activities are "+money(plannedPerPerson)+" per person, within your "+money(budgetMinPerPerson)+"–"+money(budgetPerPerson)+" budget range.";
+        budgetFit.textContent="Good fit: planned activities are within your "+budgetTierLabel+" trip allowance.";
       }
     }
     $("budget-planned").textContent=money(plannedPerPerson);
@@ -2933,9 +2938,10 @@
     state.trip.travelAccess=null;
     state.trip.aiBudgetNotes="";
     state.trip.routeNotes=[];
-    let engineNote="";
+    let engineNote="",backendRecommendations=[];
     try{
       const planned=await requestDeterministicBackendPlan(state.trip);
+      backendRecommendations=Array.isArray(planned.recommendations)?planned.recommendations:[];
       state.trip.days=planned.days.map((day,index)=>({
         ...day,activities:(day.activities||[]).map(activity=>({...activity,id:activity.id||uid(),day:index}))
       }));
@@ -2950,7 +2956,7 @@
       state.trip.days=buildDays(state.trip);
       engineNote="Using Travlzi's local planner; server-side scheduling will activate after the backend update is deployed.";
     }
-    state.trip.ideas=Array.isArray(planned?.recommendations)?planned.recommendations.map(item=>({...item,id:item.id||uid(),day:-1})):state.trip.ideas||[];
+    state.trip.ideas=backendRecommendations.map(item=>({...item,id:item.id||uid(),day:-1}));
     state.customCenter=null;
     render();
     save(true);
