@@ -1550,6 +1550,10 @@
 });
   // Merge the separate catalogue so every Explore destination has a curated starter library.
   Object.assign(destinations, window.TRAVLZI_CURATED_DESTINATIONS || {});
+  // Keep the canonical spelling available to the planner while preserving legacy Pondicherry data.
+  if (destinations.pondicherry && !destinations.puducherry) {
+    destinations.puducherry = { ...destinations.pondicherry, name: "Puducherry" };
+  }
   const discoveredDestinations = Object.create(null);
   const PLACE_ALIASES = {"bangalore":"Bengaluru","bengaluru":"Bengaluru","bombay":"Mumbai","mumbai":"Mumbai","madras":"Chennai","chennai":"Chennai","calcutta":"Kolkata","kolkata":"Kolkata","mysore":"Mysuru","mysuru":"Mysuru","pondicherry":"Puducherry","puducherry":"Puducherry","cochin":"Kochi","kochi":"Kochi","trivandrum":"Thiruvananthapuram","thiruvananthapuram":"Thiruvananthapuram","banaras":"Varanasi","benares":"Varanasi","kashi":"Varanasi","varanasi":"Varanasi","ooty":"Ooty","udhagamandalam":"Ooty","gurgaon":"Gurugram","gurugram":"Gurugram","calicut":"Kozhikode","kozhikode":"Kozhikode","alleppey":"Alappuzha","alappuzha":"Alappuzha","trichur":"Thrissur","thrissur":"Thrissur","new delhi":"Delhi","dilli":"Delhi","new york":"New York City","new york city":"New York City","nyc":"New York City","kl":"Kuala Lumpur","hk":"Hong Kong","agatti":"Agatti Island"};
   const normalisePlaceInput = value => {const raw=String(value||"").trim().replace(/\s+/g," ");return PLACE_ALIASES[raw.toLowerCase()]||raw;};
