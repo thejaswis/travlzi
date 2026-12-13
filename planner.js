@@ -2301,7 +2301,7 @@
     return tags.length?tags:["kids","parents","couple","friends","solo"];
   }
   function renderActivity(activity,idea=false){
-    const card=document.createElement("article");card.className=idea?"idea-card":"activity-card";card.dataset.id=activity.id;card.dataset.idea=String(idea);card.draggable=true;card.setAttribute("aria-grabbed","false");
+    const card=document.createElement("article");card.className=idea?"idea-card":(activity.fixedBlock?"activity-card fixed-time-block":"activity-card");card.dataset.id=activity.id;card.dataset.idea=String(idea);card.draggable=!activity.fixedBlock;card.setAttribute("aria-grabbed","false");
     const time=document.createElement("span");time.className="activity-time";time.textContent=activity.time||"Anytime";
     const info=document.createElement("div");info.className="activity-info";
     const title=document.createElement("strong");title.textContent=activity.name;
@@ -2324,6 +2324,10 @@
       const add=document.createElement("button");add.type="button";add.className="idea-add";add.textContent=t("addToDay")+" · "+t("day");
       add.addEventListener("click",()=>moveIdeaToDay(activity.id,Number(dayPicker.value)));
       meta.append(dayPicker,add);
+      card.append(time,info,meta);return card;
+    }
+    if(activity.fixedBlock){
+      const protectedLabel=document.createElement("span");protectedLabel.className="fixed-time-label";protectedLabel.textContent="Protected time · planned rest / return";meta.append(protectedLabel);
       card.append(time,info,meta);return card;
     }
     const edit=document.createElement("button");edit.type="button";edit.className="activity-edit";edit.textContent=t("edit");edit.addEventListener("click",()=>openEditDialog(activity));
@@ -2404,7 +2408,8 @@
       head.className="day-heading";title.textContent=t("day")+" "+(index+1);date.textContent=fmtDate(day.date);left.append(title,date);
       const detail=document.createElement("div");detail.className="day-heading-detail";
       const count=document.createElement("span");count.className="day-count";
-      count.textContent=day.activities.length+" "+(day.activities.length===1?t("stop"):t("stops"));
+      const plannedCount=day.activities.filter(activity=>!activity.fixedBlock&&activity.category!=="Transport").length;
+      count.textContent=plannedCount+" "+(plannedCount===1?t("stop"):t("stops"));
       const total=document.createElement("span");total.className="day-time-total";total.textContent=t("estimatedDayTime")+": "+dayTools.format(dayTools.total(day));detail.append(count,total);
       const controls=document.createElement("div");controls.className="day-heading-controls";
       const add=document.createElement("button");add.type="button";add.className="day-add-button";add.textContent=t("addToThisDay");add.addEventListener("click",()=>openDialog(index));controls.append(add);
@@ -2534,7 +2539,7 @@
   }
   
   function renderStats(){
-    const tTrip=state.trip,stops=tTrip.days.reduce((sum,d)=>sum+d.activities.length,0),days=tTrip.days.length;
+    const tTrip=state.trip,stops=tTrip.days.reduce((sum,d)=>sum+d.activities.filter(activity=>!activity.fixedBlock&&activity.category!=="Transport").length,0),days=tTrip.days.length;
     const budgetMinPerPerson=Number(tTrip.budgetMin)||0,budgetPerPerson=Number(tTrip.budget)||0,groupBudget=budgetPerPerson*(Number(tTrip.travellers)||1);
     syncComponentEstimate();
     renderTripCostEstimate();
