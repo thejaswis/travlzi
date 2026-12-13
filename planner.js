@@ -1551,6 +1551,23 @@
   // Merge the separate catalogue so every Explore destination has a curated starter library.
   Object.assign(destinations, window.TRAVLZI_CURATED_DESTINATIONS || {});
   const discoveredDestinations = Object.create(null);
+  const PLACE_ALIASES = {"bangalore":"Bengaluru","bengaluru":"Bengaluru","bombay":"Mumbai","mumbai":"Mumbai","madras":"Chennai","chennai":"Chennai","calcutta":"Kolkata","kolkata":"Kolkata","mysore":"Mysuru","mysuru":"Mysuru","pondicherry":"Puducherry","puducherry":"Puducherry","cochin":"Kochi","kochi":"Kochi","trivandrum":"Thiruvananthapuram","thiruvananthapuram":"Thiruvananthapuram","banaras":"Varanasi","benares":"Varanasi","varanasi":"Varanasi","ooty":"Ooty","udhagamandalam":"Ooty","gurgaon":"Gurugram","gurugram":"Gurugram","calicut":"Kozhikode","kozhikode":"Kozhikode","alleppey":"Alappuzha","alappuzha":"Alappuzha","trichur":"Thrissur","thrissur":"Thrissur","new york":"New York City","new york city":"New York City","agatti":"Agatti Island"};
+  const normalisePlaceInput = value => {const raw=String(value||"").trim().replace(/\\s+/g," ");return PLACE_ALIASES[raw.toLowerCase()]||raw;};
+  function refreshPlaceSuggestions(inputId,listId){
+    const input=$(inputId),list=$(listId);if(!input||!list)return;
+    const query=input.value.trim().toLowerCase();list.replaceChildren();if(query.length<2)return;
+    const names=Array.from(new Set(Object.values(destinations).map(item=>item.name).filter(Boolean)));
+    const matches=names.filter(name=>name.toLowerCase().includes(query)||Object.entries(PLACE_ALIASES).some(([alias,canonical])=>canonical.toLowerCase()===name.toLowerCase()&&alias.includes(query)));
+    const canonical=PLACE_ALIASES[query];if(canonical&&!matches.some(name=>name.toLowerCase()===canonical.toLowerCase()))matches.unshift(canonical);
+    matches.sort((a,b)=>(a.toLowerCase().startsWith(query)?0:1)-(b.toLowerCase().startsWith(query)?0:1)||a.localeCompare(b)).slice(0,6).forEach(name=>{const option=document.createElement("option");option.value=name;list.append(option);});
+  }
+  function bindPlaceAutocomplete(inputId,listId){
+    const input=$(inputId);if(!input)return;
+    input.addEventListener("focus",()=>refreshPlaceSuggestions(inputId,listId));
+    input.addEventListener("input",()=>refreshPlaceSuggestions(inputId,listId));
+    input.addEventListener("change",()=>{input.value=normalisePlaceInput(input.value);refreshPlaceSuggestions(inputId,listId);});
+    input.addEventListener("blur",()=>{input.value=normalisePlaceInput(input.value);});
+  }
   const state = {trip:null,map:null,markers:[],route:null,dragId:null,toastTimer:null,customCenter:null,currencyRates:{INR:1},currencyRateDate:null,geoLookupFor:null,lastGeocodeAt:0,budgetLimitedDays:0,pricingEstimate:null,pricingLoading:false,pricingRequestId:0,activityBudgetPerPerson:null,minimumRequiredPerPerson:null};
   const RATE_CACHE_KEY="travlzi.currencyRates.v1";
   const supportedCurrencies=["INR","USD","EUR","GBP","AED","SGD","AUD","CAD","JPY","THB","LKR","MYR"];
@@ -1667,6 +1684,16 @@
   function singleEstimate(range){
     const low=Math.max(0,Number(range?.min)||0),high=Math.max(low,Number(range?.max)||low);
     return Math.round(((low+high)/2)/100)*100;
+  }
+  const BUDGET_TIER_MULTIPLIERS={economy:1.15,premium:1.75,luxury:2.6};
+  function minimumBudgetForTrip(trip){
+    const estimate=buildBenchmarkEstimate({...trip,days:[]}).tripEstimate;
+    return singleEstimate(estimate.flightsReturnPerPerson)+singleEstimate(estimate.hotelPerPersonForTrip)+singleEstimate(estimate.mealsPerPersonForTrip)+singleEstimate(estimate.localTransportPerPersonForTrip)+singleEstimate(estimate.contingencyPerPerson)+Math.round(estimate.nights*500);
+  }
+  function applyBudgetTier(trip){
+    const tier=Object.hasOwn(BUDGET_TIER_MULTIPLIERS,trip.budgetTier)?trip.budgetTier:"economy";
+    const base=minimumBudgetForTrip(trip);trip.budgetTier=tier;trip.budgetMin=base;
+    trip.budget=Math.round(base*BUDGET_TIER_MULTIPLIERS[tier]/100)*100;return trip.budget;
   }
   function createDayTravelCost(day,index){
     const estimate=state.pricingEstimate?.tripEstimate;
@@ -1863,10 +1890,11 @@
   function readPartyFromForm(){return {adults:Math.max(1,Number($('adults').value)||1),childAges:normaliseChildAges(($('child-ages').value||'').split(',').filter(value=>value!==''))};}
   function defaultTrip(){
     const start=addDays(iso(today),14),end=addDays(start,2);
-    return {destination:"Goa",origin:"Bengaluru",startDate:start,endDate:end,travellers:2,adults:2,childAges:[],travelStyle:"balanced",travelParty:"mixed",interests:[],budgetMin:10000,budget:25000,selectedComponents:{flight:true,hotel:true,activities:true},currency:"INR",language:"en",days:[],ideas:[],expenses:[],updatedAt:null};
+    return {destination:"Goa",origin:"Bengaluru",startDate:start,endDate:end,travellers:2,adults:2,childAges:[],travelStyle:"balanced",travelParty:"mixed",interests:[],budgetTier:"economy",budgetMin:10000,budget:25000,selectedComponents:{flight:true,hotel:true,activities:true},currency:"INR",language:"en",days:[],ideas:[],expenses:[],updatedAt:null};
   }
   function tripKey(destination){
-    const key=String(destination||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+    const canonical=normalisePlaceInput(destination);
+    const key=String(canonical||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
     if(!key)return null;
     if(key.includes("pondicherry")||key.includes("puducherry"))return "pondicherry";
     return Object.keys(destinations).find(k=>key===k||key.includes(k)||destinations[k].name.toLowerCase().replace(/[^a-z0-9]+/g,"-")===key)||null;
@@ -2178,11 +2206,13 @@
     const trip=defaultTrip();trip.travelDetails={flight:{},hotel:{}};trip.days=buildDays(trip);return dayTools.normalise(trip);
   }
   function setFormFromTrip(){
-    const t=state.trip;
+    const t=state.trip;t.destination=normalisePlaceInput(t.destination);t.origin=normalisePlaceInput(t.origin);if(!t.budgetTier)t.budgetTier="economy";
     $("destination").value=t.destination;$("origin").value=t.origin;$("start-date").value=t.startDate;$("end-date").value=t.endDate;
+    if($("budget-tier"))$("budget-tier").value=t.budgetTier;
     renderPartyPicker(t.adults||Math.max(1,(Number(t.travellers)||2)-(t.childAges||[]).length),t.childAges||[]);$("travel-style").value=t.travelStyle;$("travel-party").value=t.travelParty||"mixed";const selectedInterests=new Set(Array.isArray(t.interests)?t.interests:[]);document.querySelectorAll('input[name="trip-interest"]').forEach(input=>{input.checked=selectedInterests.has(input.value);});
     $("budget-min").value=Math.round(fromINR(t.budgetMin||0));
     $("budget-max").value=Math.round(fromINR(t.budget));
+    if($("budget-tier"))$("budget-tier").value=t.budgetTier||"economy";
     t.selectedComponents={flight:true,hotel:true,activities:true};
     if($("currency-select"))$("currency-select").value=t.currency||"INR";
     if($("language-select"))$("language-select").value=t.language||"en";
@@ -2191,9 +2221,9 @@
   function updateTripFromForm(){
     const start=$("start-date").value,end=$("end-date").value;
     if(!start||!end||end<start){toast("Please choose a valid trip date range.");return false;}
-    const minBudget=Number($("budget-min").value)||0,maxBudget=Number($("budget-max").value)||0;
-    if(!Number.isFinite(minBudget)||!Number.isFinite(maxBudget)||minBudget<=0||maxBudget<=0){toast("Enter a valid minimum and maximum budget greater than zero.");return false;}
-    const next={destination:$("destination").value.trim(),origin:$("origin").value.trim(),startDate:start,endDate:end,travellers:Number($("travellers").value),adults:Number($("adults").value),childAges:normaliseChildAges(($("child-ages").value||"").split(",").filter(value=>value!=="")),travelStyle:$("travel-style").value,travelParty:$("travel-party").value,interests:Array.from(document.querySelectorAll('input[name="trip-interest"]:checked')).map(input=>input.value),budgetMin:toINR(minBudget),budget:toINR(maxBudget),selectedComponents:{flight:true,hotel:true,activities:true},currency:state.trip.currency||"INR",language:state.trip.language||"en",days:state.trip.days,ideas:state.trip.ideas||[],expenses:state.trip.expenses||[],updatedAt:null};
+    const budgetTier=$("budget-tier")?.value||state.trip.budgetTier||"economy";
+    const next={destination:normalisePlaceInput($("destination").value),origin:normalisePlaceInput($("origin").value),startDate:start,endDate:end,travellers:Number($("travellers").value),adults:Number($("adults").value),childAges:normaliseChildAges(($("child-ages").value||"").split(",").filter(value=>value!=="")),travelStyle:$("travel-style").value,travelParty:$("travel-party").value,interests:Array.from(document.querySelectorAll('input[name="trip-interest"]:checked')).map(input=>input.value),budgetTier,budgetMin:0,budget:0,selectedComponents:{flight:true,hotel:true,activities:true},currency:state.trip.currency||"INR",language:state.trip.language||"en",days:state.trip.days,ideas:state.trip.ideas||[],expenses:state.trip.expenses||[],updatedAt:null};
+    applyBudgetTier(next);$("budget-min").value=Math.round(fromINR(next.budgetMin));$("budget-max").value=Math.round(fromINR(next.budget));
     if(!next.destination){toast("Add a destination to build your trip.");return false;}
     next.travellers=next.adults+next.childAges.length;const oldCount=state.trip.days.length,newCount=Math.min(14,Math.round((new Date(end+"T12:00:00")-new Date(start+"T12:00:00"))/86400000)+1);
     const destinationChanged=next.destination.toLowerCase()!==String(state.trip.destination||"").toLowerCase();
@@ -2843,7 +2873,7 @@
       style:trip.travelStyle||"balanced",
       interests:(Array.isArray(trip.interests)?trip.interests:[]).join(","),
       budgetMinPerPerson:Math.max(0,Number(trip.budgetMin)||0),
-      budgetPerPerson:Math.max(0,Number(trip.budget)||0),
+      budgetPerPerson:Math.max(0,Number(trip.budget)||0),budgetTier:trip.budgetTier||"economy",
       candidatePlaces:candidates
     };
     const response=await fetch(ITINERARY_API,{
@@ -3089,6 +3119,7 @@
   });
   $("language-select").addEventListener("change",event=>changeLanguage(event.target.value));
   $("currency-select").addEventListener("change",event=>changeCurrency(event.target.value));
+  bindPlaceAutocomplete("destination","destination-options");bindPlaceAutocomplete("origin","origin-options");
   $("library-search").addEventListener("input",renderLibrary);
   $("library-category").addEventListener("change",renderLibrary);
   $("whatsapp-planner").addEventListener("click",event=>{
