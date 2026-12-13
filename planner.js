@@ -2704,8 +2704,67 @@
     setTimeout(()=>state.map.invalidateSize(),80);
   }
   function escapeHtml(text){return String(text).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  const CITY_TRANSPORT_OPTIONS={
+    goa:{area:"Coastal destination",economy:["Public buses for longer hops; walk within beach areas","Shared auto-rickshaws where available"],premium:["App-based or metered taxis","Pre-booked point-to-point cab"],luxury:["Private air-conditioned car with driver","Premium chauffeur-led day hire"]},
+    bengaluru:{area:"Large metro city",economy:["Namma Metro for connected corridors","BMTC buses for wider city coverage"],premium:["App-based cabs for door-to-door trips","Auto-rickshaws for shorter hops"],luxury:["Private chauffeur-driven car","Premium full-day car hire"]},
+    mumbai:{area:"Dense metro city",economy:["Local trains and Metro on suitable routes","BEST buses for neighbourhood connections"],premium:["App-based cabs","Metered taxis and auto-rickshaws where permitted"],luxury:["Pre-booked executive car with driver","Premium chauffeur service"]},
+    delhi:{area:"Large metro city",economy:["Delhi Metro for major corridors","DTC/cluster buses for local connections"],premium:["App-based cabs and auto-rickshaws","Metro plus short taxi connections"],luxury:["Private chauffeur-driven car","Executive car hire for the day"]},
+    chennai:{area:"Large coastal metro",economy:["Chennai Metro and suburban rail on connected routes","MTC buses"],premium:["App-based cabs and auto-rickshaws","Pre-booked city taxi"],luxury:["Private chauffeur-driven car","Premium full-day car hire"]},
+    kolkata:{area:"Large metro city",economy:["Metro and suburban rail on suitable routes","Public buses and trams on operating routes"],premium:["App-based cabs","Metered yellow taxis"],luxury:["Private car with driver","Premium chauffeur service"]},
+    hyderabad:{area:"Large metro city",economy:["Hyderabad Metro on connected corridors","TSRTC buses"],premium:["App-based cabs and autos","Pre-booked taxi"],luxury:["Private chauffeur-driven car","Executive day hire"]},
+    kochi:{area:"Coastal city",economy:["Kochi Metro and public buses","Ferries on suitable routes"],premium:["App-based cabs and autos","Pre-booked taxi for airport/longer hops"],luxury:["Private car with driver","Premium coastal day tour transfer"]},
+    puducherry:{area:"Compact heritage/coastal town",economy:["Walk or cycle around the White Town area","Local buses and autos for longer hops"],premium:["App-based/locally booked taxi where available","Private point-to-point cab"],luxury:["Private chauffeur-driven car","Full-day premium car hire"]},
+    mysuru:{area:"Compact heritage city",economy:["City buses for major sights","Walk around the central heritage district"],premium:["Auto-rickshaws and app-based cabs where available","Pre-booked taxi between attractions"],luxury:["Private car with driver","Premium full-day sightseeing car"]},
+    jaipur:{area:"Spread-out heritage city",economy:["Jaipur Metro on its limited corridor","City buses and shared e-rickshaws in central areas"],premium:["App-based cabs and auto-rickshaws","Pre-booked taxi for forts and outskirts"],luxury:["Private chauffeur-driven car","Premium full-day heritage circuit"]},
+    udaipur:{area:"Lake and heritage city",economy:["Walk around the old city and lakefront","Local buses for selected longer routes"],premium:["Auto-rickshaws and app-based cabs","Pre-booked taxi for viewpoints"],luxury:["Private car with driver","Premium full-day sightseeing car"]},
+    varanasi:{area:"Historic riverfront city",economy:["Walk through the old-city lanes","E-rickshaws and shared autos where accessible"],premium:["Pre-booked local taxi for outlying sites","Boat rides only with licensed operators"],luxury:["Private car with driver for wider-area visits","Private licensed boat experience, subject to conditions"]},
+    agra:{area:"Compact heritage city",economy:["E-rickshaws and local autos around central sights","Walk between nearby monuments where practical"],premium:["App-based cabs and pre-booked taxis"],luxury:["Private chauffeur-driven car","Premium guided car-and-driver day"]},
+    rishikesh:{area:"River and foothill town",economy:["Walk within nearby riverfront areas","Local shared autos for longer hops"],premium:["Locally booked taxi for spread-out sites","Pre-booked transfers for trailheads"],luxury:["Private car with driver","Premium point-to-point transfers"]},
+    darjeeling:{area:"Hillside destination",economy:["Shared local jeeps on established routes","Walk within the town centre"],premium:["Pre-booked local taxi for viewpoints"],luxury:["Private vehicle with experienced local driver","Private sightseeing day hire"]},
+    ooty:{area:"Hill station",economy:["Local buses on available routes","Walk within compact town areas"],premium:["Pre-booked taxi for gardens and viewpoints"],luxury:["Private car with driver","Premium full-day hill circuit"]},
+    kerala:{area:"Regional destination",economy:["KSRTC/local buses and trains between connected towns","Walk or use local autos for short trips"],premium:["App-based cabs where available","Pre-booked intercity taxi"],luxury:["Private chauffeur-driven car","Premium multi-day car-and-driver service"]},
+    agatti:{area:"Island destination",economy:["Walk and use locally arranged transfers where available"],premium:["Pre-arranged island transfers through licensed local operators"],luxury:["Pre-arranged private transfers where permitted; availability is limited"]},
+    singapore:{area:"Highly connected city",economy:["MRT and public buses"],premium:["MRT plus licensed taxis or ride-hailing"],luxury:["Premium chauffeured car","Private guided transfers"]},
+    tokyo:{area:"Large rail-connected city",economy:["Metro and JR/suburban rail with route planning"],premium:["Rail plus licensed taxis for short connections"],luxury:["Pre-booked chauffeur service","Private guided car for selected areas"]},
+    kyoto:{area:"Historic city",economy:["City buses and rail; allow extra time at busy periods","Walk or cycle in suitable areas"],premium:["Taxi for cross-town connections"],luxury:["Private car with driver","Chauffeur-led heritage day"]},
+    bangkok:{area:"Large traffic-heavy city",economy:["BTS Skytrain and MRT","Public river boats on suitable routes"],premium:["Licensed taxis or ride-hailing","Rail plus short taxi connections"],luxury:["Private chauffeur-driven car","Premium river transfer where available"]},
+    "kuala lumpur":{area:"Metro city",economy:["MRT/LRT/Monorail and public buses"],premium:["Ride-hailing and taxis","Rail plus short car connections"],luxury:["Private chauffeur-driven car","Premium airport and city transfers"]},
+    bali:{area:"Spread-out island destination",economy:["Local shuttles on limited routes; check schedules","Walk in compact town/beach areas"],premium:["Pre-booked licensed driver for half/full day","Ride-hailing where locally permitted"],luxury:["Private chauffeur-driven vehicle","Premium resort transfers"]},
+    dubai:{area:"Large modern city",economy:["Dubai Metro and public buses"],premium:["Licensed taxis and ride-hailing"],luxury:["Premium chauffeur-driven car","Private guided transfers"]},
+    london:{area:"Rail-connected city",economy:["Underground, Overground and buses"],premium:["Rail plus licensed black cabs or ride-hailing"],luxury:["Private chauffeur service","Executive car hire"]},
+    paris:{area:"Rail-connected city",economy:["Metro, RER and buses"],premium:["Rail plus licensed taxis or ride-hailing"],luxury:["Private chauffeur service","Executive car hire"]},
+    rome:{area:"Historic city",economy:["Metro, buses and walking between nearby sights"],premium:["Licensed taxis for cross-city trips"],luxury:["Private chauffeur-driven car","Private guided transfers"]},
+    amsterdam:{area:"Compact canal city",economy:["Trams, metro and walking","Cycle only where confident and permitted"],premium:["Licensed taxis and ride-hailing"],luxury:["Private chauffeur service","Private canal transfer with licensed operator"]},
+    barcelona:{area:"Walkable metro city",economy:["Metro, buses and walking"],premium:["Licensed taxis and ride-hailing"],luxury:["Private chauffeur service","Executive day hire"]},
+    "new york city":{area:"Large transit city",economy:["Subway and public buses"],premium:["Licensed yellow cabs and ride-hailing"],luxury:["Private chauffeur-driven car","Executive transfers"]},
+    sydney:{area:"Harbour city",economy:["Train, light rail, buses and ferries"],premium:["Licensed taxis and ride-hailing"],luxury:["Private chauffeur service","Premium harbour transfers"]}
+  };
+  function renderTransportSuggestions(){
+    const host=$("transport-tier-grid");if(!host)return;host.replaceChildren();
+    const destination=String(state.trip?.destination||"").trim(),key=destination.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+    const aliases={"pondicherry":"puducherry","bangalore":"bengaluru","mysore":"mysuru","new york":"new york city","trivandrum":"kerala","cochin":"kochi"};
+    const cityKey=aliases[key]||key,options=CITY_TRANSPORT_OPTIONS[cityKey]||{
+      area:"City-specific guide not yet available",
+      economy:["Use public buses or rail where routes serve your stops","Walk for short, safe and practical distances"],
+      premium:["Use licensed taxis or reputable ride-hailing where available","Pre-book transfers for longer or late-hour journeys"],
+      luxury:["Arrange a private car with a verified local operator","Choose a chauffeur service for a full-day route"]
+    };
+    const tiers=[["economy","Economy","Best-value public transport and short-distance options"],["premium","Premium","A balance of convenience and comfort"],["luxury","Luxury","Private, higher-comfort transfers"]];
+    $("transport-city-label").textContent=destination+" · "+options.area;
+    $("transport-suggestions-intro").textContent="Choose a travel style below. Recommendations adapt to "+destination+" and your selected budget tier.";
+    tiers.forEach(([tier,label,description])=>{
+      const card=document.createElement("article");card.className="transport-tier-card"+(state.trip.budgetTier===tier?" is-selected":"");
+      const top=document.createElement("div");top.className="transport-tier-card-top";
+      const title=document.createElement("strong");title.textContent=label;
+      const selected=document.createElement("span");selected.className="transport-tier-selected";selected.textContent=state.trip.budgetTier===tier?"Your selected tier":"Option";
+      top.append(title,selected);
+      const sub=document.createElement("p");sub.textContent=description;
+      const list=document.createElement("ul");(options[tier]||[]).forEach(item=>{const li=document.createElement("li");li.textContent=item;list.append(li);});
+      card.append(top,sub,list);host.append(card);
+    });
+  }
   function render(){
-    renderDays();renderIdeas();renderLibrary();renderStats();renderExpenses();renderMap();
+    renderDays();renderIdeas();renderLibrary();renderTransportSuggestions();renderStats();renderExpenses();renderMap();
   }
   function moveActivityToContainer(id,sourceIsIdea,targetKind,targetDay,beforeId=null){
     let activity=null,sourceDay=-1,sourceIndex=-1;
@@ -2848,7 +2907,7 @@
       }
     }catch(error){}
     const areaName=/^(puducherry|pondicherry)$/i.test(clean)?"Puducherry|Pondicherry":(/^new york city$/i.test(clean)?"New York":clean);
-    const query='[out:json][timeout:25];area["name"~"^('+areaName+')$",i]["boundary"="administrative"]["admin_level"~"4|5|6|7|8|9|10"]->.city;(nwr(area.city)["tourism"~"attraction|museum|viewpoint|zoo|theme_park"];nwr(area.city)["historic"];nwr(area.city)["leisure"~"park|garden"];nwr(area.city)["amenity"~"place_of_worship|marketplace|restaurant|cafe|fast_food"];nwr(area.city)["shop"~"mall|department_store"];nwr(area.city)["natural"="beach"];);out center tags 100;';
+    const query='[out:json][timeout:25];area["name"~"^('+areaName+')$",i]["boundary"="administrative"]["admin_level"~"4|5|6|7|8|9|10"]->.city;(nwr(area.city)["tourism"~"attraction|museum|viewpoint|zoo|theme_park"];nwr(area.city)["historic"];nwr(area.city)["leisure"~"park|garden"];nwr(area.city)["amenity"~"place_of_worship|marketplace|restaurant|cafe|fast_food"];nwr(area.city)["shop"~"mall|department_store"];nwr(area.city)["natural"="beach"];);out center tags 200;';
     const endpoint=(window.TRAVLZI_CONFIG&&window.TRAVLZI_CONFIG.placesEndpoint)||"https://overpass.private.coffee/api/interpreter";
     const response=await fetch(endpoint+"?data="+encodeURIComponent(query),{headers:{Accept:"application/json"}});
     if(!response.ok)throw new Error("OpenStreetMap lookup returned "+response.status);
@@ -2866,7 +2925,7 @@
     });
     if(!places.length)return null;
     const center={lat:places.reduce((n,p)=>n+p[5],0)/places.length,lon:places.reduce((n,p)=>n+p[6],0)/places.length};
-    const result={name:clean,lat:center.lat,lon:center.lon,places:places.slice(0,40)};
+    const result={name:clean,lat:center.lat,lon:center.lon,places:places.slice(0,120)};
     try{localStorage.setItem(cacheKey,JSON.stringify({...result,savedAt:Date.now()}));}catch(error){}
     return result;
   }
