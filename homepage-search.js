@@ -10,15 +10,16 @@
   const travellersInput = document.getElementById("home-travellers");
   const agesInput = document.getElementById("home-child-ages-value");
   const homePlaceAliases={"bangalore":"Bengaluru","bombay":"Mumbai","madras":"Chennai","calcutta":"Kolkata","mysore":"Mysuru","pondicherry":"Puducherry","cochin":"Kochi","trivandrum":"Thiruvananthapuram","banaras":"Varanasi","benares":"Varanasi","kashi":"Varanasi","ooty":"Ooty","udhagamandalam":"Ooty","gurgaon":"Gurugram","calicut":"Kozhikode","alleppey":"Alappuzha","trichur":"Thrissur","new delhi":"Delhi","dilli":"Delhi","new york":"New York City","nyc":"New York City","kl":"Kuala Lumpur","hk":"Hong Kong","agatti":"Agatti Island"};
-  const canonicalHomePlace=value=>{const raw=String(value||"").trim().replace(/\\s+/g," ");return homePlaceAliases[raw.toLowerCase()]||raw;};
+  const canonicalHomePlace=value=>{const raw=String(value||"").trim().replace(/\s+/g," ");return homePlaceAliases[raw.toLowerCase()]||raw;};
   function bindHomePlaceSuggestions(inputName,listId){
     const input=form.querySelector('input[name="'+inputName+'"]'),list=document.getElementById(listId);if(!input||!list)return;
     const names=["Kerala","Jaipur","Mysuru","Varanasi","Goa","Udaipur","Rishikesh","Darjeeling","Puducherry","Bengaluru","Mumbai","Delhi","Agra","Jodhpur","Jaisalmer","Amritsar","Shimla","Manali","Srinagar","Leh","Kolkata","Gangtok","Hyderabad","Chennai","Agatti Island","Kyoto","Bali","Interlaken","Paris","Rome","Istanbul","Cairo","Cape Town","Singapore","New York City","Inverness","London","Barcelona","Amsterdam","Prague","Vienna","Dubai","Bangkok","Kuala Lumpur","Tokyo","Seoul","Hong Kong","San Francisco","Los Angeles","Sydney"];list.replaceChildren();
     const update=()=>{
       const query=input.value.trim().toLowerCase();list.replaceChildren();if(query.length<2)return;
-      const matches=names.filter(name=>name.toLowerCase().includes(query)||Object.entries(homePlaceAliases).some(([alias,canonical])=>canonical.toLowerCase()===name.toLowerCase()&&alias.includes(query)));
-      const canonical=homePlaceAliases[query];if(canonical&&!matches.some(name=>name.toLowerCase()===canonical.toLowerCase()))matches.unshift(canonical);
-      matches.sort((a,b)=>(a.toLowerCase().startsWith(query)?0:1)-(b.toLowerCase().startsWith(query)?0:1)||a.localeCompare(b)).slice(0,6).forEach(name=>{const option=document.createElement("option");option.value=name;list.append(option);});
+      const matches=names.filter(name=>name.toLowerCase().includes(query));
+      const aliasMatches=Object.entries(homePlaceAliases).filter(([alias,canonical])=>alias.includes(query)&&names.some(name=>name.toLowerCase()===canonical.toLowerCase()));
+      const options=[...matches.map(name=>({value:name,label:""})),...aliasMatches.map(([alias,canonical])=>({value:alias,label:canonical+" · alternate name"}))];
+      const seen=new Set();options.sort((a,b)=>(a.value.toLowerCase().startsWith(query)?0:1)-(b.value.toLowerCase().startsWith(query)?0:1)||a.label.localeCompare(b.label)||a.value.localeCompare(b.value)).filter(option=>{const key=option.value.toLowerCase();if(seen.has(key))return false;seen.add(key);return true;}).slice(0,8).forEach(item=>{const option=document.createElement("option");option.value=item.value;if(item.label)option.label=item.label;list.append(option);});
     };
     input.addEventListener("focus",update);input.addEventListener("input",update);
     input.addEventListener("change",()=>{input.value=canonicalHomePlace(input.value);update();});
