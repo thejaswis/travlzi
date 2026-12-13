@@ -1245,3 +1245,9 @@
 
 /* Explain the deterministic day allocation without overwhelming the itinerary cards. */
 .day-planning-note{margin:0 0 10px;padding:7px 10px;border-left:2px solid var(--accent,#8a9b73);color:var(--muted,#68736a);font-size:.78rem;line-height:1.4;background:rgba(120,140,105,.07);border-radius:0 7px 7px 0}
+
+/* Compact budget-tier helper and protected arrival/return blocks. */
+.field-hint{font-size:.7rem;color:var(--muted);line-height:1.45}
+.fixed-time-block{background:#f1f7f5;border:1px dashed #a9c8bd;cursor:default}
+.fixed-time-block .fixed-time-label{font-size:.64rem;font-weight:700;color:#47796d;background:#e3f0eb;border-radius:999px;padding:4px 8px}
+.fixed-time-block[draggable="false"]{user-select:text}
