@@ -58,7 +58,7 @@ function validRequest(input) {
 // ordinary sightseeing. Excludes international/intercity travel, visas and flights.
 // These are planning averages, not live quotes; review periodically.
 const DESTINATION_DAILY_COSTS_INR = {
-  "kerala": 4200, "jaipur": 3900, "mysuru": 3300, "mysore": 3300,
+  "kerala": 4200, "kochi": 4200, "thiruvananthapuram": 4200, "alappuzha": 4000, "kozhikode": 3800, "thrissur": 3600, "ooty": 4800, "gurugram": 4800, "mysuru": 3300, "mysore": 3300,
   "varanasi": 3500, "goa": 5200, "udaipur": 4400, "rishikesh": 3600,
   "darjeeling": 3900, "puducherry": 4000, "pondicherry": 4000,
   "bengaluru": 4300, "mumbai": 5800, "delhi": 4800, "agra": 3700,
@@ -77,9 +77,10 @@ const DESTINATION_DAILY_COSTS_INR = {
 const PLACE_ALIASES = {
   "bangalore":"bengaluru","bombay":"mumbai","madras":"chennai","calcutta":"kolkata",
   "mysore":"mysuru","pondicherry":"puducherry","cochin":"kochi","trivandrum":"thiruvananthapuram",
-  "banaras":"varanasi","benares":"varanasi","ooty":"udhagamandalam","gurgaon":"gurugram",
-  "calicut":"kozhikode","alleppey":"alappuzha","trichur":"thrissur","new york":"new york city",
-  "agatti":"agatti island"
+  "banaras":"varanasi","benares":"varanasi","kashi":"varanasi","ooty":"ooty","udhagamandalam":"ooty",
+  "gurgaon":"gurugram","calicut":"kozhikode","alleppey":"alappuzha","trichur":"thrissur",
+  "new delhi":"delhi","dilli":"delhi","new york":"new york city","nyc":"new york city",
+  "kl":"kuala lumpur","hk":"hong kong","agatti":"agatti island"
 };
 function canonicalPlaceKey(name) {
   const key=String(name||"").trim().toLowerCase().replace(/\\s+/g," ");
@@ -114,6 +115,12 @@ const DESTINATION_FLIGHT_BANDS = {
 const DESTINATION_AIRPORT_ACCESS = {
   goa:{mode:"flight",code:"GOI",name:"Manohar International Airport / Goa International Airport",city:"Goa"},
   kerala:{mode:"flight",code:"COK",name:"Cochin International Airport",city:"Kochi"},
+  kochi:{mode:"flight",code:"COK",name:"Cochin International Airport",city:"Kochi"},
+  thiruvananthapuram:{mode:"flight",code:"TRV",name:"Thiruvananthapuram International Airport",city:"Thiruvananthapuram"},
+  kozhikode:{mode:"flight",code:"CCJ",name:"Calicut International Airport",city:"Kozhikode"},
+  alappuzha:{mode:"surface",code:"COK",name:"Cochin International Airport",city:"Kochi",note:"Continue to Alappuzha by road or rail."},
+  gurugram:{mode:"surface",code:"DEL",name:"Indira Gandhi International Airport",city:"Delhi",note:"Continue to Gurugram by road or metro."},
+  ooty:{mode:"surface",code:"CJB",name:"Coimbatore International Airport",city:"Coimbatore",note:"Continue to Ooty by road."},
   pondicherry:{mode:"surface",code:"MAA",name:"Chennai International Airport",city:"Chennai",note:"Continue to Puducherry by road or rail; verify the best connection."},
   "agatti island":{mode:"flight",code:"AGX",name:"Agatti Airport",city:"Agatti",note:"Limited island air service; verify schedules and permits."},
   jaipur:{mode:"flight",code:"JAI",name:"Jaipur International Airport",city:"Jaipur"},
