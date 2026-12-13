@@ -475,6 +475,7 @@ function generateItinerary(input) {
     if(index===dayCount-1&&!departure){
       activities.push({id:randomUUID(),name:"Pack, check out & head back",note:"Keep the afternoon free after lunch from 2 PM for packing, checkout and your return journey.",category:"Free time",time:"14:00",durationMinutes:240,cost:0,costKnown:false,day:index,fixedBlock:true});
     }
+    activities.sort((a,b)=>String(a.time||"").localeCompare(String(b.time||"")));
     day.activities=activities;
     day.plannedMinutes=dayWork[index]+transfers.reduce((sum,a)=>sum+a.durationMinutes,0);
     day.bufferMinutes=Math.max(0,activities.filter(a=>a.category!=="Transport").length-1)*30;
