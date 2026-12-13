@@ -1251,3 +1251,21 @@
 .fixed-time-block{background:#f1f7f5;border:1px dashed #a9c8bd;cursor:default}
 .fixed-time-block .fixed-time-label{font-size:.64rem;font-weight:700;color:#47796d;background:#e3f0eb;border-radius:999px;padding:4px 8px}
 .fixed-time-block[draggable="false"]{user-select:text}
+
+/* City-aware transport recommendations */
+.transport-suggestions{margin:0 0 16px;padding:18px}
+.transport-suggestions-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.transport-suggestions-heading h3{font:800 1.05rem var(--font-head);margin:0}
+.transport-suggestions-heading p:not(.eyebrow){font-size:.68rem;line-height:1.5;color:var(--muted);margin:5px 0 0}
+.transport-city-label{flex:0 0 auto;padding:6px 9px;border:1px solid #dceae4;border-radius:99px;background:#f5faf8;color:#28666a;font-size:.63rem;font-weight:800}
+.transport-tier-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.transport-tier-card{min-width:0;padding:12px;border:1px solid #e1ebe6;border-radius:10px;background:#fff}
+.transport-tier-card.is-selected{border-color:#69aaa0;background:#f3faf7;box-shadow:inset 0 0 0 1px #b7dcd2}
+.transport-tier-card-top{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.transport-tier-card-top strong{font:800 .82rem var(--font-head);color:var(--ink)}
+.transport-tier-selected{font-size:.55rem;font-weight:800;color:#377b70}
+.transport-tier-card>p{font-size:.62rem;line-height:1.45;color:var(--muted);margin:6px 0 8px}
+.transport-tier-card ul{display:grid;gap:6px;margin:0;padding-left:17px}
+.transport-tier-card li{font-size:.65rem;line-height:1.45;color:#405b5b}
+.transport-suggestions-note{font-size:.59rem;line-height:1.5;color:#84948f;margin:10px 0 0}
+@media(max-width:700px){.transport-tier-grid{grid-template-columns:1fr}.transport-suggestions-heading{flex-direction:column}.transport-city-label{white-space:normal}}
