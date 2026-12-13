@@ -1913,7 +1913,7 @@
     const duration=Number(activity.durationMinutes)||dayTools.defaultFor(activity.category);
     const warnings=[];
     if(total+duration>480)warnings.push("This day would have more than 8 hours of planned activities.");
-    if((dayIndex===0||dayIndex===state.trip.days.length-1)&&total+duration>240)warnings.push(dayIndex===0?"Day 1 sightseeing should fit between 2 PM and 6 PM; keep the morning free for arrival and relaxation.":"The last day should finish sightseeing before 2 PM so the afternoon stays free for lunch, packing, checkout and return travel.");
+    if((dayIndex===0||dayIndex===state.trip.days.length-1)&&total+duration+(existing.length?30:0)>210)warnings.push(dayIndex===0?"Day 1 sightseeing should fit between 2 PM and 6 PM; keep the morning free for arrival and relaxation.":"The last day should finish sightseeing before 2 PM so the afternoon stays free for lunch, packing, checkout and return travel.");
     const hasCoords=activity.lat!==null&&activity.lat!==undefined&&activity.lon!==null&&activity.lon!==undefined&&Number.isFinite(Number(activity.lat))&&Number.isFinite(Number(activity.lon));
     const located=existing.filter(item=>item.lat!==null&&item.lat!==undefined&&item.lon!==null&&item.lon!==undefined&&Number.isFinite(Number(item.lat))&&Number.isFinite(Number(item.lon)));
     if(hasCoords&&located.length){
@@ -2064,7 +2064,7 @@
     const totalActivityBudget=remainingBudget;
     const canonicalOrigin=normalisePlaceInput(trip.origin),canonicalDestination=normalisePlaceInput(trip.destination);
     const travelDay=Boolean(canonicalOrigin&&canonicalOrigin.trim().toLowerCase()!==canonicalDestination.trim().toLowerCase());
-    const dayCapacity=index=>count===1?0:(index===0||index===count-1?240:pace.maxMinutes);
+    const dayCapacity=index=>count===1?0:(index===0||index===count-1?210:pace.maxMinutes);
     let added=true;
     while(added){
       added=false;
@@ -2149,7 +2149,7 @@
     const gateway=gatewayDirectory[destinationKey];
     const transferMinutes=gateway?(gateway.minutes||90):0;
     const makeTransfer=(name,note,time,minutes,dayIndex)=>({
-      id:uid(),name,note,category:"Transport",time,cost:0,costKnown:false,
+      id:uid(),name,note,category:"Transport",time,cost:0,costKnown:false,fixedBlock:true,
       durationMinutes:minutes,location:gateway.name,day:dayIndex
     });
     if(travelDay&&gateway){
@@ -2573,7 +2573,7 @@
         budgetFit.textContent="No curated, costed activities are available for this destination yet. Try another destination or add activities manually.";
       }else if(plannedPerPerson<budgetMinPerPerson){
         budgetFit.classList.add("is-good");
-        budgetFit.textContent="This itinerary fits below your maximum. It is also below your minimum target, so you can add optional experiences—or enjoy the savings.";
+        budgetFit.textContent="Your planned activity costs are comfortably within the selected allowance. Add optional experiences or enjoy the savings.";
       }else{
         budgetFit.classList.add("is-good");
         budgetFit.textContent="Good fit: planned activities are within your "+budgetTierLabel+" trip allowance.";
