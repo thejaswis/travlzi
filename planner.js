@@ -1552,14 +1552,15 @@
   Object.assign(destinations, window.TRAVLZI_CURATED_DESTINATIONS || {});
   const discoveredDestinations = Object.create(null);
   const PLACE_ALIASES = {"bangalore":"Bengaluru","bengaluru":"Bengaluru","bombay":"Mumbai","mumbai":"Mumbai","madras":"Chennai","chennai":"Chennai","calcutta":"Kolkata","kolkata":"Kolkata","mysore":"Mysuru","mysuru":"Mysuru","pondicherry":"Puducherry","puducherry":"Puducherry","cochin":"Kochi","kochi":"Kochi","trivandrum":"Thiruvananthapuram","thiruvananthapuram":"Thiruvananthapuram","banaras":"Varanasi","benares":"Varanasi","kashi":"Varanasi","varanasi":"Varanasi","ooty":"Ooty","udhagamandalam":"Ooty","gurgaon":"Gurugram","gurugram":"Gurugram","calicut":"Kozhikode","kozhikode":"Kozhikode","alleppey":"Alappuzha","alappuzha":"Alappuzha","trichur":"Thrissur","thrissur":"Thrissur","new delhi":"Delhi","dilli":"Delhi","new york":"New York City","new york city":"New York City","nyc":"New York City","kl":"Kuala Lumpur","hk":"Hong Kong","agatti":"Agatti Island"};
-  const normalisePlaceInput = value => {const raw=String(value||"").trim().replace(/\\s+/g," ");return PLACE_ALIASES[raw.toLowerCase()]||raw;};
+  const normalisePlaceInput = value => {const raw=String(value||"").trim().replace(/\s+/g," ");return PLACE_ALIASES[raw.toLowerCase()]||raw;};
   function refreshPlaceSuggestions(inputId,listId){
     const input=$(inputId),list=$(listId);if(!input||!list)return;
     const query=input.value.trim().toLowerCase();list.replaceChildren();if(query.length<2)return;
     const names=Array.from(new Set(Object.values(destinations).map(item=>item.name).filter(Boolean)));
-    const matches=names.filter(name=>name.toLowerCase().includes(query)||Object.entries(PLACE_ALIASES).some(([alias,canonical])=>canonical.toLowerCase()===name.toLowerCase()&&alias.includes(query)));
-    const canonical=PLACE_ALIASES[query];if(canonical&&!matches.some(name=>name.toLowerCase()===canonical.toLowerCase()))matches.unshift(canonical);
-    matches.sort((a,b)=>(a.toLowerCase().startsWith(query)?0:1)-(b.toLowerCase().startsWith(query)?0:1)||a.localeCompare(b)).slice(0,6).forEach(name=>{const option=document.createElement("option");option.value=name;list.append(option);});
+    const matches=names.filter(name=>name.toLowerCase().includes(query));
+    const aliasMatches=Object.entries(PLACE_ALIASES).filter(([alias,canonical])=>alias.includes(query)&&names.some(name=>name.toLowerCase()===canonical.toLowerCase()));
+    const options=[...matches.map(name=>({value:name,label:""})),...aliasMatches.map(([alias,canonical])=>({value:alias,label:canonical+" · alternate name"}))];
+    const seen=new Set();options.sort((a,b)=>(a.value.toLowerCase().startsWith(query)?0:1)-(b.value.toLowerCase().startsWith(query)?0:1)||a.label.localeCompare(b.label)||a.value.localeCompare(b.value)).filter(option=>{const key=option.value.toLowerCase();if(seen.has(key))return false;seen.add(key);return true;}).slice(0,8).forEach(item=>{const option=document.createElement("option");option.value=item.value;if(item.label)option.label=item.label;list.append(option);});
   }
   function bindPlaceAutocomplete(inputId,listId){
     const input=$(inputId);if(!input)return;
