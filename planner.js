@@ -1920,8 +1920,10 @@
   }
   function rescheduleDay(dayIndex){
     const day=state.trip.days[dayIndex];if(!day)return;
-    let clock=9*60,previous=null;
+    const lastIndex=state.trip.days.length-1;
+    let clock=dayIndex===0?14*60:9*60,previous=null;
     day.activities.forEach(activity=>{
+      if(activity.fixedBlock)return;
       if(activity.category==="Transport"){
         if(/^arrival:/i.test(activity.name||"")){activity.time=activity.time||"08:00";clock=Math.max(clock,8*60+(Number(activity.durationMinutes)||0));}
         else if(/^departure:/i.test(activity.name||"")){activity.time=activity.time||"15:30";}
@@ -1938,8 +1940,8 @@
     });
     const departure=day.activities.find(activity=>/^departure:/i.test(activity.name||""));
     if(departure){
-      const latest=day.activities.filter(activity=>activity.category!=="Transport").reduce((sum,a)=>Math.max(sum,(Number(a.time.slice(0,2))*60+Number(a.time.slice(3,5))+(Number(a.durationMinutes)||0))),9*60);
-      const depart=Math.max(15*60+30,latest+25);
+      const latest=day.activities.filter(activity=>activity.category!=="Transport"&&!activity.fixedBlock).reduce((sum,a)=>Math.max(sum,(Number(a.time.slice(0,2))*60+Number(a.time.slice(3,5))+(Number(a.durationMinutes)||0))),9*60);
+      const depart=14*60;
       departure.time=String(Math.floor(depart/60)).padStart(2,"0")+":"+String(depart%60).padStart(2,"0");
     }
     day.plannedMinutes=dayTools.total(day);
@@ -2051,8 +2053,9 @@
     }
     const usedPlaces=new Set(),dayMinutes=Array(count).fill(0),daySpend=Array(count).fill(0);
     const totalActivityBudget=remainingBudget;
-    const travelDay=Boolean(trip.origin&&String(trip.origin).trim().toLowerCase()!==String(trip.destination).trim().toLowerCase());
-    const dayCapacity=index=>travelDay&&(index===0||index===count-1)?Math.max(300,Math.min(360,pace.maxMinutes-90)):pace.maxMinutes;
+    const canonicalOrigin=normalisePlaceInput(trip.origin),canonicalDestination=normalisePlaceInput(trip.destination);
+    const travelDay=Boolean(canonicalOrigin&&canonicalOrigin.trim().toLowerCase()!==canonicalDestination.trim().toLowerCase());
+    const dayCapacity=index=>count===1?0:(index===0||index===count-1?240:pace.maxMinutes);
     let added=true;
     while(added){
       added=false;
@@ -2133,7 +2136,7 @@
       interlaken:{code:"ZRH",name:"Zurich airport",mode:"surface",minutes:150},
       inverness:{code:"INV",name:"Inverness airport",mode:"flight"}
     };
-    const destinationKey=String(trip.destination||"").trim().toLowerCase().replace(/\s+/g," ");
+    const destinationKey=normalisePlaceInput(trip.destination).trim().toLowerCase().replace(/\s+/g," ");
     const gateway=gatewayDirectory[destinationKey];
     const transferMinutes=gateway?(gateway.minutes||90):0;
     const makeTransfer=(name,note,time,minutes,dayIndex)=>({
@@ -2144,15 +2147,15 @@
       const transferNote=gateway.mode==="surface"
         ?"Gateway transfer allowance only (about "+Math.round(transferMinutes/60)+"h). Verify the actual road/rail connection and current conditions."
         :"Airport transfer allowance only (about 90 min). Verify your terminal, accommodation route and traffic.";
-      days[0].activities.unshift(makeTransfer("Arrival: "+gateway.name+" → "+trip.destination,transferNote,"08:00",transferMinutes,0));
+      days[0].activities.unshift(makeTransfer("Arrival: "+gateway.name+" → "+trip.destination,transferNote,"09:00",transferMinutes,0));
       const lastIndex=days.length-1;
-      days[lastIndex].activities.push(makeTransfer("Departure: "+trip.destination+" → "+gateway.name,transferNote,"15:30",transferMinutes,lastIndex));
+      days[lastIndex].activities.push(makeTransfer("Pack, check out & return: "+trip.destination+" → "+gateway.name,transferNote,"14:00",transferMinutes,lastIndex));
     }
     days.forEach((day,index)=>{
       const arrival=day.activities.find(a=>String(a.name).startsWith("Arrival:"));
       const departure=day.activities.find(a=>String(a.name).startsWith("Departure:"));
-      const sightseeing=day.activities.filter(a=>a.category!=="Transport");
-      let clock=travelDay&&index===0?Math.max(9*60,8*60+transferMinutes+20):9*60;
+      const sightseeing=day.activities.filter(a=>a.category!=="Transport"&&!a.fixedBlock);
+      let clock=index===0?14*60:9*60;
       let previous=null;
       sightseeing.forEach(activity=>{
         if(previous){
@@ -2164,11 +2167,20 @@
         activity.time=String(Math.floor(clock/60)).padStart(2,"0")+":"+String(clock%60).padStart(2,"0");
         activity.day=index;clock+=activity.durationMinutes;previous=activity;
       });
-      if(departure)departure.time=String(Math.floor(Math.max(15*60+30,clock+20)/60)).padStart(2,"0")+":"+String(Math.max(15*60+30,clock+20)%60).padStart(2,"0");
+      if(departure)departure.time="14:00";
+      if(index===0){
+        const relaxStart=arrival?Math.min(13*60,9*60+transferMinutes):9*60;
+        day.activities.push({id:uid(),name:"Hotel check-in & relax",note:"Keep the first half of Day 1 free to reach your stay, settle in and relax. Sightseeing begins after 2 PM.",category:"Free time",time:String(Math.floor(relaxStart/60)).padStart(2,"0")+":"+String(relaxStart%60).padStart(2,"0"),durationMinutes:Math.max(60,14*60-relaxStart),cost:0,costKnown:false,day:index,fixedBlock:true});
+      }
+      if(index===count-1){
+        if(!departure)day.activities.push({id:uid(),name:"Pack, check out & head back",note:"Keep the afternoon free after lunch from 2 PM for packing, checkout and your return journey.",category:"Free time",time:"14:00",durationMinutes:240,cost:0,costKnown:false,day:index,fixedBlock:true});
+      }
       const localBuffer=Math.max(0,sightseeing.length-1)*30;
       day.plannedMinutes=dayMinutes[index]+localBuffer+(arrival?arrival.durationMinutes:0)+(departure?departure.durationMinutes:0);
-      day.planningNote=(travelDay&&(index===0||index===count-1)?"Arrival/departure day":"Full sightseeing day")
-        +" · "+sightseeing.length+" planned places · "+(dayMinutes[index]/60).toFixed(1)+"h activity time + local travel allowance. Lunch and afternoon slots are scheduled.";
+      day.planningNote=index===0&&count===1?"One-day trip: arrival and relaxation in the morning; return journey after 2 PM."
+        :index===0?"Day 1 · Arrival, hotel check-in and relaxation until 2 PM; sightseeing only in the afternoon."
+        :index===count-1?"Last day · Morning activities only; lunch, packing, checkout and return journey from 2 PM."
+        :"Full sightseeing day · Morning and afternoon activities with a lunch break.";
     });
     return days;
   }
@@ -2866,7 +2878,7 @@
     }));
     if(!candidates.length)throw new Error("No mapped place catalogue is available");
     const payload={
-      destination:trip.destination,origin:trip.origin||"",
+      destination:normalisePlaceInput(trip.destination),origin:normalisePlaceInput(trip.origin)||"",
       startDate:trip.startDate,endDate:trip.endDate,
       travellers:Math.max(1,Number(trip.travellers)||1),
       travelParty:trip.travelParty||"mixed",
@@ -2938,7 +2950,7 @@
       state.trip.days=buildDays(state.trip);
       engineNote="Using Travlzi's local planner; server-side scheduling will activate after the backend update is deployed.";
     }
-    state.trip.ideas=[];
+    state.trip.ideas=Array.isArray(planned?.recommendations)?planned.recommendations.map(item=>({...item,id:item.id||uid(),day:-1})):state.trip.ideas||[];
     state.customCenter=null;
     render();
     save(true);
