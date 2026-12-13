@@ -47,6 +47,7 @@ function validRequest(input) {
   if (input.interests !== undefined && (typeof input.interests !== "string" || input.interests.length > 500)) return false;
   if (input.candidatePlaces !== undefined && (!Array.isArray(input.candidatePlaces) || input.candidatePlaces.length > 40)) return false;
   if (input.roomSharing !== undefined && (!Number.isInteger(input.roomSharing) || input.roomSharing < 1 || input.roomSharing > 4)) return false;
+  if (input.budgetTier !== undefined && !["economy","premium","luxury"].includes(input.budgetTier)) return false;
   if (!Number.isFinite(input.budgetPerPerson) || input.budgetPerPerson < 0 || input.budgetPerPerson > 100000000) return false;
   if (input.budgetMinPerPerson !== undefined && (!Number.isFinite(input.budgetMinPerPerson) || input.budgetMinPerPerson < 0 || input.budgetMinPerPerson > input.budgetPerPerson)) return false;
   const days = (Date.parse(input.endDate + "T00:00:00Z") - Date.parse(input.startDate + "T00:00:00Z")) / 86400000;
@@ -57,7 +58,7 @@ function validRequest(input) {
 // ordinary sightseeing. Excludes international/intercity travel, visas and flights.
 // These are planning averages, not live quotes; review periodically.
 const DESTINATION_DAILY_COSTS_INR = {
-  "kerala": 4200, "jaipur": 3900, "mysuru": 3300, "mysore": 3300,
+  "kerala": 4200, "kochi": 4200, "thiruvananthapuram": 4200, "alappuzha": 4000, "kozhikode": 3800, "thrissur": 3600, "ooty": 4800, "gurugram": 4800, "mysuru": 3300, "mysore": 3300,
   "varanasi": 3500, "goa": 5200, "udaipur": 4400, "rishikesh": 3600,
   "darjeeling": 3900, "puducherry": 4000, "pondicherry": 4000,
   "bengaluru": 4300, "mumbai": 5800, "delhi": 4800, "agra": 3700,
@@ -73,11 +74,22 @@ const DESTINATION_DAILY_COSTS_INR = {
   "seoul": 13500, "hong kong": 16000, "san francisco": 24500,
   "los angeles": 21500, "sydney": 19500
 };
+const PLACE_ALIASES = {
+  "bangalore":"bengaluru","bombay":"mumbai","madras":"chennai","calcutta":"kolkata",
+  "mysore":"mysuru","pondicherry":"puducherry","cochin":"kochi","trivandrum":"thiruvananthapuram",
+  "banaras":"varanasi","benares":"varanasi","kashi":"varanasi","ooty":"ooty","udhagamandalam":"ooty",
+  "gurgaon":"gurugram","calicut":"kozhikode","alleppey":"alappuzha","trichur":"thrissur",
+  "new delhi":"delhi","dilli":"delhi","new york":"new york city","nyc":"new york city",
+  "kl":"kuala lumpur","hk":"hong kong","agatti":"agatti island"
+};
+function canonicalPlaceKey(name) {
+  const key=String(name||"").trim().toLowerCase().replace(/\\s+/g," ");
+  return PLACE_ALIASES[key]||key;
+}
 function destinationCostFor(name) {
-  const key = String(name || "").trim().toLowerCase().replace(/\s+/g, " ");
+  const key = canonicalPlaceKey(name);
   if (DESTINATION_DAILY_COSTS_INR[key]) return DESTINATION_DAILY_COSTS_INR[key];
-  // Accept a few common city/country variants while keeping unknown destinations explicit.
-  const aliases = { "mysuru, india": "mysuru", "mysore, india": "mysore", "agatti": "agatti island", "new york, usa": "new york city" };
+  const aliases = { "mysuru, india": "mysuru", "mysore, india": "mysuru", "agatti": "agatti island", "new york, usa": "new york city" };
   return DESTINATION_DAILY_COSTS_INR[aliases[key]] || null;
 }
 const DESTINATION_FLIGHT_RANGES_INR = {
@@ -103,6 +115,12 @@ const DESTINATION_FLIGHT_BANDS = {
 const DESTINATION_AIRPORT_ACCESS = {
   goa:{mode:"flight",code:"GOI",name:"Manohar International Airport / Goa International Airport",city:"Goa"},
   kerala:{mode:"flight",code:"COK",name:"Cochin International Airport",city:"Kochi"},
+  kochi:{mode:"flight",code:"COK",name:"Cochin International Airport",city:"Kochi"},
+  thiruvananthapuram:{mode:"flight",code:"TRV",name:"Thiruvananthapuram International Airport",city:"Thiruvananthapuram"},
+  kozhikode:{mode:"flight",code:"CCJ",name:"Calicut International Airport",city:"Kozhikode"},
+  alappuzha:{mode:"surface",code:"COK",name:"Cochin International Airport",city:"Kochi",note:"Continue to Alappuzha by road or rail."},
+  gurugram:{mode:"surface",code:"DEL",name:"Indira Gandhi International Airport",city:"Delhi",note:"Continue to Gurugram by road or metro."},
+  ooty:{mode:"surface",code:"CJB",name:"Coimbatore International Airport",city:"Coimbatore",note:"Continue to Ooty by road."},
   pondicherry:{mode:"surface",code:"MAA",name:"Chennai International Airport",city:"Chennai",note:"Continue to Puducherry by road or rail; verify the best connection."},
   "agatti island":{mode:"flight",code:"AGX",name:"Agatti Airport",city:"Agatti",note:"Limited island air service; verify schedules and permits."},
   jaipur:{mode:"flight",code:"JAI",name:"Jaipur International Airport",city:"Jaipur"},
@@ -153,7 +171,7 @@ const DESTINATION_AIRPORT_ACCESS = {
   inverness:{mode:"flight",code:"INV",name:"Inverness Airport",city:"Inverness"}
 };
 function airportAccessFor(destination) {
-  const key=String(destination||"").trim().toLowerCase().replace(/\s+/g," ");
+  const key=canonicalPlaceKey(destination);
   const aliases={"puducherry":"pondicherry","mysore":"mysuru","new york":"new york city","agatti":"agatti island"};
   return DESTINATION_AIRPORT_ACCESS[aliases[key]||key]||null;
 }
@@ -169,14 +187,14 @@ function estimateBudget(input) {
   const rooms = Math.ceil(travellers / roomSharing);
   const perPersonBudget = input.budgetPerPerson;
   const styleFactor = ({ budget: 0.78, relaxed: 1.12, adventure: 1.08, culture: 1, family: 1.15, balanced: 1 })[input.style] || 1;
-  const normalizedKey = String(input.destination || "").trim().toLowerCase().replace(/\s+/g, " ");
-  const key = ({ "agatti": "agatti island", "new york, usa": "new york city", "mysore, india": "mysore", "mysuru, india": "mysuru" })[normalizedKey] || normalizedKey;
+  const normalizedKey = canonicalPlaceKey(input.destination);
+  const key = ({ "agatti": "agatti island", "new york, usa": "new york city", "mysore, india": "mysuru", "mysuru, india": "mysuru" })[normalizedKey] || normalizedKey;
   const baseDaily = destinationCostFor(input.destination);
   const flightBand = DESTINATION_FLIGHT_BANDS[key] || (EUROPE_DESTINATIONS.has(key) ? "europe" : "domestic");
   const flightRange = DESTINATION_FLIGHT_RANGES_INR[flightBand];
   if (baseDaily === null) {
     return {
-      currency: "INR", travellers, days, nights, budgetPerPerson: Math.round(perPersonBudget),
+      currency: "INR", travellers, days, nights, budgetTier: input.budgetTier||"economy", budgetPerPerson: Math.round(perPersonBudget),
       groupBudget: Math.round(perPersonBudget * travellers),
       destinationEstimate: null, tripEstimate: null,
       pricingType: "planning-estimate",
@@ -217,7 +235,7 @@ function estimateBudget(input) {
   const groupRange = range => ({ min: range.min * travellers, max: range.max * travellers });
   return {
     currency: "INR", travellers, days, nights,
-    budgetPerPerson: Math.round(perPersonBudget), groupBudget: Math.round(perPersonBudget * travellers),
+    budgetTier: input.budgetTier||"economy", budgetPerPerson: Math.round(perPersonBudget), groupBudget: Math.round(perPersonBudget * travellers),
     dailyAllowancePerPerson: Math.round(perPersonBudget / days),
     destinationEstimate: {
       destination: input.destination,
@@ -324,7 +342,7 @@ function generateItinerary(input) {
     party === "parents" || party === "multigen" ? {maxStops:4, minutes:390} :
     party === "couple" ? {maxStops:4, minutes:450} :
     {maxStops:4, minutes:480};
-  const travelDay = Boolean(input.origin && input.origin.trim().toLowerCase() !== input.destination.trim().toLowerCase());
+  const travelDay = Boolean(input.origin && canonicalPlaceKey(input.origin) !== canonicalPlaceKey(input.destination));
   const access = airportAccessFor(input.destination);
   const transferMinutes = access ? (access.mode === "surface" ? 180 : 90) : 0;
   const days = Array.from({length:dayCount}, (_,i) => ({
@@ -357,13 +375,7 @@ function generateItinerary(input) {
   const duration = p => p.category==="Food" ? 60 : p.category==="Nature" ? 90 : p.category==="Culture" ? 90 : 75;
   const ranked = places.map(p=>({...p,_score:score(p),_duration:duration(p)}))
     .sort((a,b)=>b._score-a._score || Number(a.cost||0)-Number(b.cost||0) || a.name.localeCompare(b.name));
-  const dayCapacity = i => {
-    if (!travelDay) return pace.minutes;
-    if (dayCount===1) return Math.max(210,pace.minutes-Math.min(transferMinutes,120));
-    if (i===0) return Math.max(300,Math.min(360,pace.minutes-90));
-    if (i===dayCount-1) return Math.max(300,Math.min(330,pace.minutes-90));
-    return pace.minutes;
-  };
+  const dayCapacity = i => dayCount===1 ? 0 : (i===0 || i===dayCount-1 ? 210 : pace.minutes);
   const assigned = new Set();
   const dayWork = Array(dayCount).fill(0);
   const daySpend = Array(dayCount).fill(0);
@@ -419,7 +431,7 @@ function generateItinerary(input) {
   }
   const formatClock = m => String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
   const makeTransfer = (name,note,time,minutes) => ({
-    id:randomUUID(),name,note,category:"Transport",time,durationMinutes:minutes,cost:0,costKnown:false,
+    id:randomUUID(),name,note,category:"Transport",time,durationMinutes:minutes,cost:0,costKnown:false,fixedBlock:true,
     location:access ? access.city : input.destination,day:0
   });
   if (travelDay && access) {
@@ -428,10 +440,10 @@ function generateItinerary(input) {
       ? "This gateway is outside the destination; allow an indicative "+Math.round(transferMinutes/60)+"h onward road/rail transfer. Confirm the actual service and route."
       : "Allow an indicative 90 minutes for airport exit and the local transfer. Confirm your accommodation route and traffic conditions.";
     days[0].activities.unshift(makeTransfer("Arrival: "+gateway+" → "+input.destination,
-      "Airport-to-destination transfer. "+noteSuffix,"08:00",transferMinutes));
+      "Airport-to-destination transfer. "+noteSuffix,"09:00",transferMinutes));
     const last=days[dayCount-1];
-    last.activities.push({...makeTransfer("Departure: "+input.destination+" → "+gateway,
-      "Return transfer to the departure gateway. "+noteSuffix,"15:30",transferMinutes),day:dayCount-1});
+    last.activities.push({...makeTransfer("Pack, check out & return: "+input.destination+" → "+gateway,
+      "Keep the afternoon free after lunch from 2 PM for packing, checkout and the return transfer. "+noteSuffix,"14:00",transferMinutes),day:dayCount-1});
   }
   days.forEach((day,index)=>{
     // Order each day's mapped stops by nearest-neighbour distance.
@@ -448,10 +460,10 @@ function generateItinerary(input) {
       }
     }
     const arrival=transfers.find(a=>a.name.startsWith("Arrival:"));
-    const departure=transfers.find(a=>a.name.startsWith("Departure:"));
+    const departure=transfers.find(a=>a.name.startsWith("Pack, check out & return:"));
     const activities=[];
     if(arrival)activities.push(arrival);
-    let clock=travelDay&&index===0?Math.max(10*60,8*60+transferMinutes):9*60;
+    let clock=index===0?14*60:9*60;
     let previous=null;
     ordered.forEach((p,j)=>{
       if(previous)clock+=km(previous,p)>18?45:25;
@@ -462,13 +474,23 @@ function generateItinerary(input) {
       p.note=p.note+" Check current opening hours, entry conditions and prices before visiting.";
       activities.push(p);clock+=p.durationMinutes;previous=p;
     });
-    if(departure)activities.push({...departure,time:formatClock(Math.max(15*60+30,clock+20)),day:index});
+    if(departure)activities.push({...departure,time:"14:00",day:index});
+    if(index===0){
+      const relaxStart=arrival?Math.min(13*60,9*60+transferMinutes):9*60;
+      activities.push({id:randomUUID(),name:"Hotel check-in & relax",note:"Keep the first half of Day 1 free to reach your stay, settle in and relax. Sightseeing begins after 2 PM.",category:"Free time",time:formatClock(relaxStart),durationMinutes:Math.max(60,14*60-relaxStart),cost:0,costKnown:false,day:index,fixedBlock:true});
+    }
+    if(index===dayCount-1&&!departure){
+      activities.push({id:randomUUID(),name:"Pack, check out & head back",note:"Keep the afternoon free after lunch from 2 PM for packing, checkout and your return journey.",category:"Free time",time:"14:00",durationMinutes:240,cost:0,costKnown:false,day:index,fixedBlock:true});
+    }
+    activities.sort((a,b)=>String(a.time||"").localeCompare(String(b.time||"")));
     day.activities=activities;
     day.plannedMinutes=dayWork[index]+transfers.reduce((sum,a)=>sum+a.durationMinutes,0);
     day.bufferMinutes=Math.max(0,activities.filter(a=>a.category!=="Transport").length-1)*30;
     const count=activities.filter(a=>a.category!=="Transport").length;
-    const dayLabel=travelDay&&(index===0||index===dayCount-1)?"Arrival/departure day":"Full sightseeing day";
-    day.planningNote=dayLabel+" · "+count+" planned places · "+(day.plannedMinutes/60).toFixed(1)+"h planned activity/transfer time. Lunch and afternoon breaks are built into the timeline.";
+    day.planningNote=index===0&&dayCount===1?"One-day trip: arrival and relaxation in the morning; return journey after 2 PM."
+      :index===0?"Day 1 · Arrival, hotel check-in and relaxation until 2 PM; sightseeing only in the afternoon."
+      :index===dayCount-1?"Last day · Morning activities only; lunch, packing, checkout and return journey from 2 PM."
+      :"Full sightseeing day · Morning and afternoon activities with a lunch break.";
   });
   const routeNotes=[];
   if(travelDay && access) routeNotes.push("Airport/gateway transfers are planning allowances, not live traffic or flight-arrival estimates. Confirm your airport, terminal, route and transport before travel.");
@@ -480,7 +502,7 @@ function generateItinerary(input) {
     recommendations:unused,
     routeNotes,
     travelAccess:access?{...access,transferMinutes,estimateOnly:true}:{mode:"unverified",note:"No curated airport gateway is available; verify arrival options."},
-    planning:{engine:"deterministic",dayCount,travelDay,placeCount:places.length,scheduledCount:assigned.size,unscheduledCount:unused.length,afternoonSlots:"enabled"},
+    planning:{engine:"deterministic",dayCount,travelDay,placeCount:places.length,scheduledCount:assigned.size,unscheduledCount:unused.length,dayOneSightseeingAfter:"14:00",lastDayFreeAfter:"14:00",afternoonSlots:"enabled"},
     budgetNotes:"Activity costs are indicative where known. Unknown place costs are not guessed; verify current prices before visiting.",
     budget:estimateBudget(input),
     generation:{provider:"Travlzi",model:"deterministic-planner-v2",type:"Rule-based itinerary scheduling; no AI service required"}
