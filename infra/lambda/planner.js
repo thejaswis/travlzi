@@ -368,7 +368,7 @@ function generateItinerary(input) {
   const duration = p => p.category==="Food" ? 60 : p.category==="Nature" ? 90 : p.category==="Culture" ? 90 : 75;
   const ranked = places.map(p=>({...p,_score:score(p),_duration:duration(p)}))
     .sort((a,b)=>b._score-a._score || Number(a.cost||0)-Number(b.cost||0) || a.name.localeCompare(b.name));
-  const dayCapacity = i => dayCount===1 ? 0 : (i===0 || i===dayCount-1 ? 240 : pace.minutes);
+  const dayCapacity = i => dayCount===1 ? 0 : (i===0 || i===dayCount-1 ? 210 : pace.minutes);
   const assigned = new Set();
   const dayWork = Array(dayCount).fill(0);
   const daySpend = Array(dayCount).fill(0);
@@ -424,7 +424,7 @@ function generateItinerary(input) {
   }
   const formatClock = m => String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
   const makeTransfer = (name,note,time,minutes) => ({
-    id:randomUUID(),name,note,category:"Transport",time,durationMinutes:minutes,cost:0,costKnown:false,
+    id:randomUUID(),name,note,category:"Transport",time,durationMinutes:minutes,cost:0,costKnown:false,fixedBlock:true,
     location:access ? access.city : input.destination,day:0
   });
   if (travelDay && access) {
