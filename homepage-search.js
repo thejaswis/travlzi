@@ -9,6 +9,23 @@
   const adultsInput = document.getElementById("home-adults");
   const travellersInput = document.getElementById("home-travellers");
   const agesInput = document.getElementById("home-child-ages-value");
+  const homePlaceAliases={"bangalore":"Bengaluru","bombay":"Mumbai","madras":"Chennai","calcutta":"Kolkata","mysore":"Mysuru","pondicherry":"Puducherry","cochin":"Kochi","trivandrum":"Thiruvananthapuram","banaras":"Varanasi","benares":"Varanasi","kashi":"Varanasi","ooty":"Ooty","udhagamandalam":"Ooty","gurgaon":"Gurugram","calicut":"Kozhikode","alleppey":"Alappuzha","trichur":"Thrissur","new delhi":"Delhi","dilli":"Delhi","new york":"New York City","nyc":"New York City","kl":"Kuala Lumpur","hk":"Hong Kong","agatti":"Agatti Island"};
+  const canonicalHomePlace=value=>{const raw=String(value||"").trim().replace(/\\s+/g," ");return homePlaceAliases[raw.toLowerCase()]||raw;};
+  function bindHomePlaceSuggestions(inputName,listId){
+    const input=form.querySelector('input[name="'+inputName+'"]'),list=document.getElementById(listId);if(!input||!list)return;
+    const names=Array.from(list.options).map(option=>option.value);list.replaceChildren();
+    const update=()=>{
+      const query=input.value.trim().toLowerCase();list.replaceChildren();if(query.length<2)return;
+      const matches=names.filter(name=>name.toLowerCase().includes(query)||Object.entries(homePlaceAliases).some(([alias,canonical])=>canonical.toLowerCase()===name.toLowerCase()&&alias.includes(query)));
+      const canonical=homePlaceAliases[query];if(canonical&&!matches.some(name=>name.toLowerCase()===canonical.toLowerCase()))matches.unshift(canonical);
+      matches.sort((a,b)=>(a.toLowerCase().startsWith(query)?0:1)-(b.toLowerCase().startsWith(query)?0:1)||a.localeCompare(b)).slice(0,6).forEach(name=>{const option=document.createElement("option");option.value=name;list.append(option);});
+    };
+    input.addEventListener("focus",update);input.addEventListener("input",update);
+    input.addEventListener("change",()=>{input.value=canonicalHomePlace(input.value);update();});
+    input.addEventListener("blur",()=>{input.value=canonicalHomePlace(input.value);});
+  }
+  bindHomePlaceSuggestions("origin","home-origin-options");
+  bindHomePlaceSuggestions("destination","home-destination-options");
   const today = new Date();
   const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   start.min = localToday; end.min = localToday;
@@ -42,6 +59,8 @@
   form.addEventListener("submit",event=>{
     if((start.value&&!end.value)||(!start.value&&end.value)){event.preventDefault();alert("Choose both trip dates, or leave both empty for now.");(start.value?end:start).focus();return;}
     if(start.value&&end.value&&end.value<start.value){event.preventDefault();alert("Your end date must be on or after your start date.");end.focus();return;}
+    const origin=form.querySelector('input[name="origin"]'),destination=form.querySelector('input[name="destination"]');
+    if(origin)origin.value=canonicalHomePlace(origin.value);if(destination)destination.value=canonicalHomePlace(destination.value);
     syncParty();
   });
   syncParty();
