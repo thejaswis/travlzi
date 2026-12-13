@@ -1741,9 +1741,11 @@
     const note=document.createElement("small");note.textContent=travellers+" traveller"+(travellers===1?"":"s")+" · average benchmark · "+(estimate.benchmarkDate||COST_BENCHMARK_DATE);
     heading.append(title,note);
     const rows=document.createElement("div");rows.className="itinerary-trip-cost-breakdown";
-    const line=(label,value,sub)=>{const item=document.createElement("div");item.className="itinerary-trip-cost-line";const name=document.createElement("span");name.textContent=label;const amount=document.createElement("strong");amount.textContent=money(value);item.append(name,amount);if(sub){const small=document.createElement("small");small.textContent=sub;item.append(small);}rows.append(item);};
+    const line=(label,value,sub,groupValue=value*travellers)=>{const item=document.createElement("div");item.className="itinerary-trip-cost-line";const name=document.createElement("span");name.textContent=label;const amount=document.createElement("strong");amount.textContent=money(value)+" per person";item.append(name,amount);if(sub){const small=document.createElement("small");small.textContent=sub;item.append(small);}const group=document.createElement("small");group.className="itinerary-trip-cost-group";group.textContent="Group total · "+money(groupValue);item.append(group);rows.append(item);};
+    const groupAccommodation=singleEstimate(estimate.groupComponents?.accommodation||{min:stay*travellers,max:stay*travellers});
+    const hotelFormula=estimate.nights+" nights × "+estimate.roomsNeeded+" room"+(estimate.roomsNeeded===1?"":"s")+" × "+money(roomNight)+" per room / night = "+money(groupAccommodation)+" for the group";
     line("Return travel",flight,"From "+(state.trip.origin||"your starting point")+" to "+state.trip.destination+" and back");
-    line("Accommodation",stay,estimate.nights+" nights · "+estimate.roomsNeeded+" room"+(estimate.roomsNeeded===1?"":"s")+" · approx. "+money(roomNight)+" per room / night");
+    line("Accommodation",stay,hotelFormula,groupAccommodation);
     line("Local transport",local,"Estimated daily transfers between planned stops");
     line("Meals",meals,"Average daily meal allowance");
     line("Activities & entry",activities,"Based on the activities currently in your itinerary");
@@ -2034,7 +2036,7 @@
     const rank=(a,b)=>{
       const priceA=Math.max(0,Number(a[4])||0),priceB=Math.max(0,Number(b[4])||0);
       if(trip.travelStyle==="budget"&&priceA!==priceB)return priceA-priceB;
-      const fit=(fitScore(b)-fitScore(a))+(surprise?(Math.random()-.5)*3:0);
+      const fit=fitScore(b)-fitScore(a);
       if(Math.abs(fit)>.1)return fit;
       return priceA-priceB||String(a[3]||"").localeCompare(String(b[3]||""));
     };
@@ -2081,6 +2083,13 @@
           if(!centre||!Number.isFinite(Number(a[5]))||!Number.isFinite(Number(a[6]))||!Number.isFinite(Number(b[5]))||!Number.isFinite(Number(b[6])))return preference;
           return preference+(distanceKm([a[5],a[6]],centre)-distanceKm([b[5],b[6]],centre))*1.2;
         });
+        // Refreshes choose among the strongest suitable alternatives; Surprise me
+        // explores a wider top-ranked set while retaining budget, time and party filters.
+        const varietyCount=surprise==="surprise"?Math.min(8,candidates.length):(surprise?Math.min(5,candidates.length):0);
+        for(let shuffleIndex=varietyCount-1;shuffleIndex>0;shuffleIndex--){
+          const swapIndex=Math.floor(Math.random()*(shuffleIndex+1));
+          [candidates[shuffleIndex],candidates[swapIndex]]=[candidates[swapIndex],candidates[shuffleIndex]];
+        }
         const dailyBudgetTarget=totalActivityBudget/Math.max(1,count);
         const place=candidates.find(candidate=>{
           if(usedPlaces.has(candidate))return false;
@@ -2867,17 +2876,24 @@
     try{localStorage.setItem(cacheKey,JSON.stringify({...result,savedAt:Date.now()}));}catch(error){}
     return result;
   }
-  function refreshTrip(surprise=false){
+  function refreshTrip(mode="regenerate"){
     if(!updateTripFromForm())return;
+    const previousStops=state.trip.days.map(day=>(day.activities||[]).filter(activity=>!activity.fixedBlock&&activity.category!=="Transport").map(activity=>String(activity.name||"").toLowerCase()).join("|")).join("::");
+    const nextDays=buildDays(state.trip,mode);
+    const nextStops=nextDays.map(day=>(day.activities||[]).filter(activity=>!activity.fixedBlock&&activity.category!=="Transport").map(activity=>String(activity.name||"").toLowerCase()).join("|")).join("::");
+    if(previousStops===nextStops){
+      toast("No fresh combination is available from this destination guide yet. Add more places from “More places to explore” and try again.");
+      return;
+    }
     state.trip.generation=null;state.trip.aiSummary="";state.trip.aiStatusNote="";state.trip.aiRecommendations=[];state.trip.travelAccess=null;state.trip.aiBudgetNotes="";
-    state.trip.days=buildDays(state.trip,surprise);
+    state.trip.days=nextDays;
     render();save(true);
-    toast(surprise?"A fresh combination of places is ready.":"Your itinerary has been refreshed around your preferences.");
+    toast(mode==="surprise"?"Surprise! Your itinerary now has a different mix of destination highlights.":"A fresh itinerary has been built around your saved preferences.");
   }
   function refreshDay(dayIndex){
     if(!state.trip.days[dayIndex])return;
     state.trip.generation=null;state.trip.aiSummary="";state.trip.aiStatusNote="";state.trip.aiRecommendations=[];state.trip.travelAccess=null;state.trip.aiBudgetNotes="";
-    const rebuilt=buildDays(state.trip,true),used=new Set(state.trip.days.flatMap((day,index)=>index===dayIndex?[]:day.activities.map(activity=>String(activity.name||"").toLowerCase())));
+    const rebuilt=buildDays(state.trip,"regenerate"),used=new Set(state.trip.days.flatMap((day,index)=>index===dayIndex?[]:day.activities.map(activity=>String(activity.name||"").toLowerCase())));
     const replacement=(rebuilt[dayIndex]?.activities||[]).filter(activity=>!used.has(String(activity.name||"").toLowerCase()));
     if(!replacement.length){toast("No unused curated alternatives fit this day yet. Add ideas from the activity library.");return;}
     state.trip.days[dayIndex].activities=replacement;replacement.forEach(activity=>activity.day=dayIndex);
@@ -3113,8 +3129,8 @@
   $("dialog-close").addEventListener("click",()=>$("activity-dialog").close());
   $("activity-dialog").addEventListener("click",event=>{if(event.target===$("activity-dialog"))$("activity-dialog").close();});
   $("export-button").addEventListener("click",exportTrip);
-  $("regenerate-trip").addEventListener("click",()=>refreshTrip(false));
-  $("surprise-trip").addEventListener("click",()=>refreshTrip(true));
+  $("regenerate-trip").addEventListener("click",()=>refreshTrip("regenerate"));
+  $("surprise-trip").addEventListener("click",()=>refreshTrip("surprise"));
 
   $("suggest-button").addEventListener("click",suggestTweak);
   $("map-reset").addEventListener("click",()=>{if(state.map)state.map.setView(mapCenter(),mapZoom());});
