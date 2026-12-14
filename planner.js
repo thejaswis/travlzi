@@ -1550,6 +1550,10 @@
 });
   // Merge the separate catalogue so every Explore destination has a curated starter library.
   Object.assign(destinations, window.TRAVLZI_CURATED_DESTINATIONS || {});
+  // Add searchable catalogue entries without overwriting curated destination guides.
+  (window.TRAVLZI_DESTINATION_CATALOGUE || []).forEach(item => {
+    if (!destinations[item.key]) destinations[item.key] = { name: item.name, places: [] };
+  });
   // Keep the canonical spelling available to the planner while preserving legacy Pondicherry data.
   if (destinations.pondicherry && !destinations.puducherry) {
     destinations.puducherry = { ...destinations.pondicherry, name: "Puducherry" };
