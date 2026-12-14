@@ -1550,6 +1550,8 @@
 });
   // Merge the separate catalogue so every Explore destination has a curated starter library.
   Object.assign(destinations, window.TRAVLZI_CURATED_DESTINATIONS || {});
+  // The expanded directory powers autocomplete only; it does not pretend every
+  // listed place already has a curated activity guide or verified coordinates.
   // Keep the canonical spelling available to the planner while preserving legacy Pondicherry data.
   if (destinations.pondicherry && !destinations.puducherry) {
     destinations.puducherry = { ...destinations.pondicherry, name: "Puducherry" };
@@ -1560,7 +1562,7 @@
   function refreshPlaceSuggestions(inputId,listId){
     const input=$(inputId),list=$(listId);if(!input||!list)return;
     const query=input.value.trim().toLowerCase();list.replaceChildren();if(query.length<2)return;
-    const names=Array.from(new Set(Object.values(destinations).map(item=>item.name).filter(Boolean)));
+    const names=Array.from(new Set(Object.values(destinations).map(item=>item.name).filter(Boolean).concat((window.TRAVLZI_DESTINATION_CATALOGUE||[]).map(item=>item.name))));
     const matches=names.filter(name=>name.toLowerCase().includes(query));
     const aliasMatches=Object.entries(PLACE_ALIASES).filter(([alias,canonical])=>alias.includes(query)&&names.some(name=>name.toLowerCase()===canonical.toLowerCase()));
     const options=[...matches.map(name=>({value:name,label:""})),...aliasMatches.map(([alias,canonical])=>({value:alias,label:canonical+" · alternate name"}))];
