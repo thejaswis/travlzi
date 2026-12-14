@@ -3171,4 +3171,35 @@
     event.currentTarget.href="https://wa.me/"+number+"?text="+encodeURIComponent(text);
   });
   state.trip=load();const plannerParams=new URLSearchParams(window.location.search);const requestedDestination=plannerParams.get("destination");if(requestedDestination){const chosen=requestedDestination.trim().slice(0,80);const changed=chosen.toLowerCase()!==String(state.trip.destination||"").trim().toLowerCase();state.trip.destination=chosen;if(changed){state.trip.days=buildDays(state.trip);state.trip.ideas=[];state.trip.expenses=[];state.trip.travelDetails={flight:{},hotel:{}};state.trip.budgetMin=10000;state.trip.budget=25000;}}if(plannerParams.get("origin"))state.trip.origin=plannerParams.get("origin").trim().slice(0,80);if(plannerParams.get("startDate"))state.trip.startDate=plannerParams.get("startDate");if(plannerParams.get("endDate"))state.trip.endDate=plannerParams.get("endDate");if(state.trip.startDate<iso(today)){state.trip.startDate=iso(today);if(state.trip.endDate<state.trip.startDate)state.trip.endDate=addDays(state.trip.startDate,2);state.trip.days=buildDays(state.trip);}const requestedTravellers=Number(plannerParams.get("travellers")),requestedAdults=Number(plannerParams.get("adults")),requestedChildAges=plannerParams.get("childAges");if(requestedChildAges!==null)state.trip.childAges=normaliseChildAges(requestedChildAges.split(",").filter(value=>value!=="").map(Number));if(Number.isInteger(requestedAdults)&&requestedAdults>=1&&requestedAdults<=9)state.trip.adults=requestedAdults;else if(Number.isInteger(requestedTravellers)&&requestedTravellers>=1&&requestedTravellers<=12)state.trip.adults=Math.max(1,requestedTravellers-(state.trip.childAges||[]).length);state.trip.travellers=(Number(state.trip.adults)||2)+(state.trip.childAges||[]).length;if(!Array.isArray(state.trip.days)||!state.trip.days.length||plannerParams.has("startDate")||plannerParams.has("endDate"))state.trip.days=buildDays(state.trip);setFormFromTrip();$("start-date").min=iso(today);$("end-date").min=$("start-date").value||iso(today);$("start-date").addEventListener("change",()=>{$("end-date").min=$("start-date").value||iso(today);});$("expense-date").value=iso(today);applyLanguage();renderStats();initMap();render();save(true);resolveDestinationMapCenter();loadCurrencyRates();loadSponsoredPartners();loadTripCostEstimate();loadDestinationStory(requestedDestination);
+
+  // Public bridge used by optional planner enhancements.
+  window.TRAVLZI_PLANNER = {
+    addNearbyEscape(config) {
+      const nearby = destinations[String(config?.destinationKey || "").toLowerCase()];
+      if (!nearby || !Array.isArray(nearby.places) || !nearby.places.length) return false;
+      const extraDays = Math.max(1, Math.min(3, Number(config.extraDays) || 1));
+      const firstNewDay = state.trip.days.length;
+      for (let offset = 0; offset < extraDays; offset++) {
+        const activities = [];
+        if (offset === 0 && Number(config.transportCostPerPerson) > 0) {
+          activities.push({id:uid(),name:"Intercity transfer: " + config.routeLabel,note:"Indicative per-person transport allowance. Check current route and fares before travel.",category:"Transport",time:"08:00",cost:Number(config.transportCostPerPerson),costKnown:true,lat:nearby.lat,lon:nearby.lon,durationMinutes:120,day:firstNewDay,escapeDestination:nearby.name});
+        }
+        nearby.places.slice(0,3).forEach((place,index) => activities.push({id:uid(),name:place[0],note:place[1],category:place[2],time:["10:30","13:00","15:30"][index],cost:Math.max(0,Number(place[4])||0),costKnown:place[7]!==false,lat:place[5],lon:place[6],durationMinutes:dayTools.defaultFor(place[2]),day:firstNewDay,escapeDestination:nearby.name}));
+        state.trip.days.push({date:addDays(state.trip.endDate,offset+1),activities,planningNote:"Nearby Escape · "+nearby.name+" · verify local opening hours and travel details."});
+      }
+      state.trip.endDate=addDays(state.trip.endDate,extraDays);
+      state.trip.nearbyEscapes=Array.isArray(state.trip.nearbyEscapes)?state.trip.nearbyEscapes:[];
+      state.trip.nearbyEscapes.push({destination:nearby.name,addedAt:new Date().toISOString(),extraDays,extraNights:Number(config.extraNights)||0});
+      const allowance=Number(config.additionalBudgetPerPerson)||0;
+      state.trip.budget=(Number(state.trip.budget)||0)+allowance;
+      state.trip.budgetMin=(Number(state.trip.budgetMin)||0)+allowance;
+      setFormFromTrip();
+      state.pricingEstimate=buildBenchmarkEstimate(state.trip);
+      renderTripCostEstimate();
+      render();
+      save(true);
+      toast(nearby.name+" added. Your original days have been kept and the new day appended.");
+      return true;
+    }
+  };
 })();
