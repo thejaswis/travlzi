@@ -1,0 +1,2150 @@
+[
+  {
+    "name": "Agartala",
+    "region": "India",
+    "country": "India",
+    "key": "agartala"
+  },
+  {
+    "name": "Agra",
+    "region": "India",
+    "country": "India",
+    "key": "agra"
+  },
+  {
+    "name": "Ahmedabad",
+    "region": "India",
+    "country": "India",
+    "key": "ahmedabad"
+  },
+  {
+    "name": "Aizawl",
+    "region": "India",
+    "country": "India",
+    "key": "aizawl"
+  },
+  {
+    "name": "Ajmer",
+    "region": "India",
+    "country": "India",
+    "key": "ajmer"
+  },
+  {
+    "name": "Alappuzha",
+    "region": "India",
+    "country": "India",
+    "key": "alappuzha"
+  },
+  {
+    "name": "Amritsar",
+    "region": "India",
+    "country": "India",
+    "key": "amritsar"
+  },
+  {
+    "name": "Anand",
+    "region": "India",
+    "country": "India",
+    "key": "anand"
+  },
+  {
+    "name": "Aurangabad",
+    "region": "India",
+    "country": "India",
+    "key": "aurangabad"
+  },
+  {
+    "name": "Ayodhya",
+    "region": "India",
+    "country": "India",
+    "key": "ayodhya"
+  },
+  {
+    "name": "Bengaluru",
+    "region": "India",
+    "country": "India",
+    "key": "bengaluru"
+  },
+  {
+    "name": "Bhopal",
+    "region": "India",
+    "country": "India",
+    "key": "bhopal"
+  },
+  {
+    "name": "Bhubaneswar",
+    "region": "India",
+    "country": "India",
+    "key": "bhubaneswar"
+  },
+  {
+    "name": "Bilaspur",
+    "region": "India",
+    "country": "India",
+    "key": "bilaspur"
+  },
+  {
+    "name": "Bikaner",
+    "region": "India",
+    "country": "India",
+    "key": "bikaner"
+  },
+  {
+    "name": "Chandigarh",
+    "region": "India",
+    "country": "India",
+    "key": "chandigarh"
+  },
+  {
+    "name": "Chennai",
+    "region": "India",
+    "country": "India",
+    "key": "chennai"
+  },
+  {
+    "name": "Cherrapunji",
+    "region": "India",
+    "country": "India",
+    "key": "cherrapunji"
+  },
+  {
+    "name": "Chikmagalur",
+    "region": "India",
+    "country": "India",
+    "key": "chikmagalur"
+  },
+  {
+    "name": "Chitradurga",
+    "region": "India",
+    "country": "India",
+    "key": "chitradurga"
+  },
+  {
+    "name": "Coimbatore",
+    "region": "India",
+    "country": "India",
+    "key": "coimbatore"
+  },
+  {
+    "name": "Coonoor",
+    "region": "India",
+    "country": "India",
+    "key": "coonoor"
+  },
+  {
+    "name": "Cuttack",
+    "region": "India",
+    "country": "India",
+    "key": "cuttack"
+  },
+  {
+    "name": "Daman",
+    "region": "India",
+    "country": "India",
+    "key": "daman"
+  },
+  {
+    "name": "Dharamshala",
+    "region": "India",
+    "country": "India",
+    "key": "dharamshala"
+  },
+  {
+    "name": "Dibrugarh",
+    "region": "India",
+    "country": "India",
+    "key": "dibrugarh"
+  },
+  {
+    "name": "Diu",
+    "region": "India",
+    "country": "India",
+    "key": "diu"
+  },
+  {
+    "name": "Dehradun",
+    "region": "India",
+    "country": "India",
+    "key": "dehradun"
+  },
+  {
+    "name": "Delhi",
+    "region": "India",
+    "country": "India",
+    "key": "delhi"
+  },
+  {
+    "name": "Dhanushkodi",
+    "region": "India",
+    "country": "India",
+    "key": "dhanushkodi"
+  },
+  {
+    "name": "Dharwad",
+    "region": "India",
+    "country": "India",
+    "key": "dharwad"
+  },
+  {
+    "name": "Durgapur",
+    "region": "India",
+    "country": "India",
+    "key": "durgapur"
+  },
+  {
+    "name": "Gangtok",
+    "region": "India",
+    "country": "India",
+    "key": "gangtok"
+  },
+  {
+    "name": "Gaya",
+    "region": "India",
+    "country": "India",
+    "key": "gaya"
+  },
+  {
+    "name": "Gokarna",
+    "region": "India",
+    "country": "India",
+    "key": "gokarna"
+  },
+  {
+    "name": "Gulmarg",
+    "region": "India",
+    "country": "India",
+    "key": "gulmarg"
+  },
+  {
+    "name": "Guntur",
+    "region": "India",
+    "country": "India",
+    "key": "guntur"
+  },
+  {
+    "name": "Gurugram",
+    "region": "India",
+    "country": "India",
+    "key": "gurugram"
+  },
+  {
+    "name": "Guwahati",
+    "region": "India",
+    "country": "India",
+    "key": "guwahati"
+  },
+  {
+    "name": "Gwalior",
+    "region": "India",
+    "country": "India",
+    "key": "gwalior"
+  },
+  {
+    "name": "Hampi",
+    "region": "India",
+    "country": "India",
+    "key": "hampi"
+  },
+  {
+    "name": "Haridwar",
+    "region": "India",
+    "country": "India",
+    "key": "haridwar"
+  },
+  {
+    "name": "Hassan",
+    "region": "India",
+    "country": "India",
+    "key": "hassan"
+  },
+  {
+    "name": "Hogenakkal",
+    "region": "India",
+    "country": "India",
+    "key": "hogenakkal"
+  },
+  {
+    "name": "Hyderabad",
+    "region": "India",
+    "country": "India",
+    "key": "hyderabad"
+  },
+  {
+    "name": "Imphal",
+    "region": "India",
+    "country": "India",
+    "key": "imphal"
+  },
+  {
+    "name": "Indore",
+    "region": "India",
+    "country": "India",
+    "key": "indore"
+  },
+  {
+    "name": "Itanagar",
+    "region": "India",
+    "country": "India",
+    "key": "itanagar"
+  },
+  {
+    "name": "Jabalpur",
+    "region": "India",
+    "country": "India",
+    "key": "jabalpur"
+  },
+  {
+    "name": "Jaipur",
+    "region": "Asia",
+    "country": null,
+    "key": "jaipur"
+  },
+  {
+    "name": "Jaisalmer",
+    "region": "India",
+    "country": "India",
+    "key": "jaisalmer"
+  },
+  {
+    "name": "Jalandhar",
+    "region": "India",
+    "country": "India",
+    "key": "jalandhar"
+  },
+  {
+    "name": "Jammu",
+    "region": "India",
+    "country": "India",
+    "key": "jammu"
+  },
+  {
+    "name": "Jamnagar",
+    "region": "India",
+    "country": "India",
+    "key": "jamnagar"
+  },
+  {
+    "name": "Jamshedpur",
+    "region": "India",
+    "country": "India",
+    "key": "jamshedpur"
+  },
+  {
+    "name": "Jodhpur",
+    "region": "India",
+    "country": "India",
+    "key": "jodhpur"
+  },
+  {
+    "name": "Jorhat",
+    "region": "India",
+    "country": "India",
+    "key": "jorhat"
+  },
+  {
+    "name": "Kanchipuram",
+    "region": "India",
+    "country": "India",
+    "key": "kanchipuram"
+  },
+  {
+    "name": "Kannur",
+    "region": "India",
+    "country": "India",
+    "key": "kannur"
+  },
+  {
+    "name": "Kanpur",
+    "region": "India",
+    "country": "India",
+    "key": "kanpur"
+  },
+  {
+    "name": "Kanyakumari",
+    "region": "India",
+    "country": "India",
+    "key": "kanyakumari"
+  },
+  {
+    "name": "Karaikudi",
+    "region": "India",
+    "country": "India",
+    "key": "karaikudi"
+  },
+  {
+    "name": "Kargil",
+    "region": "India",
+    "country": "India",
+    "key": "kargil"
+  },
+  {
+    "name": "Kasaragod",
+    "region": "India",
+    "country": "India",
+    "key": "kasaragod"
+  },
+  {
+    "name": "Kochi",
+    "region": "Asia",
+    "country": null,
+    "key": "kochi"
+  },
+  {
+    "name": "Kodaikanal",
+    "region": "India",
+    "country": "India",
+    "key": "kodaikanal"
+  },
+  {
+    "name": "Kohima",
+    "region": "India",
+    "country": "India",
+    "key": "kohima"
+  },
+  {
+    "name": "Kolkata",
+    "region": "India",
+    "country": "India",
+    "key": "kolkata"
+  },
+  {
+    "name": "Kollam",
+    "region": "India",
+    "country": "India",
+    "key": "kollam"
+  },
+  {
+    "name": "Konark",
+    "region": "India",
+    "country": "India",
+    "key": "konark"
+  },
+  {
+    "name": "Kota",
+    "region": "India",
+    "country": "India",
+    "key": "kota"
+  },
+  {
+    "name": "Kozhikode",
+    "region": "India",
+    "country": "India",
+    "key": "kozhikode"
+  },
+  {
+    "name": "Kullu",
+    "region": "India",
+    "country": "India",
+    "key": "kullu"
+  },
+  {
+    "name": "Kurnool",
+    "region": "India",
+    "country": "India",
+    "key": "kurnool"
+  },
+  {
+    "name": "Ladakh",
+    "region": "India",
+    "country": "India",
+    "key": "ladakh"
+  },
+  {
+    "name": "Leh",
+    "region": "India",
+    "country": "India",
+    "key": "leh"
+  },
+  {
+    "name": "Lucknow",
+    "region": "India",
+    "country": "India",
+    "key": "lucknow"
+  },
+  {
+    "name": "Ludhiana",
+    "region": "India",
+    "country": "India",
+    "key": "ludhiana"
+  },
+  {
+    "name": "Madurai",
+    "region": "India",
+    "country": "India",
+    "key": "madurai"
+  },
+  {
+    "name": "Mahabalipuram",
+    "region": "India",
+    "country": "India",
+    "key": "mahabalipuram"
+  },
+  {
+    "name": "Mangaluru",
+    "region": "India",
+    "country": "India",
+    "key": "mangaluru"
+  },
+  {
+    "name": "Manali",
+    "region": "India",
+    "country": "India",
+    "key": "manali"
+  },
+  {
+    "name": "Matheran",
+    "region": "India",
+    "country": "India",
+    "key": "matheran"
+  },
+  {
+    "name": "Meerut",
+    "region": "India",
+    "country": "India",
+    "key": "meerut"
+  },
+  {
+    "name": "Mount Abu",
+    "region": "India",
+    "country": "India",
+    "key": "mount-abu"
+  },
+  {
+    "name": "Mumbai",
+    "region": "India",
+    "country": "India",
+    "key": "mumbai"
+  },
+  {
+    "name": "Mussoorie",
+    "region": "India",
+    "country": "India",
+    "key": "mussoorie"
+  },
+  {
+    "name": "Munnar",
+    "region": "India",
+    "country": "India",
+    "key": "munnar"
+  },
+  {
+    "name": "Mysuru",
+    "region": "India",
+    "country": "India",
+    "key": "mysuru"
+  },
+  {
+    "name": "Nagpur",
+    "region": "India",
+    "country": "India",
+    "key": "nagpur"
+  },
+  {
+    "name": "Nainital",
+    "region": "India",
+    "country": "India",
+    "key": "nainital"
+  },
+  {
+    "name": "Nashik",
+    "region": "India",
+    "country": "India",
+    "key": "nashik"
+  },
+  {
+    "name": "Navi Mumbai",
+    "region": "India",
+    "country": "India",
+    "key": "navi-mumbai"
+  },
+  {
+    "name": "New Tehri",
+    "region": "India",
+    "country": "India",
+    "key": "new-tehri"
+  },
+  {
+    "name": "Noida",
+    "region": "India",
+    "country": "India",
+    "key": "noida"
+  },
+  {
+    "name": "Ooty",
+    "region": "India",
+    "country": "India",
+    "key": "ooty"
+  },
+  {
+    "name": "Orchha",
+    "region": "India",
+    "country": "India",
+    "key": "orchha"
+  },
+  {
+    "name": "Pahalgam",
+    "region": "India",
+    "country": "India",
+    "key": "pahalgam"
+  },
+  {
+    "name": "Palakkad",
+    "region": "India",
+    "country": "India",
+    "key": "palakkad"
+  },
+  {
+    "name": "Panaji",
+    "region": "India",
+    "country": "India",
+    "key": "panaji"
+  },
+  {
+    "name": "Panchgani",
+    "region": "India",
+    "country": "India",
+    "key": "panchgani"
+  },
+  {
+    "name": "Patiala",
+    "region": "India",
+    "country": "India",
+    "key": "patiala"
+  },
+  {
+    "name": "Patna",
+    "region": "India",
+    "country": "India",
+    "key": "patna"
+  },
+  {
+    "name": "Pelling",
+    "region": "India",
+    "country": "India",
+    "key": "pelling"
+  },
+  {
+    "name": "Pondicherry",
+    "region": "India",
+    "country": "India",
+    "key": "pondicherry"
+  },
+  {
+    "name": "Puducherry",
+    "region": "India",
+    "country": "India",
+    "key": "puducherry"
+  },
+  {
+    "name": "Pune",
+    "region": "India",
+    "country": "India",
+    "key": "pune"
+  },
+  {
+    "name": "Puri",
+    "region": "India",
+    "country": "India",
+    "key": "puri"
+  },
+  {
+    "name": "Pushkar",
+    "region": "India",
+    "country": "India",
+    "key": "pushkar"
+  },
+  {
+    "name": "Raipur",
+    "region": "India",
+    "country": "India",
+    "key": "raipur"
+  },
+  {
+    "name": "Rameswaram",
+    "region": "India",
+    "country": "India",
+    "key": "rameswaram"
+  },
+  {
+    "name": "Ranchi",
+    "region": "India",
+    "country": "India",
+    "key": "ranchi"
+  },
+  {
+    "name": "Ranikhet",
+    "region": "India",
+    "country": "India",
+    "key": "ranikhet"
+  },
+  {
+    "name": "Rishikesh",
+    "region": "India",
+    "country": "India",
+    "key": "rishikesh"
+  },
+  {
+    "name": "Sanchi",
+    "region": "India",
+    "country": "India",
+    "key": "sanchi"
+  },
+  {
+    "name": "Shillong",
+    "region": "India",
+    "country": "India",
+    "key": "shillong"
+  },
+  {
+    "name": "Shimla",
+    "region": "India",
+    "country": "India",
+    "key": "shimla"
+  },
+  {
+    "name": "Shirdi",
+    "region": "India",
+    "country": "India",
+    "key": "shirdi"
+  },
+  {
+    "name": "Silchar",
+    "region": "India",
+    "country": "India",
+    "key": "silchar"
+  },
+  {
+    "name": "Siliguri",
+    "region": "India",
+    "country": "India",
+    "key": "siliguri"
+  },
+  {
+    "name": "Srinagar",
+    "region": "India",
+    "country": "India",
+    "key": "srinagar"
+  },
+  {
+    "name": "Surat",
+    "region": "India",
+    "country": "India",
+    "key": "surat"
+  },
+  {
+    "name": "Tawang",
+    "region": "India",
+    "country": "India",
+    "key": "tawang"
+  },
+  {
+    "name": "Tezpur",
+    "region": "India",
+    "country": "India",
+    "key": "tezpur"
+  },
+  {
+    "name": "Thanjavur",
+    "region": "India",
+    "country": "India",
+    "key": "thanjavur"
+  },
+  {
+    "name": "Thiruvananthapuram",
+    "region": "India",
+    "country": "India",
+    "key": "thiruvananthapuram"
+  },
+  {
+    "name": "Thrissur",
+    "region": "India",
+    "country": "India",
+    "key": "thrissur"
+  },
+  {
+    "name": "Tiruchirappalli",
+    "region": "India",
+    "country": "India",
+    "key": "tiruchirappalli"
+  },
+  {
+    "name": "Tirupati",
+    "region": "India",
+    "country": "India",
+    "key": "tirupati"
+  },
+  {
+    "name": "Udaipur",
+    "region": "India",
+    "country": "India",
+    "key": "udaipur"
+  },
+  {
+    "name": "Ujjain",
+    "region": "India",
+    "country": "India",
+    "key": "ujjain"
+  },
+  {
+    "name": "Vadodara",
+    "region": "India",
+    "country": "India",
+    "key": "vadodara"
+  },
+  {
+    "name": "Varanasi",
+    "region": "India",
+    "country": "India",
+    "key": "varanasi"
+  },
+  {
+    "name": "Varkala",
+    "region": "India",
+    "country": "India",
+    "key": "varkala"
+  },
+  {
+    "name": "Vijayawada",
+    "region": "India",
+    "country": "India",
+    "key": "vijayawada"
+  },
+  {
+    "name": "Visakhapatnam",
+    "region": "India",
+    "country": "India",
+    "key": "visakhapatnam"
+  },
+  {
+    "name": "Warangal",
+    "region": "India",
+    "country": "India",
+    "key": "warangal"
+  },
+  {
+    "name": "Wayanad",
+    "region": "India",
+    "country": "India",
+    "key": "wayanad"
+  },
+  {
+    "name": "Yercaud",
+    "region": "India",
+    "country": "India",
+    "key": "yercaud"
+  },
+  {
+    "name": "Ziro",
+    "region": "India",
+    "country": "India",
+    "key": "ziro"
+  },
+  {
+    "name": "Alibaug",
+    "region": "India",
+    "country": "India",
+    "key": "alibaug"
+  },
+  {
+    "name": "Bundi",
+    "region": "India",
+    "country": "India",
+    "key": "bundi"
+  },
+  {
+    "name": "Chamba",
+    "region": "India",
+    "country": "India",
+    "key": "chamba"
+  },
+  {
+    "name": "Chopta",
+    "region": "India",
+    "country": "India",
+    "key": "chopta"
+  },
+  {
+    "name": "Dhanaulti",
+    "region": "India",
+    "country": "India",
+    "key": "dhanaulti"
+  },
+  {
+    "name": "Dholavira",
+    "region": "India",
+    "country": "India",
+    "key": "dholavira"
+  },
+  {
+    "name": "Dooars",
+    "region": "India",
+    "country": "India",
+    "key": "dooars"
+  },
+  {
+    "name": "Dzukou Valley",
+    "region": "India",
+    "country": "India",
+    "key": "dzukou-valley"
+  },
+  {
+    "name": "Elephanta Island",
+    "region": "India",
+    "country": "India",
+    "key": "elephanta-island"
+  },
+  {
+    "name": "Gandhinagar",
+    "region": "India",
+    "country": "India",
+    "key": "gandhinagar"
+  },
+  {
+    "name": "Haldwani",
+    "region": "India",
+    "country": "India",
+    "key": "haldwani"
+  },
+  {
+    "name": "Jibhi",
+    "region": "India",
+    "country": "India",
+    "key": "jibhi"
+  },
+  {
+    "name": "Kausani",
+    "region": "India",
+    "country": "India",
+    "key": "kausani"
+  },
+  {
+    "name": "Khajuraho",
+    "region": "India",
+    "country": "India",
+    "key": "khajuraho"
+  },
+  {
+    "name": "Kutch",
+    "region": "India",
+    "country": "India",
+    "key": "kutch"
+  },
+  {
+    "name": "Lansdowne",
+    "region": "India",
+    "country": "India",
+    "key": "lansdowne"
+  },
+  {
+    "name": "Lonavala",
+    "region": "India",
+    "country": "India",
+    "key": "lonavala"
+  },
+  {
+    "name": "Mandu",
+    "region": "India",
+    "country": "India",
+    "key": "mandu"
+  },
+  {
+    "name": "Mararikulam",
+    "region": "India",
+    "country": "India",
+    "key": "mararikulam"
+  },
+  {
+    "name": "Mandarmani",
+    "region": "India",
+    "country": "India",
+    "key": "mandarmani"
+  },
+  {
+    "name": "Mawlynnong",
+    "region": "India",
+    "country": "India",
+    "key": "mawlynnong"
+  },
+  {
+    "name": "Morni Hills",
+    "region": "India",
+    "country": "India",
+    "key": "morni-hills"
+  },
+  {
+    "name": "Pench",
+    "region": "India",
+    "country": "India",
+    "key": "pench"
+  },
+  {
+    "name": "Ranthambore",
+    "region": "India",
+    "country": "India",
+    "key": "ranthambore"
+  },
+  {
+    "name": "Saputara",
+    "region": "India",
+    "country": "India",
+    "key": "saputara"
+  },
+  {
+    "name": "Sattal",
+    "region": "India",
+    "country": "India",
+    "key": "sattal"
+  },
+  {
+    "name": "Sawai Madhopur",
+    "region": "India",
+    "country": "India",
+    "key": "sawai-madhopur"
+  },
+  {
+    "name": "Tadoba",
+    "region": "India",
+    "country": "India",
+    "key": "tadoba"
+  },
+  {
+    "name": "Tirthan Valley",
+    "region": "India",
+    "country": "India",
+    "key": "tirthan-valley"
+  },
+  {
+    "name": "Vijayanagara",
+    "region": "India",
+    "country": "India",
+    "key": "vijayanagara"
+  },
+  {
+    "name": "Zanskar",
+    "region": "India",
+    "country": "India",
+    "key": "zanskar"
+  },
+  {
+    "name": "Aba",
+    "region": "Asia",
+    "country": null,
+    "key": "aba"
+  },
+  {
+    "name": "Abu Dhabi",
+    "region": "Asia",
+    "country": null,
+    "key": "abu-dhabi"
+  },
+  {
+    "name": "Almaty",
+    "region": "Asia",
+    "country": null,
+    "key": "almaty"
+  },
+  {
+    "name": "Amman",
+    "region": "Asia",
+    "country": null,
+    "key": "amman"
+  },
+  {
+    "name": "Ankara",
+    "region": "Asia",
+    "country": null,
+    "key": "ankara"
+  },
+  {
+    "name": "Aqaba",
+    "region": "Asia",
+    "country": null,
+    "key": "aqaba"
+  },
+  {
+    "name": "Baku",
+    "region": "Asia",
+    "country": null,
+    "key": "baku"
+  },
+  {
+    "name": "Bali",
+    "region": "Asia",
+    "country": null,
+    "key": "bali"
+  },
+  {
+    "name": "Bandung",
+    "region": "Asia",
+    "country": null,
+    "key": "bandung"
+  },
+  {
+    "name": "Bangalore",
+    "region": "Asia",
+    "country": null,
+    "key": "bangalore"
+  },
+  {
+    "name": "Bangkok",
+    "region": "Asia",
+    "country": null,
+    "key": "bangkok"
+  },
+  {
+    "name": "Beijing",
+    "region": "Asia",
+    "country": null,
+    "key": "beijing"
+  },
+  {
+    "name": "Beirut",
+    "region": "Asia",
+    "country": null,
+    "key": "beirut"
+  },
+  {
+    "name": "Bishkek",
+    "region": "Asia",
+    "country": null,
+    "key": "bishkek"
+  },
+  {
+    "name": "Boracay",
+    "region": "Asia",
+    "country": null,
+    "key": "boracay"
+  },
+  {
+    "name": "Busan",
+    "region": "Asia",
+    "country": null,
+    "key": "busan"
+  },
+  {
+    "name": "Cebu",
+    "region": "Asia",
+    "country": null,
+    "key": "cebu"
+  },
+  {
+    "name": "Chiang Mai",
+    "region": "Asia",
+    "country": null,
+    "key": "chiang-mai"
+  },
+  {
+    "name": "Chiang Rai",
+    "region": "Asia",
+    "country": null,
+    "key": "chiang-rai"
+  },
+  {
+    "name": "Colombo",
+    "region": "Asia",
+    "country": null,
+    "key": "colombo"
+  },
+  {
+    "name": "Da Nang",
+    "region": "Asia",
+    "country": null,
+    "key": "da-nang"
+  },
+  {
+    "name": "Davao",
+    "region": "Asia",
+    "country": null,
+    "key": "davao"
+  },
+  {
+    "name": "Doha",
+    "region": "Asia",
+    "country": null,
+    "key": "doha"
+  },
+  {
+    "name": "Dubai",
+    "region": "Asia",
+    "country": null,
+    "key": "dubai"
+  },
+  {
+    "name": "Fukuoka",
+    "region": "Asia",
+    "country": null,
+    "key": "fukuoka"
+  },
+  {
+    "name": "Hanoi",
+    "region": "Asia",
+    "country": null,
+    "key": "hanoi"
+  },
+  {
+    "name": "Ho Chi Minh City",
+    "region": "Asia",
+    "country": null,
+    "key": "ho-chi-minh-city"
+  },
+  {
+    "name": "Hong Kong",
+    "region": "Asia",
+    "country": null,
+    "key": "hong-kong"
+  },
+  {
+    "name": "Hua Hin",
+    "region": "Asia",
+    "country": null,
+    "key": "hua-hin"
+  },
+  {
+    "name": "Jakarta",
+    "region": "Asia",
+    "country": null,
+    "key": "jakarta"
+  },
+  {
+    "name": "Jeddah",
+    "region": "Asia",
+    "country": null,
+    "key": "jeddah"
+  },
+  {
+    "name": "Jeju",
+    "region": "Asia",
+    "country": null,
+    "key": "jeju"
+  },
+  {
+    "name": "Jerusalem",
+    "region": "Asia",
+    "country": null,
+    "key": "jerusalem"
+  },
+  {
+    "name": "Kathmandu",
+    "region": "Asia",
+    "country": null,
+    "key": "kathmandu"
+  },
+  {
+    "name": "Kandy",
+    "region": "Asia",
+    "country": null,
+    "key": "kandy"
+  },
+  {
+    "name": "Karachi",
+    "region": "Asia",
+    "country": null,
+    "key": "karachi"
+  },
+  {
+    "name": "Kathmandu Valley",
+    "region": "Asia",
+    "country": null,
+    "key": "kathmandu-valley"
+  },
+  {
+    "name": "Kuala Lumpur",
+    "region": "Asia",
+    "country": null,
+    "key": "kuala-lumpur"
+  },
+  {
+    "name": "Kyoto",
+    "region": "Asia",
+    "country": null,
+    "key": "kyoto"
+  },
+  {
+    "name": "Langkawi",
+    "region": "Asia",
+    "country": null,
+    "key": "langkawi"
+  },
+  {
+    "name": "Luang Prabang",
+    "region": "Asia",
+    "country": null,
+    "key": "luang-prabang"
+  },
+  {
+    "name": "Macau",
+    "region": "Asia",
+    "country": null,
+    "key": "macau"
+  },
+  {
+    "name": "Malacca",
+    "region": "Asia",
+    "country": null,
+    "key": "malacca"
+  },
+  {
+    "name": "Male",
+    "region": "Asia",
+    "country": null,
+    "key": "male"
+  },
+  {
+    "name": "Manila",
+    "region": "Asia",
+    "country": null,
+    "key": "manila"
+  },
+  {
+    "name": "Muscat",
+    "region": "Asia",
+    "country": null,
+    "key": "muscat"
+  },
+  {
+    "name": "Nagoya",
+    "region": "Asia",
+    "country": null,
+    "key": "nagoya"
+  },
+  {
+    "name": "Nara",
+    "region": "Asia",
+    "country": null,
+    "key": "nara"
+  },
+  {
+    "name": "Osaka",
+    "region": "Asia",
+    "country": null,
+    "key": "osaka"
+  },
+  {
+    "name": "Phnom Penh",
+    "region": "Asia",
+    "country": null,
+    "key": "phnom-penh"
+  },
+  {
+    "name": "Phuket",
+    "region": "Asia",
+    "country": null,
+    "key": "phuket"
+  },
+  {
+    "name": "Pokhara",
+    "region": "Asia",
+    "country": null,
+    "key": "pokhara"
+  },
+  {
+    "name": "Riyadh",
+    "region": "Asia",
+    "country": null,
+    "key": "riyadh"
+  },
+  {
+    "name": "Siem Reap",
+    "region": "Asia",
+    "country": null,
+    "key": "siem-reap"
+  },
+  {
+    "name": "Singapore",
+    "region": "Asia",
+    "country": null,
+    "key": "singapore"
+  },
+  {
+    "name": "Taipei",
+    "region": "Asia",
+    "country": null,
+    "key": "taipei"
+  },
+  {
+    "name": "Tashkent",
+    "region": "Asia",
+    "country": null,
+    "key": "tashkent"
+  },
+  {
+    "name": "Tbilisi",
+    "region": "Asia",
+    "country": null,
+    "key": "tbilisi"
+  },
+  {
+    "name": "Tokyo",
+    "region": "Asia",
+    "country": null,
+    "key": "tokyo"
+  },
+  {
+    "name": "Ulaanbaatar",
+    "region": "Asia",
+    "country": null,
+    "key": "ulaanbaatar"
+  },
+  {
+    "name": "Vientiane",
+    "region": "Asia",
+    "country": null,
+    "key": "vientiane"
+  },
+  {
+    "name": "Yogyakarta",
+    "region": "Asia",
+    "country": null,
+    "key": "yogyakarta"
+  },
+  {
+    "name": "Aix-en-Provence",
+    "region": "Europe",
+    "country": null,
+    "key": "aix-en-provence"
+  },
+  {
+    "name": "Amsterdam",
+    "region": "Europe",
+    "country": null,
+    "key": "amsterdam"
+  },
+  {
+    "name": "Athens",
+    "region": "Europe",
+    "country": null,
+    "key": "athens"
+  },
+  {
+    "name": "Barcelona",
+    "region": "Europe",
+    "country": null,
+    "key": "barcelona"
+  },
+  {
+    "name": "Bath",
+    "region": "Europe",
+    "country": null,
+    "key": "bath"
+  },
+  {
+    "name": "Bergen",
+    "region": "Europe",
+    "country": null,
+    "key": "bergen"
+  },
+  {
+    "name": "Berlin",
+    "region": "Europe",
+    "country": null,
+    "key": "berlin"
+  },
+  {
+    "name": "Bern",
+    "region": "Europe",
+    "country": null,
+    "key": "bern"
+  },
+  {
+    "name": "Bologna",
+    "region": "Europe",
+    "country": null,
+    "key": "bologna"
+  },
+  {
+    "name": "Bordeaux",
+    "region": "Europe",
+    "country": null,
+    "key": "bordeaux"
+  },
+  {
+    "name": "Bratislava",
+    "region": "Europe",
+    "country": null,
+    "key": "bratislava"
+  },
+  {
+    "name": "Bruges",
+    "region": "Europe",
+    "country": null,
+    "key": "bruges"
+  },
+  {
+    "name": "Brussels",
+    "region": "Europe",
+    "country": null,
+    "key": "brussels"
+  },
+  {
+    "name": "Budapest",
+    "region": "Europe",
+    "country": null,
+    "key": "budapest"
+  },
+  {
+    "name": "Cappadocia",
+    "region": "Europe",
+    "country": null,
+    "key": "cappadocia"
+  },
+  {
+    "name": "Copenhagen",
+    "region": "Europe",
+    "country": null,
+    "key": "copenhagen"
+  },
+  {
+    "name": "Dubrovnik",
+    "region": "Europe",
+    "country": null,
+    "key": "dubrovnik"
+  },
+  {
+    "name": "Dublin",
+    "region": "Europe",
+    "country": null,
+    "key": "dublin"
+  },
+  {
+    "name": "Edinburgh",
+    "region": "Europe",
+    "country": null,
+    "key": "edinburgh"
+  },
+  {
+    "name": "Florence",
+    "region": "Europe",
+    "country": null,
+    "key": "florence"
+  },
+  {
+    "name": "Frankfurt",
+    "region": "Europe",
+    "country": null,
+    "key": "frankfurt"
+  },
+  {
+    "name": "Geneva",
+    "region": "Europe",
+    "country": null,
+    "key": "geneva"
+  },
+  {
+    "name": "Ghent",
+    "region": "Europe",
+    "country": null,
+    "key": "ghent"
+  },
+  {
+    "name": "Glasgow",
+    "region": "Europe",
+    "country": null,
+    "key": "glasgow"
+  },
+  {
+    "name": "Granada",
+    "region": "Europe",
+    "country": null,
+    "key": "granada"
+  },
+  {
+    "name": "Helsinki",
+    "region": "Europe",
+    "country": null,
+    "key": "helsinki"
+  },
+  {
+    "name": "Innsbruck",
+    "region": "Europe",
+    "country": null,
+    "key": "innsbruck"
+  },
+  {
+    "name": "Interlaken",
+    "region": "Europe",
+    "country": null,
+    "key": "interlaken"
+  },
+  {
+    "name": "Istanbul",
+    "region": "Europe",
+    "country": null,
+    "key": "istanbul"
+  },
+  {
+    "name": "Krakow",
+    "region": "Europe",
+    "country": null,
+    "key": "krakow"
+  },
+  {
+    "name": "Lisbon",
+    "region": "Europe",
+    "country": null,
+    "key": "lisbon"
+  },
+  {
+    "name": "Liverpool",
+    "region": "Europe",
+    "country": null,
+    "key": "liverpool"
+  },
+  {
+    "name": "London",
+    "region": "Europe",
+    "country": null,
+    "key": "london"
+  },
+  {
+    "name": "Lucerne",
+    "region": "Europe",
+    "country": null,
+    "key": "lucerne"
+  },
+  {
+    "name": "Madrid",
+    "region": "Europe",
+    "country": null,
+    "key": "madrid"
+  },
+  {
+    "name": "Manchester",
+    "region": "Europe",
+    "country": null,
+    "key": "manchester"
+  },
+  {
+    "name": "Milan",
+    "region": "Europe",
+    "country": null,
+    "key": "milan"
+  },
+  {
+    "name": "Munich",
+    "region": "Europe",
+    "country": null,
+    "key": "munich"
+  },
+  {
+    "name": "Naples",
+    "region": "Europe",
+    "country": null,
+    "key": "naples"
+  },
+  {
+    "name": "Nice",
+    "region": "Europe",
+    "country": null,
+    "key": "nice"
+  },
+  {
+    "name": "Oslo",
+    "region": "Europe",
+    "country": null,
+    "key": "oslo"
+  },
+  {
+    "name": "Oxford",
+    "region": "Europe",
+    "country": null,
+    "key": "oxford"
+  },
+  {
+    "name": "Paris",
+    "region": "Europe",
+    "country": null,
+    "key": "paris"
+  },
+  {
+    "name": "Porto",
+    "region": "Europe",
+    "country": null,
+    "key": "porto"
+  },
+  {
+    "name": "Prague",
+    "region": "Europe",
+    "country": null,
+    "key": "prague"
+  },
+  {
+    "name": "Reykjavik",
+    "region": "Europe",
+    "country": null,
+    "key": "reykjavik"
+  },
+  {
+    "name": "Riga",
+    "region": "Europe",
+    "country": null,
+    "key": "riga"
+  },
+  {
+    "name": "Rome",
+    "region": "Europe",
+    "country": null,
+    "key": "rome"
+  },
+  {
+    "name": "Salzburg",
+    "region": "Europe",
+    "country": null,
+    "key": "salzburg"
+  },
+  {
+    "name": "Santorini",
+    "region": "Europe",
+    "country": null,
+    "key": "santorini"
+  },
+  {
+    "name": "Seville",
+    "region": "Europe",
+    "country": null,
+    "key": "seville"
+  },
+  {
+    "name": "Sofia",
+    "region": "Europe",
+    "country": null,
+    "key": "sofia"
+  },
+  {
+    "name": "Split",
+    "region": "Europe",
+    "country": null,
+    "key": "split"
+  },
+  {
+    "name": "Stockholm",
+    "region": "Europe",
+    "country": null,
+    "key": "stockholm"
+  },
+  {
+    "name": "Tallinn",
+    "region": "Europe",
+    "country": null,
+    "key": "tallinn"
+  },
+  {
+    "name": "Venice",
+    "region": "Europe",
+    "country": null,
+    "key": "venice"
+  },
+  {
+    "name": "Vienna",
+    "region": "Europe",
+    "country": null,
+    "key": "vienna"
+  },
+  {
+    "name": "Warsaw",
+    "region": "Europe",
+    "country": null,
+    "key": "warsaw"
+  },
+  {
+    "name": "Zagreb",
+    "region": "Europe",
+    "country": null,
+    "key": "zagreb"
+  },
+  {
+    "name": "Zurich",
+    "region": "Europe",
+    "country": null,
+    "key": "zurich"
+  },
+  {
+    "name": "Atlanta",
+    "region": "North America",
+    "country": null,
+    "key": "atlanta"
+  },
+  {
+    "name": "Austin",
+    "region": "North America",
+    "country": null,
+    "key": "austin"
+  },
+  {
+    "name": "Boston",
+    "region": "North America",
+    "country": null,
+    "key": "boston"
+  },
+  {
+    "name": "Calgary",
+    "region": "North America",
+    "country": null,
+    "key": "calgary"
+  },
+  {
+    "name": "Chicago",
+    "region": "North America",
+    "country": null,
+    "key": "chicago"
+  },
+  {
+    "name": "Dallas",
+    "region": "North America",
+    "country": null,
+    "key": "dallas"
+  },
+  {
+    "name": "Denver",
+    "region": "North America",
+    "country": null,
+    "key": "denver"
+  },
+  {
+    "name": "Honolulu",
+    "region": "North America",
+    "country": null,
+    "key": "honolulu"
+  },
+  {
+    "name": "Houston",
+    "region": "North America",
+    "country": null,
+    "key": "houston"
+  },
+  {
+    "name": "Las Vegas",
+    "region": "North America",
+    "country": null,
+    "key": "las-vegas"
+  },
+  {
+    "name": "Los Angeles",
+    "region": "North America",
+    "country": null,
+    "key": "los-angeles"
+  },
+  {
+    "name": "Miami",
+    "region": "North America",
+    "country": null,
+    "key": "miami"
+  },
+  {
+    "name": "Montreal",
+    "region": "North America",
+    "country": null,
+    "key": "montreal"
+  },
+  {
+    "name": "Nashville",
+    "region": "North America",
+    "country": null,
+    "key": "nashville"
+  },
+  {
+    "name": "New Orleans",
+    "region": "North America",
+    "country": null,
+    "key": "new-orleans"
+  },
+  {
+    "name": "New York City",
+    "region": "North America",
+    "country": null,
+    "key": "new-york-city"
+  },
+  {
+    "name": "Orlando",
+    "region": "North America",
+    "country": null,
+    "key": "orlando"
+  },
+  {
+    "name": "Ottawa",
+    "region": "North America",
+    "country": null,
+    "key": "ottawa"
+  },
+  {
+    "name": "Philadelphia",
+    "region": "North America",
+    "country": null,
+    "key": "philadelphia"
+  },
+  {
+    "name": "Phoenix",
+    "region": "North America",
+    "country": null,
+    "key": "phoenix"
+  },
+  {
+    "name": "Portland",
+    "region": "North America",
+    "country": null,
+    "key": "portland"
+  },
+  {
+    "name": "Quebec City",
+    "region": "North America",
+    "country": null,
+    "key": "quebec-city"
+  },
+  {
+    "name": "San Diego",
+    "region": "North America",
+    "country": null,
+    "key": "san-diego"
+  },
+  {
+    "name": "San Francisco",
+    "region": "North America",
+    "country": null,
+    "key": "san-francisco"
+  },
+  {
+    "name": "Seattle",
+    "region": "North America",
+    "country": null,
+    "key": "seattle"
+  },
+  {
+    "name": "Toronto",
+    "region": "North America",
+    "country": null,
+    "key": "toronto"
+  },
+  {
+    "name": "Vancouver",
+    "region": "North America",
+    "country": null,
+    "key": "vancouver"
+  },
+  {
+    "name": "Washington DC",
+    "region": "North America",
+    "country": null,
+    "key": "washington-dc"
+  },
+  {
+    "name": "Yellowstone",
+    "region": "North America",
+    "country": null,
+    "key": "yellowstone"
+  },
+  {
+    "name": "Antigua Guatemala",
+    "region": "Latin America",
+    "country": null,
+    "key": "antigua-guatemala"
+  },
+  {
+    "name": "Buenos Aires",
+    "region": "Latin America",
+    "country": null,
+    "key": "buenos-aires"
+  },
+  {
+    "name": "Cancun",
+    "region": "Latin America",
+    "country": null,
+    "key": "cancun"
+  },
+  {
+    "name": "Cartagena",
+    "region": "Latin America",
+    "country": null,
+    "key": "cartagena"
+  },
+  {
+    "name": "Cusco",
+    "region": "Latin America",
+    "country": null,
+    "key": "cusco"
+  },
+  {
+    "name": "Havana",
+    "region": "Latin America",
+    "country": null,
+    "key": "havana"
+  },
+  {
+    "name": "La Paz",
+    "region": "Latin America",
+    "country": null,
+    "key": "la-paz"
+  },
+  {
+    "name": "Lima",
+    "region": "Latin America",
+    "country": null,
+    "key": "lima"
+  },
+  {
+    "name": "Mexico City",
+    "region": "Latin America",
+    "country": null,
+    "key": "mexico-city"
+  },
+  {
+    "name": "Montevideo",
+    "region": "Latin America",
+    "country": null,
+    "key": "montevideo"
+  },
+  {
+    "name": "Oaxaca",
+    "region": "Latin America",
+    "country": null,
+    "key": "oaxaca"
+  },
+  {
+    "name": "Panama City",
+    "region": "Latin America",
+    "country": null,
+    "key": "panama-city"
+  },
+  {
+    "name": "Rio de Janeiro",
+    "region": "Latin America",
+    "country": null,
+    "key": "rio-de-janeiro"
+  },
+  {
+    "name": "Santiago",
+    "region": "Latin America",
+    "country": null,
+    "key": "santiago"
+  },
+  {
+    "name": "Sao Paulo",
+    "region": "Latin America",
+    "country": null,
+    "key": "sao-paulo"
+  },
+  {
+    "name": "Accra",
+    "region": "Africa",
+    "country": null,
+    "key": "accra"
+  },
+  {
+    "name": "Addis Ababa",
+    "region": "Africa",
+    "country": null,
+    "key": "addis-ababa"
+  },
+  {
+    "name": "Cape Town",
+    "region": "Africa",
+    "country": null,
+    "key": "cape-town"
+  },
+  {
+    "name": "Cairo",
+    "region": "Africa",
+    "country": null,
+    "key": "cairo"
+  },
+  {
+    "name": "Casablanca",
+    "region": "Africa",
+    "country": null,
+    "key": "casablanca"
+  },
+  {
+    "name": "Dakar",
+    "region": "Africa",
+    "country": null,
+    "key": "dakar"
+  },
+  {
+    "name": "Johannesburg",
+    "region": "Africa",
+    "country": null,
+    "key": "johannesburg"
+  },
+  {
+    "name": "Marrakech",
+    "region": "Africa",
+    "country": null,
+    "key": "marrakech"
+  },
+  {
+    "name": "Nairobi",
+    "region": "Africa",
+    "country": null,
+    "key": "nairobi"
+  },
+  {
+    "name": "Stone Town",
+    "region": "Africa",
+    "country": null,
+    "key": "stone-town"
+  },
+  {
+    "name": "Tunis",
+    "region": "Africa",
+    "country": null,
+    "key": "tunis"
+  },
+  {
+    "name": "Victoria Falls",
+    "region": "Africa",
+    "country": null,
+    "key": "victoria-falls"
+  },
+  {
+    "name": "Windhoek",
+    "region": "Africa",
+    "country": null,
+    "key": "windhoek"
+  },
+  {
+    "name": "Auckland",
+    "region": "Oceania",
+    "country": null,
+    "key": "auckland"
+  },
+  {
+    "name": "Brisbane",
+    "region": "Oceania",
+    "country": null,
+    "key": "brisbane"
+  },
+  {
+    "name": "Cairns",
+    "region": "Oceania",
+    "country": null,
+    "key": "cairns"
+  },
+  {
+    "name": "Christchurch",
+    "region": "Oceania",
+    "country": null,
+    "key": "christchurch"
+  },
+  {
+    "name": "Melbourne",
+    "region": "Oceania",
+    "country": null,
+    "key": "melbourne"
+  },
+  {
+    "name": "Perth",
+    "region": "Oceania",
+    "country": null,
+    "key": "perth"
+  },
+  {
+    "name": "Queenstown",
+    "region": "Oceania",
+    "country": null,
+    "key": "queenstown"
+  },
+  {
+    "name": "Sydney",
+    "region": "Oceania",
+    "country": null,
+    "key": "sydney"
+  }
+]
