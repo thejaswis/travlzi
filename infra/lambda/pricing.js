@@ -17,7 +17,7 @@ const ALIASES = Object.freeze({
 });
 
 function cityKey(value) {
-  const key = String(value || "").trim().toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/\\s+/g, " ");
+  const key = String(value || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ");
   return ALIASES[key] || key;
 }
 
