@@ -1,0 +1,342 @@
+{
+  "snapshotDate": "2026-12-15",
+  "source": "Travlzi curated destination coordinates and major city/gateway coordinates; see pricing model notes",
+  "coordinates": {
+    "mysuru": {
+      "name": "Mysuru",
+      "lat": 12.2958,
+      "lon": 76.6394,
+      "country": "India"
+    },
+    "bengaluru": {
+      "name": "Bengaluru",
+      "lat": 12.9716,
+      "lon": 77.5946,
+      "country": "India"
+    },
+    "mumbai": {
+      "name": "Mumbai",
+      "lat": 19.076,
+      "lon": 72.8777,
+      "country": "India"
+    },
+    "delhi": {
+      "name": "Delhi",
+      "lat": 28.6139,
+      "lon": 77.209,
+      "country": "India"
+    },
+    "agra": {
+      "name": "Agra",
+      "lat": 27.1767,
+      "lon": 78.0081,
+      "country": "India"
+    },
+    "jaipur": {
+      "name": "Jaipur",
+      "lat": 26.9124,
+      "lon": 75.7873,
+      "country": "India"
+    },
+    "udaipur": {
+      "name": "Udaipur",
+      "lat": 24.5854,
+      "lon": 73.7125,
+      "country": "India"
+    },
+    "jodhpur": {
+      "name": "Jodhpur",
+      "lat": 26.2389,
+      "lon": 73.0243,
+      "country": "India"
+    },
+    "jaisalmer": {
+      "name": "Jaisalmer",
+      "lat": 26.9157,
+      "lon": 70.9083,
+      "country": "India"
+    },
+    "varanasi": {
+      "name": "Varanasi",
+      "lat": 25.3176,
+      "lon": 82.9739,
+      "country": "India"
+    },
+    "amritsar": {
+      "name": "Amritsar",
+      "lat": 31.634,
+      "lon": 74.8723,
+      "country": "India"
+    },
+    "shimla": {
+      "name": "Shimla",
+      "lat": 31.1048,
+      "lon": 77.1734,
+      "country": "India"
+    },
+    "manali": {
+      "name": "Manali",
+      "lat": 32.2432,
+      "lon": 77.1892,
+      "country": "India"
+    },
+    "srinagar": {
+      "name": "Srinagar",
+      "lat": 34.0837,
+      "lon": 74.7973,
+      "country": "India"
+    },
+    "leh": {
+      "name": "Leh",
+      "lat": 34.1526,
+      "lon": 77.5771,
+      "country": "India"
+    },
+    "rishikesh": {
+      "name": "Rishikesh",
+      "lat": 30.0869,
+      "lon": 78.2676,
+      "country": "India"
+    },
+    "kolkata": {
+      "name": "Kolkata",
+      "lat": 22.5726,
+      "lon": 88.3639,
+      "country": "India"
+    },
+    "darjeeling": {
+      "name": "Darjeeling",
+      "lat": 27.041,
+      "lon": 88.2663,
+      "country": "India"
+    },
+    "gangtok": {
+      "name": "Gangtok",
+      "lat": 27.3389,
+      "lon": 88.6065,
+      "country": "India"
+    },
+    "hyderabad": {
+      "name": "Hyderabad",
+      "lat": 17.385,
+      "lon": 78.4867,
+      "country": "India"
+    },
+    "chennai": {
+      "name": "Chennai",
+      "lat": 13.0827,
+      "lon": 80.2707,
+      "country": "India"
+    },
+    "paris": {
+      "name": "Paris",
+      "lat": 48.8566,
+      "lon": 2.3522,
+      "country": "France"
+    },
+    "london": {
+      "name": "London",
+      "lat": 51.5072,
+      "lon": -0.1276,
+      "country": "United Kingdom"
+    },
+    "rome": {
+      "name": "Rome",
+      "lat": 41.9028,
+      "lon": 12.4964,
+      "country": "Italy"
+    },
+    "barcelona": {
+      "name": "Barcelona",
+      "lat": 41.3874,
+      "lon": 2.1686,
+      "country": "Spain"
+    },
+    "amsterdam": {
+      "name": "Amsterdam",
+      "lat": 52.3676,
+      "lon": 4.9041,
+      "country": "Netherlands"
+    },
+    "prague": {
+      "name": "Prague",
+      "lat": 50.0755,
+      "lon": 14.4378,
+      "country": "Czechia"
+    },
+    "vienna": {
+      "name": "Vienna",
+      "lat": 48.2082,
+      "lon": 16.3738,
+      "country": "Austria"
+    },
+    "istanbul": {
+      "name": "Istanbul",
+      "lat": 41.0082,
+      "lon": 28.9784,
+      "country": "Türkiye"
+    },
+    "dubai": {
+      "name": "Dubai",
+      "lat": 25.2048,
+      "lon": 55.2708,
+      "country": "United Arab Emirates"
+    },
+    "singapore": {
+      "name": "Singapore",
+      "lat": 1.3521,
+      "lon": 103.8198,
+      "country": "Singapore"
+    },
+    "bangkok": {
+      "name": "Bangkok",
+      "lat": 13.7563,
+      "lon": 100.5018,
+      "country": "Thailand"
+    },
+    "kuala lumpur": {
+      "name": "Kuala Lumpur",
+      "lat": 3.139,
+      "lon": 101.6869,
+      "country": "Malaysia"
+    },
+    "tokyo": {
+      "name": "Tokyo",
+      "lat": 35.6762,
+      "lon": 139.6503,
+      "country": "Japan"
+    },
+    "seoul": {
+      "name": "Seoul",
+      "lat": 37.5665,
+      "lon": 126.978,
+      "country": "South Korea"
+    },
+    "hong kong": {
+      "name": "Hong Kong",
+      "lat": 22.3193,
+      "lon": 114.1694,
+      "country": "Hong Kong"
+    },
+    "new york city": {
+      "name": "New York City",
+      "lat": 40.7128,
+      "lon": -74.006,
+      "country": "United States"
+    },
+    "san francisco": {
+      "name": "San Francisco",
+      "lat": 37.7749,
+      "lon": -122.4194,
+      "country": "United States"
+    },
+    "los angeles": {
+      "name": "Los Angeles",
+      "lat": 34.0522,
+      "lon": -118.2437,
+      "country": "United States"
+    },
+    "cape town": {
+      "name": "Cape Town",
+      "lat": -33.9249,
+      "lon": 18.4241,
+      "country": "South Africa"
+    },
+    "cairo": {
+      "name": "Cairo",
+      "lat": 30.0444,
+      "lon": 31.2357,
+      "country": "Egypt"
+    },
+    "sydney": {
+      "name": "Sydney",
+      "lat": -33.8688,
+      "lon": 151.2093,
+      "country": "Australia"
+    },
+    "ahmedabad": {
+      "name": "Ahmedabad",
+      "lat": 23.0225,
+      "lon": 72.5714,
+      "country": "India"
+    },
+    "kochi": {
+      "name": "Kochi",
+      "lat": 9.9312,
+      "lon": 76.2673,
+      "country": "India"
+    },
+    "coimbatore": {
+      "name": "Coimbatore",
+      "lat": 11.0168,
+      "lon": 76.9558,
+      "country": "India"
+    },
+    "chandigarh": {
+      "name": "Chandigarh",
+      "lat": 30.7333,
+      "lon": 76.7794,
+      "country": "India"
+    },
+    "dehradun": {
+      "name": "Dehradun",
+      "lat": 30.3165,
+      "lon": 78.0322,
+      "country": "India"
+    },
+    "bagdogra": {
+      "name": "Bagdogra",
+      "lat": 26.6812,
+      "lon": 88.3286,
+      "country": "India"
+    },
+    "pune": {
+      "name": "Pune",
+      "lat": 18.5204,
+      "lon": 73.8567,
+      "country": "India"
+    },
+    "lucknow": {
+      "name": "Lucknow",
+      "lat": 26.8467,
+      "lon": 80.9462,
+      "country": "India"
+    },
+    "bhopal": {
+      "name": "Bhopal",
+      "lat": 23.2599,
+      "lon": 77.4126,
+      "country": "India"
+    },
+    "nagpur": {
+      "name": "Nagpur",
+      "lat": 21.1458,
+      "lon": 79.0882,
+      "country": "India"
+    },
+    "mangaluru": {
+      "name": "Mangaluru",
+      "lat": 12.9141,
+      "lon": 74.856,
+      "country": "India"
+    },
+    "navi mumbai": {
+      "name": "Navi Mumbai",
+      "lat": 19.033,
+      "lon": 73.0297,
+      "country": "India"
+    },
+    "zurich": {
+      "name": "Zurich",
+      "lat": 47.3769,
+      "lon": 8.5417,
+      "country": "Switzerland"
+    },
+    "osaka": {
+      "name": "Osaka",
+      "lat": 34.6937,
+      "lon": 135.5023,
+      "country": "Japan"
+    }
+  }
+}

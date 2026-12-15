@@ -155,6 +155,20 @@ export class TravlziStack extends cdk.Stack {
         cdk.Aws.ACCOUNT_ID, ':', api.apiId, '/*/POST/api/pricing/estimate',
       ]),
     });
+    new apigwv2.CfnRoute(this, 'PricingCatalogueRoute', {
+      apiId: api.apiId,
+      routeKey: 'GET /api/pricing/catalogue',
+      target: cdk.Fn.join('', ['integrations/', pricingIntegration.ref]),
+    });
+    new lambda.CfnPermission(this, 'PricingCataloguePermission', {
+      action: 'lambda:InvokeFunction',
+      functionName: apiHandler.functionArn,
+      principal: 'apigateway.amazonaws.com',
+      sourceArn: cdk.Fn.join('', [
+        'arn:', cdk.Aws.PARTITION, ':execute-api:', cdk.Aws.REGION, ':',
+        cdk.Aws.ACCOUNT_ID, ':', api.apiId, '/*/GET/api/pricing/catalogue',
+      ]),
+    });
 
     // Existing planner remains available without an account.
     api.addRoutes({
