@@ -181,9 +181,6 @@ function airportAccessFor(destination) {
   const aliases={"puducherry":"pondicherry","mysore":"mysuru","new york":"new york city","agatti":"agatti island"};
   return DESTINATION_AIRPORT_ACCESS[aliases[key]||key]||null;
 }
-const EUROPE_DESTINATIONS = new Set([
-  "interlaken","inverness","london","paris","rome","barcelona","amsterdam","prague","vienna"
-]);
 function roundHundred(value) { return Math.max(0, Math.round(value / 100) * 100); }
 function estimateBudget(input) {
   const nights = Number.isInteger(input.nights) ? input.nights :
