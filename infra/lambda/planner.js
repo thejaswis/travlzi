@@ -5,6 +5,7 @@ const {
 const { randomUUID } = require("node:crypto");
 const { buildPricingSnapshot, buildDestinationPricingCatalogue } = require("./pricing");
 const DESTINATION_PRICING_CATALOGUE = require("./destination-pricing-catalogue.json");
+const CITY_PRICING_COORDINATES = require("./city-pricing-coordinates.json").coordinates;
 
 const ddb = new DynamoDBClient({});
 const tableName = process.env.USER_DATA_TABLE;
@@ -198,7 +199,7 @@ function estimateBudget(input) {
     rooms,
     cabin: "economy",
     snapshotDate: input.snapshotDate || "2026-12-15"
-  }, DESTINATION_DAILY_COSTS_INR);
+  }, DESTINATION_DAILY_COSTS_INR, CITY_PRICING_COORDINATES);
   const hotel = snapshot.components.accommodation;
   const hotelPerPersonForTrip = hotel.tripTotal ? {
     min: Math.round(hotel.tripTotal.min / travellers),
@@ -232,22 +233,28 @@ function estimateBudget(input) {
       priceStatus: "indicative-estimate"
     },
     tripEstimate: {
-      basis: "destination-specific-pricing-snapshot",
+      basis: "destination-specific-indicative-pricing-snapshot",
       origin: input.origin,
       destination: input.destination,
       roomsNeeded: rooms,
-      flightsReturnPerPerson: null,
-      flightPricingStatus: "unavailable",
+      flightsReturnPerPerson: snapshot.components.flights.perPerson?.estimate ?? null,
+      flightEstimatePerPerson: snapshot.components.flights.perPerson,
+      flightEstimateGroup: snapshot.components.flights.range,
+      flightPricingStatus: snapshot.components.flights.status,
+      flightDistanceKm: snapshot.components.flights.distanceKm,
       hotelPerRoomPerNight: hotel.nightlyRoom || null,
       hotelPerPersonForTrip,
-      totalPerPerson: null,
-      totalGroup: null,
-      totalStatus: "incomplete",
-      disclaimer: "A complete trip total is withheld because no verified route-specific flight quote is available."
+      totalPerPerson: snapshot.total.status === "indicative-estimate"
+        ? Math.round(snapshot.components.flights.perPerson.estimate + (estimatedDaily * days)) : null,
+      totalGroup: snapshot.total.status === "indicative-estimate"
+        ? Math.round(snapshot.components.flights.amount + (estimatedDaily * days * travellers)) : null,
+      totalStatus: snapshot.total.status,
+      totalRange: snapshot.total.range,
+      disclaimer: "Indicative planning estimates only. The flight figure is modelled from this city pair's great-circle distance; the hotel figure is derived from Travlzi's destination daily baseline. Neither is a supplier quote."
     },
     pricingSnapshot: snapshot,
-    pricingType: "mixed-with-unavailable-components",
-    disclaimer: "Hotel amounts, when present, are indicative planning estimates only. Return economy flights are unavailable until an approved live provider returns a route-specific quote. No unavailable price is replaced with a regional or invented fare."
+    pricingType: snapshot.total.status === "indicative-estimate" ? "indicative-estimate" : "indicative-with-unavailable-components",
+    disclaimer: "All figures are indicative planning estimates, not live prices or booking quotes. Flight estimates use the exact origin-destination pair and are shown only when both cities have coordinates and country data. Hotel estimates use destination-specific Travlzi baselines. Missing data remains unavailable."
   };
 }
 function userClaims(event) {
