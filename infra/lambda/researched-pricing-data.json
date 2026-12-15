@@ -749,7 +749,7 @@
       "luxuryUsd": 600
     }
   ],
-  "flightSourceNotes": "Stored route fare observations; one-way economy per person. Doubled for a clearly-labelled return-trip planning reference only; not a quote or date-matched booking price.",
+  "flightSourceNotes": "Stored one-way economy fare observations or route-guide samples. Each row retains source, checked date and (where supplied) departure date. The planner doubles the sample only as a rough return-trip reference; it is not a live quote or date-matched booking price.",
   "flights": [
     {
       "origin": "Bengaluru",
@@ -799,6 +799,236 @@
       "fareBasis": "usual one-way fare; observed route range",
       "source": "TripSahayak Flights",
       "sourceUrl": "https://flights.tripsahayak.com/?from=BLR"
+    },
+    {
+      "origin": "Bengaluru",
+      "destination": "Pune",
+      "oneWayINR": 8613,
+      "observedDate": "2026-12-15",
+      "departureDate": "2027-02-01",
+      "fareBasis": "lowest published one-way economy fare for the stated future departure date",
+      "source": "India Cheap Flights",
+      "sourceUrl": "https://indiacheapflights.com/flights-from-bengaluru/"
+    },
+    {
+      "origin": "Bengaluru",
+      "destination": "Kochi",
+      "oneWayINR": 9197,
+      "observedDate": "2026-12-15",
+      "departureDate": "2027-03-01",
+      "fareBasis": "lowest published one-way economy fare for the stated future departure date",
+      "source": "India Cheap Flights",
+      "sourceUrl": "https://indiacheapflights.com/flights-from-bengaluru/"
+    },
+    {
+      "origin": "Bengaluru",
+      "destination": "Hyderabad",
+      "oneWayINR": 10098,
+      "observedDate": "2026-12-15",
+      "departureDate": "2027-01-14",
+      "fareBasis": "lowest published one-way economy fare for the stated future departure date",
+      "source": "India Cheap Flights",
+      "sourceUrl": "https://indiacheapflights.com/flights-from-bengaluru/"
+    },
+    {
+      "origin": "Bengaluru",
+      "destination": "Thiruvananthapuram",
+      "oneWayINR": 11774,
+      "observedDate": "2026-12-15",
+      "departureDate": "2027-01-20",
+      "fareBasis": "lowest published one-way economy fare for the stated future departure date",
+      "source": "India Cheap Flights",
+      "sourceUrl": "https://indiacheapflights.com/flights-from-bengaluru/"
+    },
+    {
+      "origin": "Bengaluru",
+      "destination": "Jaipur",
+      "oneWayINR": 16408,
+      "observedDate": "2026-12-15",
+      "departureDate": "2026-12-30",
+      "fareBasis": "lowest published one-way economy fare for the stated future departure date",
+      "source": "India Cheap Flights",
+      "sourceUrl": "https://indiacheapflights.com/flights-from-bengaluru/"
+    },
+    {
+      "origin": "Bengaluru",
+      "destination": "Dubai",
+      "oneWayINR": 13638,
+      "observedDate": "2026-12-15",
+      "departureDate": null,
+      "fareBasis": "published route-guide lowest fare; date not specified in indexed route summary",
+      "source": "India Cheap Flights",
+      "sourceUrl": "https://indiacheapflights.com/flights-from-bengaluru/"
+    },
+    {
+      "origin": "Bengaluru",
+      "destination": "Cairo",
+      "oneWayINR": 29384,
+      "observedDate": "2026-12-15",
+      "departureDate": null,
+      "fareBasis": "published route-guide lowest fare; date not specified in indexed route summary",
+      "source": "India Cheap Flights",
+      "sourceUrl": "https://indiacheapflights.com/flights-from-bengaluru/"
+    },
+    {
+      "origin": "Bengaluru",
+      "destination": "Kuala Lumpur",
+      "oneWayINR": 13296,
+      "observedDate": "2026-12-15",
+      "departureDate": null,
+      "fareBasis": "published route-guide lowest fare; date not specified in indexed route summary",
+      "source": "India Cheap Flights",
+      "sourceUrl": "https://indiacheapflights.com/flights-from-bengaluru/"
+    },
+    {
+      "origin": "Bengaluru",
+      "destination": "Doha",
+      "oneWayINR": 16535,
+      "observedDate": "2026-12-15",
+      "departureDate": null,
+      "fareBasis": "published route-guide lowest fare; date not specified in indexed route summary",
+      "source": "India Cheap Flights",
+      "sourceUrl": "https://indiacheapflights.com/flights-from-bengaluru/"
+    },
+    {
+      "origin": "Bengaluru",
+      "destination": "Colombo",
+      "oneWayINR": 23286,
+      "observedDate": "2026-12-15",
+      "departureDate": null,
+      "fareBasis": "published route-guide lowest fare; date not specified in indexed route summary",
+      "source": "India Cheap Flights",
+      "sourceUrl": "https://indiacheapflights.com/flights-from-bengaluru/"
+    },
+    {
+      "origin": "Bengaluru",
+      "destination": "Male",
+      "oneWayINR": 28603,
+      "observedDate": "2026-12-15",
+      "departureDate": null,
+      "fareBasis": "published route-guide lowest fare; date not specified in indexed route summary",
+      "source": "India Cheap Flights",
+      "sourceUrl": "https://indiacheapflights.com/flights-from-bengaluru/"
+    },
+    {
+      "origin": "Bengaluru",
+      "destination": "Frankfurt",
+      "oneWayINR": 22381,
+      "observedDate": "2026-12-15",
+      "departureDate": null,
+      "fareBasis": "published route-guide lowest fare; date not specified in indexed route summary",
+      "source": "India Cheap Flights",
+      "sourceUrl": "https://indiacheapflights.com/flights-from-bengaluru/"
+    },
+    {
+      "origin": "Bengaluru",
+      "destination": "Singapore",
+      "oneWayINR": 16175,
+      "observedDate": "2026-12-15",
+      "departureDate": null,
+      "fareBasis": "published route-guide lowest fare; date not specified in indexed route summary",
+      "source": "India Cheap Flights",
+      "sourceUrl": "https://indiacheapflights.com/bengaluru-to-singapore-flights/"
+    },
+    {
+      "origin": "Bengaluru",
+      "destination": "Bangkok",
+      "oneWayINR": 13626,
+      "observedDate": "2026-12-15",
+      "departureDate": "2027-01-11",
+      "fareBasis": "lowest published one-way economy fare for the stated future departure date",
+      "source": "India Cheap Flights",
+      "sourceUrl": "https://indiacheapflights.com/flights-from-bengaluru/"
+    },
+    {
+      "origin": "Bengaluru",
+      "destination": "Ho Chi Minh City",
+      "oneWayINR": 14910,
+      "observedDate": "2026-12-15",
+      "departureDate": "2027-01-06",
+      "fareBasis": "lowest published one-way economy fare for the stated future departure date",
+      "source": "India Cheap Flights",
+      "sourceUrl": "https://indiacheapflights.com/flights-from-bengaluru/"
+    },
+    {
+      "origin": "Bengaluru",
+      "destination": "London",
+      "oneWayINR": 62084,
+      "observedDate": "2026-12-15",
+      "departureDate": null,
+      "fareBasis": "published route-guide lowest fare; date not specified in indexed route summary",
+      "source": "India Cheap Flights",
+      "sourceUrl": "https://indiacheapflights.com/bengaluru-to-london-flights/"
+    },
+    {
+      "origin": "Hyderabad",
+      "destination": "Bangkok",
+      "oneWayINR": 15725,
+      "observedDate": "2026-12-15",
+      "departureDate": null,
+      "fareBasis": "published route-guide lowest fare; date not specified in indexed route summary",
+      "source": "India Cheap Flights",
+      "sourceUrl": "https://indiacheapflights.com/hyderabad-to-bangkok-flights/"
+    },
+    {
+      "origin": "Hyderabad",
+      "destination": "Dubai",
+      "oneWayINR": 12881,
+      "observedDate": "2026-12-15",
+      "departureDate": null,
+      "fareBasis": "published route-guide lowest fare; date not specified in indexed route summary",
+      "source": "India Cheap Flights",
+      "sourceUrl": "https://indiacheapflights.com/flights-from-hyderabad/"
+    },
+    {
+      "origin": "Hyderabad",
+      "destination": "Kuala Lumpur",
+      "oneWayINR": 15842,
+      "observedDate": "2026-12-15",
+      "departureDate": null,
+      "fareBasis": "published route-guide lowest fare; date not specified in indexed route summary",
+      "source": "India Cheap Flights",
+      "sourceUrl": "https://indiacheapflights.com/flights-from-hyderabad/"
+    },
+    {
+      "origin": "Hyderabad",
+      "destination": "Ho Chi Minh City",
+      "oneWayINR": 10158,
+      "observedDate": "2026-12-15",
+      "departureDate": null,
+      "fareBasis": "published route-guide lowest fare; date not specified in indexed route summary",
+      "source": "India Cheap Flights",
+      "sourceUrl": "https://indiacheapflights.com/flights-from-hyderabad/"
+    },
+    {
+      "origin": "Hyderabad",
+      "destination": "London",
+      "oneWayINR": 23346,
+      "observedDate": "2026-12-15",
+      "departureDate": null,
+      "fareBasis": "published route-guide lowest fare; date not specified in indexed route summary",
+      "source": "India Cheap Flights",
+      "sourceUrl": "https://indiacheapflights.com/flights-from-hyderabad/"
+    },
+    {
+      "origin": "Hyderabad",
+      "destination": "Colombo",
+      "oneWayINR": 11104,
+      "observedDate": "2026-12-15",
+      "departureDate": null,
+      "fareBasis": "published route-guide lowest fare; date not specified in indexed route summary",
+      "source": "India Cheap Flights",
+      "sourceUrl": "https://indiacheapflights.com/flights-from-hyderabad/"
+    },
+    {
+      "origin": "Hyderabad",
+      "destination": "Doha",
+      "oneWayINR": 17478,
+      "observedDate": "2026-12-15",
+      "departureDate": null,
+      "fareBasis": "published route-guide lowest fare; date not specified in indexed route summary",
+      "source": "India Cheap Flights",
+      "sourceUrl": "https://indiacheapflights.com/flights-from-hyderabad/"
     }
   ]
 }
