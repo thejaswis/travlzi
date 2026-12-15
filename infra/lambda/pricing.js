@@ -23,7 +23,7 @@ const ALIASES = Object.freeze({
 });
 
 function cityKey(value) {
-  const key = String(value || "").trim().toLowerCase().replace(/\\s+/g, " ");
+  const key = String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
   return ALIASES[key] || key;
 }
 
