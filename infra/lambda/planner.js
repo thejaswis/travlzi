@@ -213,7 +213,7 @@ function estimateBudget(input) {
     min: Math.round(hotel.tripTotal.min / travellers),
     max: Math.round(hotel.tripTotal.max / travellers)
   } : null;
-  const estimatedDaily = baseDaily === null ? null : Math.round(baseDaily);
+  const baselineType = destinationBaselineType(input.destination, DESTINATION_PRICING_CATALOGUE, DESTINATION_DAILY_COSTS_BASELINE_INR);\n  const estimatedDaily = baseDaily === null ? null : Math.round(baseDaily);
   const categorySplit = baseDaily === null ? null : {
     accommodation: roundHundred(baseDaily * 0.38),
     food: roundHundred(baseDaily * 0.27),
