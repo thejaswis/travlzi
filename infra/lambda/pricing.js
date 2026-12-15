@@ -9,7 +9,7 @@ const DEFAULT_BASELINE = Object.freeze({
 });
 
 const ALIASES = Object.freeze({
-  bangalore: "bengaluru", bombay: "mumbai", madras: "chennai", calcutta: "kolkata",
+  bangalore: "bengaluru", bombay: "mumbai", madras: "chennai", calcutta: "kolkata", delhi: "new delhi",
   mysore: "mysuru", pondicherry: "puducherry", cochin: "kochi",
   trivandrum: "thiruvananthapuram", calicut: "kozhikode", alleppey: "alappuzha",
   gurgaon: "gurugram", "new delhi": "new delhi", "new york": "new york city",
