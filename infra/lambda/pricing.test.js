@@ -2,76 +2,75 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
-  SNAPSHOT_DATE, DEFAULT_BASELINE, completeDestinationDailyCosts, buildPricingSnapshot, buildDestinationPricingCatalogue
+  SNAPSHOT_DATE, DEFAULT_BASELINE, destinationDailyCostInr,
+  destinationBaselineType, flightEstimate, buildPricingSnapshot,
+  buildDestinationPricingCatalogue
 } = require("./pricing");
 const catalogue = require("./destination-pricing-catalogue.json");
-const coordinates = require("./city-pricing-coordinates.json").coordinates;
 
-const dailyCosts = { paris: 18000, singapore: 16500 };
-
-test("standard baseline is dated and uses two travellers, four nights and one room", () => {
+test("research snapshot records its source and current FX date", () => {
   assert.equal(SNAPSHOT_DATE, "2026-12-15");
   assert.equal(DEFAULT_BASELINE.origin, "Bengaluru");
   assert.equal(DEFAULT_BASELINE.travellers, 2);
   assert.equal(DEFAULT_BASELINE.nights, 4);
-  assert.equal(DEFAULT_BASELINE.rooms, 1);
-  assert.equal(DEFAULT_BASELINE.currency, "INR");
 });
 
-test("known city pair receives a route-distance economy return estimate", () => {
+test("Milan uses published tier prices converted with the dated RBI/FBIL rate", () => {
+  assert.equal(destinationDailyCostInr("Milan", "economy"), 5100);
+  assert.equal(destinationDailyCostInr("Milan", "premium"), 12900);
+  assert.equal(destinationDailyCostInr("Milan", "luxury"), 36900);
+  assert.equal(destinationBaselineType("Milan"), "researched-city-source");
+});
+
+test("a city outside the researched set remains unavailable instead of receiving a regional guess", () => {
+  assert.equal(destinationDailyCostInr("Puducherry", "premium"), null);
+  assert.equal(destinationBaselineType("Puducherry"), "unavailable");
+});
+
+test("stored route fare sample is used instead of a distance formula", () => {
+  const flight = flightEstimate("Bengaluru", "Delhi", 2);
+  assert.equal(flight.status, "indicative-estimate");
+  assert.equal(flight.oneWayPerPerson.estimate, 10514);
+  assert.equal(flight.perPerson.estimate, 21000);
+  assert.equal(flight.amount, 42000);
+  assert.equal(flight.observedAt, "2026-12-15");
+  assert.ok(flight.sourceUrl.includes("airindiaexpress.com"));
+});
+
+test("an unresearched flight route remains unavailable", () => {
+  const flight = flightEstimate("Hyderabad", "Paris", 2);
+  assert.equal(flight.status, "unavailable");
+  assert.equal(flight.amount, null);
+});
+
+test("total combines sourced on-ground cost and a stored flight reference only when both exist", () => {
   const snapshot = buildPricingSnapshot({
-    origin: "Hyderabad", destination: "Paris", travellers: 2, nights: 4, rooms: 1
-  }, dailyCosts, coordinates);
-  assert.equal(snapshot.route.origin, "Hyderabad");
-  assert.equal(snapshot.route.destination, "Paris");
+    origin: "Bengaluru", destination: "Delhi", travellers: 2, nights: 4, budgetTier: "premium"
+  });
+  assert.equal(snapshot.components.onGround.status, "indicative-estimate");
   assert.equal(snapshot.components.flights.status, "indicative-estimate");
-  assert.ok(snapshot.components.flights.distanceKm > 0);
-  assert.ok(snapshot.components.flights.perPerson.min < snapshot.components.flights.perPerson.max);
-  assert.equal(snapshot.components.accommodation.status, "indicative-estimate");
+  assert.equal(snapshot.components.accommodation.status, "included-in-on-ground-total");
   assert.equal(snapshot.total.status, "indicative-estimate");
   assert.ok(snapshot.total.amount > snapshot.components.flights.amount);
+  assert.equal(snapshot.dataQuality.liveQuotes, 0);
 });
 
-test("changing the origin changes the route-specific estimate", () => {
-  const a = buildPricingSnapshot({ origin: "Hyderabad", destination: "Paris", travellers: 2, nights: 4 }, dailyCosts, coordinates);
-  const b = buildPricingSnapshot({ origin: "Bengaluru", destination: "Paris", travellers: 2, nights: 4 }, dailyCosts, coordinates);
-  assert.notEqual(a.components.flights.distanceKm, b.components.flights.distanceKm);
-  assert.notEqual(a.components.flights.amount, b.components.flights.amount);
-});
-
-test("unknown city coordinates and missing hotel baselines remain unavailable", () => {
+test("a complete total is withheld when route fare data is not available", () => {
   const snapshot = buildPricingSnapshot({
-    origin: "Unknown Origin City", destination: "Aizawl", travellers: 2, nights: 4, rooms: 1
-  }, dailyCosts, coordinates);
+    origin: "Hyderabad", destination: "Milan", travellers: 2, nights: 4, budgetTier: "premium"
+  });
+  assert.equal(snapshot.components.onGround.status, "indicative-estimate");
   assert.equal(snapshot.components.flights.status, "unavailable");
-  assert.equal(snapshot.components.flights.amount, null);
-  assert.equal(snapshot.components.accommodation.status, "unavailable");
-  assert.equal(snapshot.components.accommodation.amount, null);
   assert.equal(snapshot.total.status, "incomplete");
   assert.equal(snapshot.total.amount, null);
 });
 
-test("full catalogue retains every destination without inventing a fixed route fare", () => {
-  const result = buildDestinationPricingCatalogue(catalogue, dailyCosts);
+test("destination catalogue reports researched coverage without filling missing cities", () => {
+  const result = buildDestinationPricingCatalogue(catalogue);
   assert.equal(result.destinations.length, catalogue.length);
+  assert.equal(result.coverage.researchedCityCosts, 122);
+  assert.equal(result.coverage.cityCostsUnavailable, catalogue.length - 122);
   assert.equal(result.coverage.liveFlightQuotes, 0);
-  assert.ok(result.destinations.every(item => item.pricing.flights.amount === null));
-});
-
-
-test("all catalogue destinations receive an indicative accommodation estimate", () => {
-  const result = buildDestinationPricingCatalogue(catalogue, dailyCosts);
-  assert.equal(result.destinations.length, catalogue.length);
-  assert.equal(result.coverage.hotelIndicativeEstimates, catalogue.length);
-  assert.equal(result.coverage.hotelUnavailable, 0);
-  assert.ok(result.coverage.hotelRegionalFallbackBaselines > 0);
-});
-
-test("Milan receives a clearly labelled European regional fallback", () => {
-  const milan = catalogue.find(item => item.name === "Milan");
-  assert.ok(milan);
-  const result = buildDestinationPricingCatalogue([milan], dailyCosts);
-  assert.equal(result.destinations[0].pricing.accommodation.status, "indicative-estimate");
-  assert.equal(result.destinations[0].pricing.accommodation.baselineType, "regional-fallback");
-  assert.equal(result.destinations[0].pricing.accommodation.nightlyRoom.estimate, 11400);
+  assert.ok(result.destinations.some(item => item.name === "Milan" && item.pricing.dailyCosts.midrangeFrom === 140));
+  assert.ok(result.destinations.some(item => item.name === "Puducherry" && item.pricing.dailyCosts.status === "unavailable"));
 });
