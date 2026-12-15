@@ -3,6 +3,8 @@ const {
   PutItemCommand, DeleteItemCommand
 } = require("@aws-sdk/client-dynamodb");
 const { randomUUID } = require("node:crypto");
+const { buildPricingSnapshot, buildDestinationPricingCatalogue } = require("./pricing");
+const DESTINATION_PRICING_CATALOGUE = require("./destination-pricing-catalogue.json");
 
 const ddb = new DynamoDBClient({});
 const tableName = process.env.USER_DATA_TABLE;
@@ -37,6 +39,27 @@ function isRealDate(value) {
   const date = new Date(value + "T00:00:00.000Z");
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
+function validPricingRequest(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return false;
+  if (typeof input.destination !== "string" || !input.destination.trim() || input.destination.length > 120) return false;
+  if (typeof input.origin !== "string" || !input.origin.trim() || input.origin.length > 120) return false;
+  const travellers = input.travellers === undefined ? 2 : input.travellers;
+  const nights = input.nights === undefined ? 4 : input.nights;
+  const rooms = input.rooms === undefined ? Math.max(1, Math.ceil(travellers / 2)) : input.rooms;
+  if (!Number.isInteger(travellers) || travellers < 1 || travellers > 20) return false;
+  if (!Number.isInteger(nights) || nights < 1 || nights > 30) return false;
+  if (!Number.isInteger(rooms) || rooms < 1 || rooms > 10) return false;
+  if (input.cabin !== undefined && input.cabin !== "economy") return false;
+  if (input.snapshotDate !== undefined && !isRealDate(input.snapshotDate)) return false;
+  if ((input.startDate === undefined) !== (input.endDate === undefined)) return false;
+  if (input.startDate !== undefined) {
+    if (!isRealDate(input.startDate) || !isRealDate(input.endDate)) return false;
+    const dateNights = (Date.parse(input.endDate + "T00:00:00Z") - Date.parse(input.startDate + "T00:00:00Z")) / 86400000;
+    if (dateNights !== nights) return false;
+  }
+  return true;
+}
+
 function validRequest(input) {
   if (!input || typeof input !== "object" || Array.isArray(input)) return false;
   if (typeof input.destination !== "string" || !input.destination.trim() || input.destination.length > 120) return false;
@@ -92,23 +115,6 @@ function destinationCostFor(name) {
   const aliases = { "mysuru, india": "mysuru", "mysore, india": "mysuru", "agatti": "agatti island", "new york, usa": "new york city" };
   return DESTINATION_DAILY_COSTS_INR[aliases[key]] || null;
 }
-const DESTINATION_FLIGHT_RANGES_INR = {
-  // Indicative return economy fares from a major Indian gateway, not a live route quote.
-  domestic: [4500, 12000], island: [10000, 24000],
-  southeastAsia: [18000, 36000], eastAsia: [28000, 52000],
-  middleEast: [22000, 45000], cairo: [32000, 58000],
-  europe: [42000, 80000], africa: [50000, 95000],
-  northAmerica: [70000, 125000], oceania: [55000, 100000]
-};
-const DESTINATION_FLIGHT_BANDS = {
-  "agatti island":"island",
-  "bali":"southeastAsia","singapore":"southeastAsia","bangkok":"southeastAsia","kuala lumpur":"southeastAsia",
-  "kyoto":"eastAsia","tokyo":"eastAsia","seoul":"eastAsia","hong kong":"eastAsia",
-  "dubai":"middleEast","istanbul":"middleEast","cairo":"cairo",
-  "cape town":"africa",
-  "new york city":"northAmerica","new york":"northAmerica","san francisco":"northAmerica","los angeles":"northAmerica",
-  "sydney":"oceania"
-};
 // Curated airport access directory. "flight" means the destination has a known commercial airport;
  // "surface" identifies a practical gateway where the final leg is normally by road/rail.
  // Airport access is destination-level guidance, not a claim that a direct flight operates from the chosen origin.
@@ -180,102 +186,71 @@ const EUROPE_DESTINATIONS = new Set([
 ]);
 function roundHundred(value) { return Math.max(0, Math.round(value / 100) * 100); }
 function estimateBudget(input) {
-  const nights = Math.max(0, Math.round((Date.parse(input.endDate + "T00:00:00Z") - Date.parse(input.startDate + "T00:00:00Z")) / 86400000));
+  const nights = Number.isInteger(input.nights) ? input.nights :
+    Math.max(0, Math.round((Date.parse(input.endDate + "T00:00:00Z") - Date.parse(input.startDate + "T00:00:00Z")) / 86400000));
   const days = nights + 1;
   const travellers = input.travellers;
-  const roomSharing = Number.isInteger(input.roomSharing) ? Math.max(1, Math.min(4, input.roomSharing)) : 2;
-  const rooms = Math.ceil(travellers / roomSharing);
-  const perPersonBudget = input.budgetPerPerson;
-  const styleFactor = ({ budget: 0.78, relaxed: 1.12, adventure: 1.08, culture: 1, family: 1.15, balanced: 1 })[input.style] || 1;
-  const normalizedKey = canonicalPlaceKey(input.destination);
-  const key = ({ "agatti": "agatti island", "new york, usa": "new york city", "mysore, india": "mysuru", "mysuru, india": "mysuru" })[normalizedKey] || normalizedKey;
+  const rooms = Number.isInteger(input.rooms) ? input.rooms : Math.max(1, Math.ceil(travellers / 2));
+  const perPersonBudget = Number(input.budgetPerPerson) || 0;
   const baseDaily = destinationCostFor(input.destination);
-  const flightBand = DESTINATION_FLIGHT_BANDS[key] || (EUROPE_DESTINATIONS.has(key) ? "europe" : "domestic");
-  const flightRange = DESTINATION_FLIGHT_RANGES_INR[flightBand];
-  if (baseDaily === null) {
-    return {
-      currency: "INR", travellers, days, nights, budgetTier: input.budgetTier||"economy", budgetPerPerson: Math.round(perPersonBudget),
-      groupBudget: Math.round(perPersonBudget * travellers),
-      destinationEstimate: null, tripEstimate: null,
-      pricingType: "planning-estimate",
-      disclaimer: "No curated baseline is available for this destination yet. These estimates are not live prices or booking quotes."
-    };
-  }
-  const daily = baseDaily * styleFactor;
-  // Existing destination daily baseline is per person and assumes a shared room.
-  const hotelPerRoomNight = daily * 0.38 * roomSharing;
-  const hotelNightLow = roundHundred(hotelPerRoomNight * 0.82);
-  const hotelNightHigh = roundHundred(hotelPerRoomNight * 1.28);
-  const hotelGroupLow = hotelNightLow * nights * rooms;
-  const hotelGroupHigh = hotelNightHigh * nights * rooms;
-  const hotelPerPersonLow = Math.round(hotelGroupLow / travellers);
-  const hotelPerPersonHigh = Math.round(hotelGroupHigh / travellers);
-  const activitiesDailyLow = roundHundred(daily * 0.20 * 0.75);
-  const activitiesDailyHigh = roundHundred(daily * 0.20 * 1.35);
-  const mealsDailyLow = roundHundred(daily * 0.27 * 0.85);
-  const mealsDailyHigh = roundHundred(daily * 0.27 * 1.2);
-  const localDailyLow = roundHundred(daily * 0.15 * 0.8);
-  const localDailyHigh = roundHundred(daily * 0.15 * 1.25);
-  const flights = { min: flightRange[0], max: flightRange[1] };
-  const hotel = { min: hotelPerPersonLow, max: hotelPerPersonHigh };
-  const activities = { min: activitiesDailyLow * days, max: activitiesDailyHigh * days };
-  const meals = { min: mealsDailyLow * days, max: mealsDailyHigh * days };
-  const localTransport = { min: localDailyLow * days, max: localDailyHigh * days };
-  const subtotalLow = flights.min + hotel.min + activities.min + meals.min + localTransport.min;
-  const subtotalHigh = flights.max + hotel.max + activities.max + meals.max + localTransport.max;
-  const buffer = { min: roundHundred(subtotalLow * 0.08), max: roundHundred(subtotalHigh * 0.10) };
-  const total = { min: subtotalLow + buffer.min, max: subtotalHigh + buffer.max };
-  const estimatedDaily = Math.round(daily);
-  const categorySplit = {
-    accommodation: roundHundred(estimatedDaily * 0.38),
-    food: roundHundred(estimatedDaily * 0.27),
-    localTransport: roundHundred(estimatedDaily * 0.15),
-    activities: roundHundred(estimatedDaily * 0.20)
+  const snapshot = buildPricingSnapshot({
+    origin: input.origin,
+    destination: input.destination,
+    travellers,
+    nights,
+    rooms,
+    cabin: "economy",
+    snapshotDate: input.snapshotDate || "2026-12-15"
+  }, DESTINATION_DAILY_COSTS_INR);
+  const hotel = snapshot.components.accommodation;
+  const hotelPerPersonForTrip = hotel.tripTotal ? {
+    min: Math.round(hotel.tripTotal.min / travellers),
+    max: Math.round(hotel.tripTotal.max / travellers)
+  } : null;
+  const estimatedDaily = baseDaily === null ? null : Math.round(baseDaily);
+  const categorySplit = baseDaily === null ? null : {
+    accommodation: roundHundred(baseDaily * 0.38),
+    food: roundHundred(baseDaily * 0.27),
+    localTransport: roundHundred(baseDaily * 0.15),
+    activities: roundHundred(baseDaily * 0.20)
   };
-  const groupRange = range => ({ min: range.min * travellers, max: range.max * travellers });
   return {
-    currency: "INR", travellers, days, nights,
-    budgetTier: input.budgetTier||"economy", budgetPerPerson: Math.round(perPersonBudget), groupBudget: Math.round(perPersonBudget * travellers),
-    dailyAllowancePerPerson: Math.round(perPersonBudget / days),
-    destinationEstimate: {
+    currency: "INR",
+    travellers,
+    days,
+    nights,
+    budgetTier: input.budgetTier || "economy",
+    budgetPerPerson: Math.round(perPersonBudget),
+    groupBudget: Math.round(perPersonBudget * travellers),
+    destinationEstimate: baseDaily === null ? null : {
       destination: input.destination,
       perPersonPerDay: estimatedDaily,
       perPersonForTrip: estimatedDaily * days,
       groupForTrip: estimatedDaily * days * travellers,
       categoryBreakdownPerPersonPerDay: categorySplit,
       basis: "indicative-mid-range",
+      source: "Travlzi destination daily planning baseline",
       includes: ["shared-room accommodation", "food", "local transport", "ordinary sightseeing"],
-      excludes: ["visas", "insurance", "premium experiences"]
+      excludes: ["visas", "insurance", "premium experiences"],
+      priceStatus: "indicative-estimate"
     },
     tripEstimate: {
-      basis: "indicative-planning-range",
-      flightOriginBasis: "Return economy airfare from a major Indian gateway; not origin-specific",
-      roomSharing, roomsNeeded: rooms,
-      flightsReturnPerPerson: flights,
-      hotelPerRoomPerNight: { min: hotelNightLow, max: hotelNightHigh },
-      hotelPerPersonForTrip: hotel,
-      activitiesPerPersonForTrip: activities,
-      mealsPerPersonForTrip: meals,
-      localTransportPerPersonForTrip: localTransport,
-      contingencyPerPerson: buffer,
-      totalPerPerson: total,
-      totalGroup: groupRange(total),
-      groupComponents: {
-        flightsReturn: groupRange(flights),
-        accommodation: groupRange(hotel),
-        activities: groupRange(activities),
-        meals: groupRange(meals),
-        localTransport: groupRange(localTransport),
-        contingency: groupRange(buffer)
-      }
+      basis: "destination-specific-pricing-snapshot",
+      origin: input.origin,
+      destination: input.destination,
+      roomsNeeded: rooms,
+      flightsReturnPerPerson: null,
+      flightPricingStatus: "unavailable",
+      hotelPerRoomPerNight: hotel.nightlyRoom || null,
+      hotelPerPersonForTrip,
+      totalPerPerson: null,
+      totalGroup: null,
+      totalStatus: "incomplete",
+      disclaimer: "A complete trip total is withheld because no verified route-specific flight quote is available."
     },
-    suggestedAllocationPerPerson: {
-      stay: Math.round(perPersonBudget * 0.35 * styleFactor), transport: Math.round(perPersonBudget * 0.2),
-      food: Math.round(perPersonBudget * 0.2 * styleFactor), activities: Math.round(perPersonBudget * 0.15),
-      buffer: Math.round(perPersonBudget * 0.1)
-    },
-    pricingType: "planning-estimate",
-    disclaimer: "Indicative INR planning ranges only, not live fares, hotel quotes or booking availability. Flights use a broad return-economy fare from a major Indian gateway. Hotel estimates assume shared rooms; actual prices vary by origin, dates, season, room type, occupancy and booking lead time. Check current prices before booking."
+    pricingSnapshot: snapshot,
+    pricingType: "mixed-with-unavailable-components",
+    disclaimer: "Hotel amounts, when present, are indicative planning estimates only. Return economy flights are unavailable until an approved live provider returns a route-specific quote. No unavailable price is replaced with a regional or invented fare."
   };
 }
 function userClaims(event) {
@@ -515,12 +490,21 @@ exports.handler = async function handler(event) {
   if (method === "GET" && event.rawPath === "/health") {
     return json(200, { service: "travlzi-api", status: "ok", accounts: "enabled", plannerEngine: "deterministic-v2" });
   }
+  if (method === "GET" && event.rawPath === "/api/pricing/catalogue") {
+    return json(200, buildDestinationPricingCatalogue(DESTINATION_PRICING_CATALOGUE, DESTINATION_DAILY_COSTS_INR));
+  }
   if (route === "POST /api/pricing/estimate") {
     if ((event.body || "").length > 10000) return json(413, { error: "Request body is too large" });
     let payload;
     try { payload = JSON.parse(event.body || ""); } catch { return json(400, { error: "Request body must be valid JSON" }); }
-    if (!validRequest(payload)) return json(400, { error: "Invalid pricing request" });
-    return json(200, { estimate: estimateBudget(payload) });
+    if (!validPricingRequest(payload)) return json(400, { error: "Invalid pricing request" });
+    return json(200, { estimate: estimateBudget({
+      ...payload,
+      travellers: payload.travellers === undefined ? 2 : payload.travellers,
+      nights: payload.nights === undefined ? 4 : payload.nights,
+      rooms: payload.rooms === undefined ? 1 : payload.rooms,
+      budgetPerPerson: Number(payload.budgetPerPerson) || 0
+    }) });
   }
   if (route === "POST /api/itinerary") {
     if ((event.body || "").length > 20000) return json(413, { error: "Request body is too large" });
