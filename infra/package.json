@@ -6,7 +6,8 @@
     "build": "tsc --noEmit",
     "synth": "cdk synth --strict",
     "diff": "cdk diff",
-    "deploy": "cdk deploy"
+    "deploy": "cdk deploy",
+    "test": "node --test lambda/*.test.js"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.800.0",
