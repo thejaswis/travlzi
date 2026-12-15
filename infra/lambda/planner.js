@@ -499,7 +499,7 @@ exports.handler = async function handler(event) {
       ...payload,
       travellers: payload.travellers === undefined ? 2 : payload.travellers,
       nights: payload.nights === undefined ? 4 : payload.nights,
-      rooms: payload.rooms === undefined ? 1 : payload.rooms,
+      rooms: payload.rooms === undefined ? Math.max(1, Math.ceil((payload.travellers === undefined ? 2 : payload.travellers) / 2)) : payload.rooms,
       budgetPerPerson: Number(payload.budgetPerPerson) || 0
     }) });
   }
