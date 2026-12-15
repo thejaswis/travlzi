@@ -112,7 +112,13 @@ function buildPricingSnapshot(input, _dailyCosts, _coordinates, _baselineType, t
   const snapshotDate = input.snapshotDate || SNAPSHOT_DATE;
   const flights = flightEstimate(origin, destination, travellers);
   const daily = destinationDailyCostInr(destination, tier);
-  const onGround = daily === null ? null : {
+  const onGround = daily === null ? {
+    status: "unavailable",
+    currency: "INR",
+    perPersonPerDay: null,
+    groupForTrip: null,
+    reason: "No sourced city cost is in the current 122-city research set."
+  } : {
     status: "indicative-estimate",
     currency: "INR",
     tier: tierKey(tier),
@@ -128,7 +134,7 @@ function buildPricingSnapshot(input, _dailyCosts, _coordinates, _baselineType, t
     fxDate: RESEARCHED_PRICING_DATA.fx.date,
     fxSource: RESEARCHED_PRICING_DATA.fx.source,
     priceBasis: "published-from-price-lower-bound"
-  } : { status: "unavailable", currency: "INR", perPersonPerDay: null, groupForTrip: null, reason: "No sourced city cost is in the current 122-city research set." };
+  };
   const hasBoth = flights.status === "indicative-estimate" && onGround.status === "indicative-estimate";
   const groundGroup = onGround.groupForTrip;
   return {
