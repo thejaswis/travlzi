@@ -924,11 +924,15 @@
       "origin": "Bengaluru",
       "destination": "Singapore",
       "oneWayINR": 16175,
-      "observedDate": "2026-12-15",
+      "observedDate": "2026-12-13",
       "departureDate": null,
-      "fareBasis": "published route-guide lowest fare; date not specified in indexed route summary",
+      "fareBasis": "typical one-way economy range from Google Flights price history 13 Oct-13 Dec 2026; lowest upcoming dated fare stored separately",
       "source": "India Cheap Flights",
-      "sourceUrl": "https://indiacheapflights.com/bengaluru-to-singapore-flights/"
+      "sourceUrl": "https://indiacheapflights.com/bengaluru-to-singapore-flights/",
+      "lowINR": 15915,
+      "highINR": 16685,
+      "lowestDatedFareINR": 13360,
+      "lowestDatedFareDate": "2026-12-17"
     },
     {
       "origin": "Bengaluru",
@@ -936,9 +940,13 @@
       "oneWayINR": 13626,
       "observedDate": "2026-12-15",
       "departureDate": "2027-01-11",
-      "fareBasis": "lowest published one-way economy fare for the stated future departure date",
+      "fareBasis": "route guide recent range and dated one-way economy fare for 11 Jan 2027",
       "source": "India Cheap Flights",
-      "sourceUrl": "https://indiacheapflights.com/flights-from-bengaluru/"
+      "sourceUrl": "https://indiacheapflights.com/flights-from-bengaluru/",
+      "lowINR": 12629,
+      "highINR": 16103,
+      "lowestDatedFareINR": 13626,
+      "lowestDatedFareDate": "2027-01-11"
     },
     {
       "origin": "Bengaluru",
@@ -946,19 +954,27 @@
       "oneWayINR": 14910,
       "observedDate": "2026-12-15",
       "departureDate": "2027-01-06",
-      "fareBasis": "lowest published one-way economy fare for the stated future departure date",
+      "fareBasis": "route guide recent range and dated one-way economy fare for 6 Jan 2027",
       "source": "India Cheap Flights",
-      "sourceUrl": "https://indiacheapflights.com/flights-from-bengaluru/"
+      "sourceUrl": "https://indiacheapflights.com/flights-from-bengaluru/",
+      "lowINR": 11619,
+      "highINR": 20324,
+      "lowestDatedFareINR": 14910,
+      "lowestDatedFareDate": "2027-01-06"
     },
     {
       "origin": "Bengaluru",
       "destination": "London",
       "oneWayINR": 62084,
-      "observedDate": "2026-12-15",
+      "observedDate": "2026-12-13",
       "departureDate": null,
-      "fareBasis": "published route-guide lowest fare; date not specified in indexed route summary",
+      "fareBasis": "typical one-way economy range from Google Flights price history 13 Oct-13 Dec 2026; lowest upcoming dated fare stored separately",
       "source": "India Cheap Flights",
-      "sourceUrl": "https://indiacheapflights.com/bengaluru-to-london-flights/"
+      "sourceUrl": "https://indiacheapflights.com/bengaluru-to-london-flights/",
+      "lowINR": 61689,
+      "highINR": 62935,
+      "lowestDatedFareINR": 23747,
+      "lowestDatedFareDate": "2026-12-21"
     },
     {
       "origin": "Hyderabad",
@@ -966,9 +982,13 @@
       "oneWayINR": 15725,
       "observedDate": "2026-12-15",
       "departureDate": null,
-      "fareBasis": "published route-guide lowest fare; date not specified in indexed route summary",
+      "fareBasis": "typical one-way economy range from Google Flights price history 15 Nov-14 Dec 2026; lowest upcoming dated fare stored separately",
       "source": "India Cheap Flights",
-      "sourceUrl": "https://indiacheapflights.com/hyderabad-to-bangkok-flights/"
+      "sourceUrl": "https://indiacheapflights.com/hyderabad-to-bangkok-flights/",
+      "lowINR": 15123,
+      "highINR": 15821,
+      "lowestDatedFareINR": 12998,
+      "lowestDatedFareDate": "2026-12-27"
     },
     {
       "origin": "Hyderabad",
