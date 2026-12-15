@@ -106,7 +106,7 @@ const PLACE_ALIASES = {
   "kl":"kuala lumpur","hk":"hong kong","agatti":"agatti island"
 };
 function canonicalPlaceKey(name) {
-  const key=String(name||"").trim().toLowerCase().replace(/\\s+/g," ");
+  const key=String(name||"").trim().toLowerCase().split(" ").filter(Boolean).join(" ");
   return PLACE_ALIASES[key]||key;
 }
 function destinationCostFor(name) {
