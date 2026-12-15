@@ -155,7 +155,7 @@ export class TravlziStack extends cdk.Stack {
         cdk.Aws.ACCOUNT_ID, ':', api.apiId, '/*/POST/api/pricing/estimate',
       ]),
     });
-    const pricingCatalogueRoute = new apigwv2.CfnRoute(this, 'PricingCatalogueRoute', {
+    new apigwv2.CfnRoute(this, 'PricingCatalogueRoute', {
       apiId: api.apiId,
       routeKey: 'GET /api/pricing/catalogue',
       target: cdk.Fn.join('', ['integrations/', pricingIntegration.ref]),
