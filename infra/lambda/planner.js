@@ -213,7 +213,8 @@ function estimateBudget(input) {
     min: Math.round(hotel.tripTotal.min / travellers),
     max: Math.round(hotel.tripTotal.max / travellers)
   } : null;
-  const baselineType = destinationBaselineType(input.destination, DESTINATION_PRICING_CATALOGUE, DESTINATION_DAILY_COSTS_BASELINE_INR);\n  const estimatedDaily = baseDaily === null ? null : Math.round(baseDaily);
+  const baselineType = destinationBaselineType(input.destination, DESTINATION_PRICING_CATALOGUE, DESTINATION_DAILY_COSTS_BASELINE_INR);
+  const estimatedDaily = baseDaily === null ? null : Math.round(baseDaily);
   const categorySplit = baseDaily === null ? null : {
     accommodation: roundHundred(baseDaily * 0.38),
     food: roundHundred(baseDaily * 0.27),
@@ -234,8 +235,11 @@ function estimateBudget(input) {
       perPersonForTrip: estimatedDaily * days,
       groupForTrip: estimatedDaily * days * travellers,
       categoryBreakdownPerPersonPerDay: categorySplit,
-      basis: "indicative-mid-range",
-      source: "Travlzi destination daily planning baseline",
+      basis: baselineType === "destination-specific" ? "indicative-mid-range" : "indicative-regional-fallback",
+      baselineType,
+      source: baselineType === "destination-specific"
+        ? "Travlzi destination daily planning baseline"
+        : "Travlzi regional daily planning fallback; destination-specific baseline not yet curated",
       includes: ["shared-room accommodation", "food", "local transport", "ordinary sightseeing"],
       excludes: ["visas", "insurance", "premium experiences"],
       priceStatus: "indicative-estimate"
