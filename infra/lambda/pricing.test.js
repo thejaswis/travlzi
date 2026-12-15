@@ -2,7 +2,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
-  SNAPSHOT_DATE, DEFAULT_BASELINE, buildPricingSnapshot, buildDestinationPricingCatalogue
+  SNAPSHOT_DATE, DEFAULT_BASELINE, completeDestinationDailyCosts, buildPricingSnapshot, buildDestinationPricingCatalogue
 } = require("./pricing");
 const catalogue = require("./destination-pricing-catalogue.json");
 const coordinates = require("./city-pricing-coordinates.json").coordinates;
@@ -56,4 +56,22 @@ test("full catalogue retains every destination without inventing a fixed route f
   assert.equal(result.destinations.length, catalogue.length);
   assert.equal(result.coverage.liveFlightQuotes, 0);
   assert.ok(result.destinations.every(item => item.pricing.flights.amount === null));
+});
+
+
+test("all catalogue destinations receive an indicative accommodation estimate", () => {
+  const result = buildDestinationPricingCatalogue(catalogue, dailyCosts);
+  assert.equal(result.destinations.length, catalogue.length);
+  assert.equal(result.coverage.hotelIndicativeEstimates, catalogue.length);
+  assert.equal(result.coverage.hotelUnavailable, 0);
+  assert.ok(result.coverage.hotelRegionalFallbackBaselines > 0);
+});
+
+test("Milan receives a clearly labelled European regional fallback", () => {
+  const milan = catalogue.find(item => item.name === "Milan");
+  assert.ok(milan);
+  const result = buildDestinationPricingCatalogue([milan], dailyCosts);
+  assert.equal(result.destinations[0].pricing.accommodation.status, "indicative-estimate");
+  assert.equal(result.destinations[0].pricing.accommodation.baselineType, "regional-fallback");
+  assert.equal(result.destinations[0].pricing.accommodation.nightlyRoom.estimate, 11400);
 });
