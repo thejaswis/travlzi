@@ -1,0 +1,804 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-15",
+  "destinationSource": {
+    "name": "TieredTravel",
+    "url": "https://tieredtravel.com/cost-per-day",
+    "updatedAt": "2026-12-13",
+    "license": "Published figures may be quoted and republished with attribution.",
+    "method": "Per-person daily 'from' price in USD for accommodation, food, local transport and activities. Values are lower bounds of published tier ranges; flights, visas and insurance excluded.",
+    "currency": "USD"
+  },
+  "fx": {
+    "source": "RBI / FBIL reference rate",
+    "url": "https://rbi.org.in/home.aspx/financialeducation/financialeducation/commonman/Home.aspx/Scripts/Scripts/BS_CircularIndexDisplay.aspx",
+    "date": "2026-12-15",
+    "usdInr": 92.213
+  },
+  "destinations": [
+    {
+      "city": "Hanoi",
+      "budgetUsd": 15,
+      "midrangeUsd": 50,
+      "luxuryUsd": 200
+    },
+    {
+      "city": "Tbilisi",
+      "budgetUsd": 15,
+      "midrangeUsd": 50,
+      "luxuryUsd": 150
+    },
+    {
+      "city": "Kathmandu",
+      "budgetUsd": 20,
+      "midrangeUsd": 55,
+      "luxuryUsd": 180
+    },
+    {
+      "city": "Chiang Mai",
+      "budgetUsd": 20,
+      "midrangeUsd": 60,
+      "luxuryUsd": 250
+    },
+    {
+      "city": "Hoi An",
+      "budgetUsd": 20,
+      "midrangeUsd": 60,
+      "luxuryUsd": 250
+    },
+    {
+      "city": "Kuala Lumpur",
+      "budgetUsd": 20,
+      "midrangeUsd": 60,
+      "luxuryUsd": 200
+    },
+    {
+      "city": "Cairo",
+      "budgetUsd": 20,
+      "midrangeUsd": 70,
+      "luxuryUsd": 250
+    },
+    {
+      "city": "Da Nang",
+      "budgetUsd": 22,
+      "midrangeUsd": 70,
+      "luxuryUsd": 280
+    },
+    {
+      "city": "Cartagena",
+      "budgetUsd": 25,
+      "midrangeUsd": 70,
+      "luxuryUsd": 300
+    },
+    {
+      "city": "Lima",
+      "budgetUsd": 25,
+      "midrangeUsd": 70,
+      "luxuryUsd": 250
+    },
+    {
+      "city": "Luxor",
+      "budgetUsd": 25,
+      "midrangeUsd": 70,
+      "luxuryUsd": 300
+    },
+    {
+      "city": "Ho Chi Minh City",
+      "budgetUsd": 25,
+      "midrangeUsd": 75,
+      "luxuryUsd": 250
+    },
+    {
+      "city": "Bogotá",
+      "budgetUsd": 30,
+      "midrangeUsd": 75,
+      "luxuryUsd": 220
+    },
+    {
+      "city": "Medellín",
+      "budgetUsd": 30,
+      "midrangeUsd": 75,
+      "luxuryUsd": 220
+    },
+    {
+      "city": "Bali",
+      "budgetUsd": 25,
+      "midrangeUsd": 80,
+      "luxuryUsd": 400
+    },
+    {
+      "city": "Buenos Aires",
+      "budgetUsd": 25,
+      "midrangeUsd": 80,
+      "luxuryUsd": 300
+    },
+    {
+      "city": "Havana",
+      "budgetUsd": 25,
+      "midrangeUsd": 80,
+      "luxuryUsd": 250
+    },
+    {
+      "city": "Marrakech",
+      "budgetUsd": 25,
+      "midrangeUsd": 80,
+      "luxuryUsd": 300
+    },
+    {
+      "city": "Mexico City",
+      "budgetUsd": 25,
+      "midrangeUsd": 80,
+      "luxuryUsd": 300
+    },
+    {
+      "city": "Nairobi",
+      "budgetUsd": 25,
+      "midrangeUsd": 80,
+      "luxuryUsd": 300
+    },
+    {
+      "city": "New Delhi",
+      "budgetUsd": 25,
+      "midrangeUsd": 80,
+      "luxuryUsd": 280
+    },
+    {
+      "city": "Nha Trang",
+      "budgetUsd": 25,
+      "midrangeUsd": 80,
+      "luxuryUsd": 200
+    },
+    {
+      "city": "Rio de Janeiro",
+      "budgetUsd": 25,
+      "midrangeUsd": 80,
+      "luxuryUsd": 300
+    },
+    {
+      "city": "Bucharest",
+      "budgetUsd": 35,
+      "midrangeUsd": 80,
+      "luxuryUsd": 240
+    },
+    {
+      "city": "Antalya",
+      "budgetUsd": 30,
+      "midrangeUsd": 90,
+      "luxuryUsd": 250
+    },
+    {
+      "city": "Athens",
+      "budgetUsd": 30,
+      "midrangeUsd": 90,
+      "luxuryUsd": 350
+    },
+    {
+      "city": "Busan",
+      "budgetUsd": 30,
+      "midrangeUsd": 90,
+      "luxuryUsd": 350
+    },
+    {
+      "city": "Cebu",
+      "budgetUsd": 30,
+      "midrangeUsd": 90,
+      "luxuryUsd": 250
+    },
+    {
+      "city": "Phuket",
+      "budgetUsd": 30,
+      "midrangeUsd": 90,
+      "luxuryUsd": 300
+    },
+    {
+      "city": "Seville",
+      "budgetUsd": 30,
+      "midrangeUsd": 90,
+      "luxuryUsd": 300
+    },
+    {
+      "city": "Casablanca",
+      "budgetUsd": 35,
+      "midrangeUsd": 90,
+      "luxuryUsd": 280
+    },
+    {
+      "city": "Manila",
+      "budgetUsd": 35,
+      "midrangeUsd": 90,
+      "luxuryUsd": 300
+    },
+    {
+      "city": "Granada",
+      "budgetUsd": 30,
+      "midrangeUsd": 95,
+      "luxuryUsd": 300
+    },
+    {
+      "city": "Taipei",
+      "budgetUsd": 35,
+      "midrangeUsd": 95,
+      "luxuryUsd": 300
+    },
+    {
+      "city": "Bangkok",
+      "budgetUsd": 25,
+      "midrangeUsd": 100,
+      "luxuryUsd": 400
+    },
+    {
+      "city": "Berlin",
+      "budgetUsd": 30,
+      "midrangeUsd": 100,
+      "luxuryUsd": 350
+    },
+    {
+      "city": "Cusco",
+      "budgetUsd": 30,
+      "midrangeUsd": 100,
+      "luxuryUsd": 400
+    },
+    {
+      "city": "Istanbul",
+      "budgetUsd": 30,
+      "midrangeUsd": 100,
+      "luxuryUsd": 350
+    },
+    {
+      "city": "Phu Quoc",
+      "budgetUsd": 30,
+      "midrangeUsd": 100,
+      "luxuryUsd": 300
+    },
+    {
+      "city": "Cape Town",
+      "budgetUsd": 35,
+      "midrangeUsd": 100,
+      "luxuryUsd": 300
+    },
+    {
+      "city": "Dubrovnik",
+      "budgetUsd": 35,
+      "midrangeUsd": 100,
+      "luxuryUsd": 350
+    },
+    {
+      "city": "Seoul",
+      "budgetUsd": 35,
+      "midrangeUsd": 100,
+      "luxuryUsd": 400
+    },
+    {
+      "city": "Split",
+      "budgetUsd": 35,
+      "midrangeUsd": 100,
+      "luxuryUsd": 320
+    },
+    {
+      "city": "Johannesburg",
+      "budgetUsd": 40,
+      "midrangeUsd": 100,
+      "luxuryUsd": 300
+    },
+    {
+      "city": "Montreal",
+      "budgetUsd": 40,
+      "midrangeUsd": 100,
+      "luxuryUsd": 300
+    },
+    {
+      "city": "Porto",
+      "budgetUsd": 40,
+      "midrangeUsd": 100,
+      "luxuryUsd": 300
+    },
+    {
+      "city": "Málaga",
+      "budgetUsd": 35,
+      "midrangeUsd": 110,
+      "luxuryUsd": 300
+    },
+    {
+      "city": "Shanghai",
+      "budgetUsd": 35,
+      "midrangeUsd": 110,
+      "luxuryUsd": 320
+    },
+    {
+      "city": "Valencia",
+      "budgetUsd": 35,
+      "midrangeUsd": 110,
+      "luxuryUsd": 300
+    },
+    {
+      "city": "Baku",
+      "budgetUsd": 40,
+      "midrangeUsd": 110,
+      "luxuryUsd": 320
+    },
+    {
+      "city": "Budapest",
+      "budgetUsd": 40,
+      "midrangeUsd": 110,
+      "luxuryUsd": 320
+    },
+    {
+      "city": "Hiroshima",
+      "budgetUsd": 40,
+      "midrangeUsd": 110,
+      "luxuryUsd": 300
+    },
+    {
+      "city": "Nagoya",
+      "budgetUsd": 40,
+      "midrangeUsd": 110,
+      "luxuryUsd": 300
+    },
+    {
+      "city": "Beijing",
+      "budgetUsd": 45,
+      "midrangeUsd": 110,
+      "luxuryUsd": 350
+    },
+    {
+      "city": "Osaka",
+      "budgetUsd": 50,
+      "midrangeUsd": 110,
+      "luxuryUsd": 350
+    },
+    {
+      "city": "Prague",
+      "budgetUsd": 35,
+      "midrangeUsd": 120,
+      "luxuryUsd": 350
+    },
+    {
+      "city": "Tokyo",
+      "budgetUsd": 35,
+      "midrangeUsd": 120,
+      "luxuryUsd": 400
+    },
+    {
+      "city": "Bilbao",
+      "budgetUsd": 40,
+      "midrangeUsd": 120,
+      "luxuryUsd": 320
+    },
+    {
+      "city": "Cancún",
+      "budgetUsd": 40,
+      "midrangeUsd": 120,
+      "luxuryUsd": 350
+    },
+    {
+      "city": "Hong Kong",
+      "budgetUsd": 40,
+      "midrangeUsd": 120,
+      "luxuryUsd": 400
+    },
+    {
+      "city": "Naples",
+      "budgetUsd": 40,
+      "midrangeUsd": 120,
+      "luxuryUsd": 350
+    },
+    {
+      "city": "São Paulo",
+      "budgetUsd": 40,
+      "midrangeUsd": 120,
+      "luxuryUsd": 350
+    },
+    {
+      "city": "Fukuoka",
+      "budgetUsd": 45,
+      "midrangeUsd": 120,
+      "luxuryUsd": 450
+    },
+    {
+      "city": "Sapporo",
+      "budgetUsd": 45,
+      "midrangeUsd": 120,
+      "luxuryUsd": 380
+    },
+    {
+      "city": "Vienna",
+      "budgetUsd": 45,
+      "midrangeUsd": 120,
+      "luxuryUsd": 400
+    },
+    {
+      "city": "Kyoto",
+      "budgetUsd": 55,
+      "midrangeUsd": 120,
+      "luxuryUsd": 400
+    },
+    {
+      "city": "Kraków",
+      "budgetUsd": 45,
+      "midrangeUsd": 125,
+      "luxuryUsd": 315
+    },
+    {
+      "city": "Barcelona",
+      "budgetUsd": 35,
+      "midrangeUsd": 130,
+      "luxuryUsd": 450
+    },
+    {
+      "city": "Lisbon",
+      "budgetUsd": 35,
+      "midrangeUsd": 130,
+      "luxuryUsd": 400
+    },
+    {
+      "city": "Bologna",
+      "budgetUsd": 45,
+      "midrangeUsd": 130,
+      "luxuryUsd": 380
+    },
+    {
+      "city": "Bordeaux",
+      "budgetUsd": 45,
+      "midrangeUsd": 130,
+      "luxuryUsd": 400
+    },
+    {
+      "city": "Strasbourg",
+      "budgetUsd": 45,
+      "midrangeUsd": 130,
+      "luxuryUsd": 380
+    },
+    {
+      "city": "Verona",
+      "budgetUsd": 45,
+      "midrangeUsd": 130,
+      "luxuryUsd": 380
+    },
+    {
+      "city": "Copenhagen",
+      "budgetUsd": 50,
+      "midrangeUsd": 130,
+      "luxuryUsd": 400
+    },
+    {
+      "city": "Florence",
+      "budgetUsd": 50,
+      "midrangeUsd": 130,
+      "luxuryUsd": 400
+    },
+    {
+      "city": "Jeddah",
+      "budgetUsd": 50,
+      "midrangeUsd": 130,
+      "luxuryUsd": 380
+    },
+    {
+      "city": "Madrid",
+      "budgetUsd": 50,
+      "midrangeUsd": 130,
+      "luxuryUsd": 350
+    },
+    {
+      "city": "Manama",
+      "budgetUsd": 50,
+      "midrangeUsd": 130,
+      "luxuryUsd": 350
+    },
+    {
+      "city": "Edinburgh",
+      "budgetUsd": 55,
+      "midrangeUsd": 130,
+      "luxuryUsd": 350
+    },
+    {
+      "city": "Melbourne",
+      "budgetUsd": 55,
+      "midrangeUsd": 130,
+      "luxuryUsd": 350
+    },
+    {
+      "city": "New Orleans",
+      "budgetUsd": 55,
+      "midrangeUsd": 130,
+      "luxuryUsd": 350
+    },
+    {
+      "city": "Rome",
+      "budgetUsd": 40,
+      "midrangeUsd": 140,
+      "luxuryUsd": 500
+    },
+    {
+      "city": "Lyon",
+      "budgetUsd": 45,
+      "midrangeUsd": 140,
+      "luxuryUsd": 420
+    },
+    {
+      "city": "Brussels",
+      "budgetUsd": 55,
+      "midrangeUsd": 140,
+      "luxuryUsd": 350
+    },
+    {
+      "city": "Doha",
+      "budgetUsd": 55,
+      "midrangeUsd": 140,
+      "luxuryUsd": 400
+    },
+    {
+      "city": "Milan",
+      "budgetUsd": 55,
+      "midrangeUsd": 140,
+      "luxuryUsd": 400
+    },
+    {
+      "city": "Salzburg",
+      "budgetUsd": 55,
+      "midrangeUsd": 140,
+      "luxuryUsd": 400
+    },
+    {
+      "city": "Dubai",
+      "budgetUsd": 40,
+      "midrangeUsd": 150,
+      "luxuryUsd": 600
+    },
+    {
+      "city": "Paris",
+      "budgetUsd": 40,
+      "midrangeUsd": 150,
+      "luxuryUsd": 500
+    },
+    {
+      "city": "Singapore",
+      "budgetUsd": 40,
+      "midrangeUsd": 150,
+      "luxuryUsd": 500
+    },
+    {
+      "city": "Abu Dhabi",
+      "budgetUsd": 45,
+      "midrangeUsd": 150,
+      "luxuryUsd": 550
+    },
+    {
+      "city": "Nice",
+      "budgetUsd": 50,
+      "midrangeUsd": 150,
+      "luxuryUsd": 450
+    },
+    {
+      "city": "Auckland",
+      "budgetUsd": 55,
+      "midrangeUsd": 150,
+      "luxuryUsd": 450
+    },
+    {
+      "city": "Bruges",
+      "budgetUsd": 55,
+      "midrangeUsd": 150,
+      "luxuryUsd": 380
+    },
+    {
+      "city": "Stockholm",
+      "budgetUsd": 55,
+      "midrangeUsd": 150,
+      "luxuryUsd": 450
+    },
+    {
+      "city": "Gold Coast",
+      "budgetUsd": 60,
+      "midrangeUsd": 150,
+      "luxuryUsd": 350
+    },
+    {
+      "city": "Munich",
+      "budgetUsd": 60,
+      "midrangeUsd": 150,
+      "luxuryUsd": 400
+    },
+    {
+      "city": "Queenstown",
+      "budgetUsd": 60,
+      "midrangeUsd": 150,
+      "luxuryUsd": 500
+    },
+    {
+      "city": "Reykjavik",
+      "budgetUsd": 60,
+      "midrangeUsd": 150,
+      "luxuryUsd": 500
+    },
+    {
+      "city": "Amsterdam",
+      "budgetUsd": 45,
+      "midrangeUsd": 160,
+      "luxuryUsd": 500
+    },
+    {
+      "city": "New York City",
+      "budgetUsd": 45,
+      "midrangeUsd": 160,
+      "luxuryUsd": 600
+    },
+    {
+      "city": "Santorini",
+      "budgetUsd": 60,
+      "midrangeUsd": 160,
+      "luxuryUsd": 500
+    },
+    {
+      "city": "Hobart",
+      "budgetUsd": 70,
+      "midrangeUsd": 160,
+      "luxuryUsd": 330
+    },
+    {
+      "city": "Toronto",
+      "budgetUsd": 70,
+      "midrangeUsd": 160,
+      "luxuryUsd": 450
+    },
+    {
+      "city": "Cairns",
+      "budgetUsd": 60,
+      "midrangeUsd": 170,
+      "luxuryUsd": 450
+    },
+    {
+      "city": "Austin",
+      "budgetUsd": 65,
+      "midrangeUsd": 170,
+      "luxuryUsd": 450
+    },
+    {
+      "city": "Vancouver",
+      "budgetUsd": 65,
+      "midrangeUsd": 170,
+      "luxuryUsd": 500
+    },
+    {
+      "city": "London",
+      "budgetUsd": 50,
+      "midrangeUsd": 180,
+      "luxuryUsd": 700
+    },
+    {
+      "city": "Las Vegas",
+      "budgetUsd": 70,
+      "midrangeUsd": 180,
+      "luxuryUsd": 500
+    },
+    {
+      "city": "Miami",
+      "budgetUsd": 70,
+      "midrangeUsd": 180,
+      "luxuryUsd": 500
+    },
+    {
+      "city": "San Diego",
+      "budgetUsd": 70,
+      "midrangeUsd": 180,
+      "luxuryUsd": 500
+    },
+    {
+      "city": "Tel Aviv",
+      "budgetUsd": 80,
+      "midrangeUsd": 180,
+      "luxuryUsd": 450
+    },
+    {
+      "city": "Chicago",
+      "budgetUsd": 70,
+      "midrangeUsd": 190,
+      "luxuryUsd": 550
+    },
+    {
+      "city": "Sydney",
+      "budgetUsd": 60,
+      "midrangeUsd": 200,
+      "luxuryUsd": 700
+    },
+    {
+      "city": "Los Angeles",
+      "budgetUsd": 70,
+      "midrangeUsd": 200,
+      "luxuryUsd": 550
+    },
+    {
+      "city": "Boston",
+      "budgetUsd": 75,
+      "midrangeUsd": 200,
+      "luxuryUsd": 550
+    },
+    {
+      "city": "Venice",
+      "budgetUsd": 75,
+      "midrangeUsd": 215,
+      "luxuryUsd": 560
+    },
+    {
+      "city": "Dublin",
+      "budgetUsd": 80,
+      "midrangeUsd": 215,
+      "luxuryUsd": 540
+    },
+    {
+      "city": "Honolulu",
+      "budgetUsd": 80,
+      "midrangeUsd": 220,
+      "luxuryUsd": 600
+    },
+    {
+      "city": "Monaco",
+      "budgetUsd": 80,
+      "midrangeUsd": 220,
+      "luxuryUsd": 700
+    },
+    {
+      "city": "Zurich",
+      "budgetUsd": 100,
+      "midrangeUsd": 220,
+      "luxuryUsd": 550
+    },
+    {
+      "city": "San Francisco",
+      "budgetUsd": 80,
+      "midrangeUsd": 230,
+      "luxuryUsd": 600
+    }
+  ],
+  "flightSourceNotes": "Stored route fare observations; one-way economy per person. Doubled for a clearly-labelled return-trip planning reference only; not a quote or date-matched booking price.",
+  "flights": [
+    {
+      "origin": "Bengaluru",
+      "destination": "Delhi",
+      "oneWayINR": 10514,
+      "observedDate": "2026-12-15",
+      "fareBasis": "official-airline-calendar-lowest-displayed fare for 15 Dec 2026",
+      "source": "Air India Express",
+      "sourceUrl": "https://www.airindiaexpress.com/en-in/book-flights/bengaluru-to-delhi-flights"
+    },
+    {
+      "origin": "Bengaluru",
+      "destination": "Mumbai",
+      "oneWayINR": 6110,
+      "observedDate": "2026-12-15",
+      "fareBasis": "published one-way fare calendar for 15 Dec 2026",
+      "source": "MakeMyTrip",
+      "sourceUrl": "https://www.makemytrip.com/flights/bangalore-mumbai-flight-schedule.html"
+    },
+    {
+      "origin": "Bengaluru",
+      "destination": "Goa",
+      "oneWayINR": 4261,
+      "observedDate": "2026-12-03",
+      "fareBasis": "median lowest one-adult economy quote from searches Jul-Dec 2026",
+      "source": "FlightGPT",
+      "sourceUrl": "https://flightgpt.in/blog/cheapest-domestic-flight-routes-india-flightgpt-searches-2026"
+    },
+    {
+      "origin": "Bengaluru",
+      "destination": "Bali",
+      "oneWayINR": 21385,
+      "lowINR": 16007,
+      "highINR": 27057,
+      "observedDate": "2026-12-15",
+      "fareBasis": "usual one-way fare; observed route range",
+      "source": "TripSahayak Flights",
+      "sourceUrl": "https://flights.tripsahayak.com/?from=BLR"
+    },
+    {
+      "origin": "Bengaluru",
+      "destination": "Tbilisi",
+      "oneWayINR": 28494,
+      "lowINR": 24540,
+      "highINR": 40669,
+      "observedDate": "2026-12-15",
+      "fareBasis": "usual one-way fare; observed route range",
+      "source": "TripSahayak Flights",
+      "sourceUrl": "https://flights.tripsahayak.com/?from=BLR"
+    }
+  ]
+}
