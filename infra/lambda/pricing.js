@@ -149,7 +149,9 @@ function buildPricingSnapshot(input, dailyCosts, coordinates) {
   const snapshotDate = input.snapshotDate || SNAPSHOT_DATE;
   const flights = flightEstimate(origin, destination, travellers, coordinates);
   const accommodation = hotelEstimate(destination, dailyCosts, nights, travellers, rooms);
-  const hasBoth = flights.status === "indicative-estimate" && accommodation.status === "indicative-estimate";
+  const daily = Number(dailyCosts[cityKey(destination)]);
+  const destinationSpendGroup = Number.isFinite(daily) && daily > 0 ? daily * (nights + 1) * travellers : null;
+  const hasBoth = flights.status === "indicative-estimate" && destinationSpendGroup !== null;
 
   return {
     schemaVersion: 2,
@@ -164,11 +166,11 @@ function buildPricingSnapshot(input, dailyCosts, coordinates) {
     components: { flights, accommodation },
     total: {
       status: hasBoth ? "indicative-estimate" : "incomplete",
-      amount: hasBoth ? flights.amount + accommodation.tripTotal.estimate : null,
+      amount: hasBoth ? flights.amount + destinationSpendGroup : null,
       range: hasBoth ? {
-        min: flights.range.min + accommodation.tripTotal.min,
-        estimate: flights.range.estimate + accommodation.tripTotal.estimate,
-        max: flights.range.max + accommodation.tripTotal.max
+        min: flights.range.min + destinationSpendGroup,
+        estimate: flights.range.estimate + destinationSpendGroup,
+        max: flights.range.max + destinationSpendGroup
       } : null,
       reason: hasBoth
         ? "Indicative total combines the route-distance flight model and destination-specific accommodation estimate."
