@@ -3,7 +3,10 @@ const {
   PutItemCommand, DeleteItemCommand
 } = require("@aws-sdk/client-dynamodb");
 const { randomUUID } = require("node:crypto");
-const { buildPricingSnapshot, buildDestinationPricingCatalogue } = require("./pricing");
+const {
+  buildPricingSnapshot, buildDestinationPricingCatalogue,
+  completeDestinationDailyCosts, destinationBaselineType
+} = require("./pricing");
 const DESTINATION_PRICING_CATALOGUE = require("./destination-pricing-catalogue.json");
 const CITY_PRICING_COORDINATES = require("./city-pricing-coordinates.json").coordinates;
 
@@ -81,7 +84,7 @@ function validRequest(input) {
 // Includes accommodation (shared double occupancy), meals, local transport and
 // ordinary sightseeing. Excludes international/intercity travel, visas and flights.
 // These are planning averages, not live quotes; review periodically.
-const DESTINATION_DAILY_COSTS_INR = {
+const DESTINATION_DAILY_COSTS_BASELINE_INR = {
   "kerala": 4200, "kochi": 4200, "thiruvananthapuram": 4200, "alappuzha": 4000, "kozhikode": 3800, "thrissur": 3600, "ooty": 4800, "gurugram": 4800, "mysuru": 3300, "mysore": 3300,
   "varanasi": 3500, "goa": 5200, "udaipur": 4400, "rishikesh": 3600,
   "darjeeling": 3900, "puducherry": 4000, "pondicherry": 4000,
@@ -98,6 +101,10 @@ const DESTINATION_DAILY_COSTS_INR = {
   "seoul": 13500, "hong kong": 16000, "san francisco": 24500,
   "los angeles": 21500, "sydney": 19500
 };
+const DESTINATION_DAILY_COSTS_INR = completeDestinationDailyCosts(
+  DESTINATION_PRICING_CATALOGUE,
+  DESTINATION_DAILY_COSTS_BASELINE_INR
+);
 const PLACE_ALIASES = {
   "bangalore":"bengaluru","bombay":"mumbai","madras":"chennai","calcutta":"kolkata",
   "mysore":"mysuru","pondicherry":"puducherry","cochin":"kochi","trivandrum":"thiruvananthapuram",
@@ -199,7 +206,8 @@ function estimateBudget(input) {
     rooms,
     cabin: "economy",
     snapshotDate: input.snapshotDate || "2026-12-15"
-  }, DESTINATION_DAILY_COSTS_INR, CITY_PRICING_COORDINATES);
+  }, DESTINATION_DAILY_COSTS_INR, CITY_PRICING_COORDINATES,
+  destinationBaselineType(input.destination, DESTINATION_PRICING_CATALOGUE, DESTINATION_DAILY_COSTS_BASELINE_INR));
   const hotel = snapshot.components.accommodation;
   const hotelPerPersonForTrip = hotel.tripTotal ? {
     min: Math.round(hotel.tripTotal.min / travellers),
