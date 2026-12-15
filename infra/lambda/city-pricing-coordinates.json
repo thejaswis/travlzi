@@ -1,12 +1,12 @@
 {
   "snapshotDate": "2026-12-15",
-  "source": "Travlzi curated destination coordinates plus manually curated major city/gateway coordinates",
+  "source": "Travlzi curated destination coordinates and major city/gateway coordinates; see pricing model notes",
   "coordinates": {
-    "mysore": {
+    "mysuru": {
       "name": "Mysuru",
-      "lat": 12.3051,
-      "lon": 76.6551,
-      "country": null
+      "lat": 12.2958,
+      "lon": 76.6394,
+      "country": "India"
     },
     "bengaluru": {
       "name": "Bengaluru",
@@ -36,7 +36,7 @@
       "name": "Jaipur",
       "lat": 26.9124,
       "lon": 75.7873,
-      "country": null
+      "country": "India"
     },
     "udaipur": {
       "name": "Udaipur",
@@ -108,7 +108,7 @@
       "name": "Darjeeling",
       "lat": 27.041,
       "lon": 88.2663,
-      "country": null
+      "country": "India"
     },
     "gangtok": {
       "name": "Gangtok",
@@ -132,69 +132,69 @@
       "name": "Paris",
       "lat": 48.8566,
       "lon": 2.3522,
-      "country": null
+      "country": "France"
     },
     "london": {
       "name": "London",
       "lat": 51.5072,
       "lon": -0.1276,
-      "country": null
+      "country": "United Kingdom"
     },
     "rome": {
       "name": "Rome",
       "lat": 41.9028,
       "lon": 12.4964,
-      "country": null
+      "country": "Italy"
     },
     "barcelona": {
       "name": "Barcelona",
       "lat": 41.3874,
       "lon": 2.1686,
-      "country": null
+      "country": "Spain"
     },
     "amsterdam": {
       "name": "Amsterdam",
       "lat": 52.3676,
       "lon": 4.9041,
-      "country": null
+      "country": "Netherlands"
     },
     "prague": {
       "name": "Prague",
       "lat": 50.0755,
       "lon": 14.4378,
-      "country": null
+      "country": "Czechia"
     },
     "vienna": {
       "name": "Vienna",
       "lat": 48.2082,
       "lon": 16.3738,
-      "country": null
+      "country": "Austria"
     },
     "istanbul": {
       "name": "Istanbul",
       "lat": 41.0082,
       "lon": 28.9784,
-      "country": null
+      "country": "Türkiye"
     },
     "dubai": {
       "name": "Dubai",
       "lat": 25.2048,
       "lon": 55.2708,
-      "country": null
+      "country": "United Arab Emirates"
     },
     "singapore": {
       "name": "Singapore",
       "lat": 1.3521,
       "lon": 103.8198,
-      "country": null
+      "country": "Singapore"
     },
     "bangkok": {
       "name": "Bangkok",
       "lat": 13.7563,
       "lon": 100.5018,
-      "country": null
+      "country": "Thailand"
     },
-    "kuala-lumpur": {
+    "kuala lumpur": {
       "name": "Kuala Lumpur",
       "lat": 3.139,
       "lon": 101.6869,
@@ -204,67 +204,55 @@
       "name": "Tokyo",
       "lat": 35.6762,
       "lon": 139.6503,
-      "country": null
+      "country": "Japan"
     },
     "seoul": {
       "name": "Seoul",
       "lat": 37.5665,
       "lon": 126.978,
-      "country": null
+      "country": "South Korea"
     },
-    "hong-kong": {
+    "hong kong": {
       "name": "Hong Kong",
       "lat": 22.3193,
       "lon": 114.1694,
-      "country": null
+      "country": "Hong Kong"
     },
-    "new-york": {
-      "name": "New York",
+    "new york city": {
+      "name": "New York City",
       "lat": 40.7128,
       "lon": -74.006,
-      "country": null
+      "country": "United States"
     },
-    "san-francisco": {
+    "san francisco": {
       "name": "San Francisco",
       "lat": 37.7749,
       "lon": -122.4194,
-      "country": null
+      "country": "United States"
     },
-    "los-angeles": {
+    "los angeles": {
       "name": "Los Angeles",
       "lat": 34.0522,
       "lon": -118.2437,
-      "country": null
+      "country": "United States"
     },
-    "cape-town": {
+    "cape town": {
       "name": "Cape Town",
       "lat": -33.9249,
       "lon": 18.4241,
-      "country": null
+      "country": "South Africa"
     },
     "cairo": {
       "name": "Cairo",
       "lat": 30.0444,
       "lon": 31.2357,
-      "country": null
+      "country": "Egypt"
     },
     "sydney": {
       "name": "Sydney",
       "lat": -33.8688,
       "lon": 151.2093,
-      "country": null
-    },
-    "mysuru": {
-      "name": "Mysuru",
-      "lat": 12.2958,
-      "lon": 76.6394,
-      "country": "India"
-    },
-    "new-york-city": {
-      "name": "New York City",
-      "lat": 40.7128,
-      "lon": -74.006,
-      "country": null
+      "country": "Australia"
     },
     "ahmedabad": {
       "name": "Ahmedabad",
@@ -326,13 +314,13 @@
       "lon": 79.0882,
       "country": "India"
     },
-    "mangalore": {
+    "mangaluru": {
       "name": "Mangaluru",
       "lat": 12.9141,
       "lon": 74.856,
       "country": "India"
     },
-    "navi_mumbai": {
+    "navi mumbai": {
       "name": "Navi Mumbai",
       "lat": 19.033,
       "lon": 73.0297,
@@ -349,18 +337,6 @@
       "lat": 34.6937,
       "lon": 135.5023,
       "country": "Japan"
-    },
-    "new_york_city": {
-      "name": "New York City",
-      "lat": 40.7128,
-      "lon": -74.006,
-      "country": "United States"
-    },
-    "kuala_lumpur": {
-      "name": "Kuala Lumpur",
-      "lat": 3.139,
-      "lon": 101.6869,
-      "country": "Malaysia"
     }
   }
 }
