@@ -166,7 +166,9 @@ function hotelEstimate(destination, dailyCosts, nights = 4, travellers = 2, room
       ? "Travlzi destination-specific daily planning baseline; 38% accommodation allocation"
       : "Travlzi regional daily planning fallback; 38% accommodation allocation",
     observedAt: null,
-    reason: "Indicative destination-specific planning estimate. Not a property rate, supplier quote, or room-availability check."
+    reason: baselineType === "destination-specific"
+      ? "Indicative destination-specific planning estimate. Not a property rate, supplier quote, or room-availability check."
+      : "Indicative regional fallback estimate because no destination-specific baseline exists. Not a property rate, supplier quote, or room-availability check."
   };
 }
 
@@ -203,7 +205,7 @@ function buildPricingSnapshot(input, dailyCosts, coordinates, baselineType = "de
         max: flights.range.max + destinationSpendGroup
       } : null,
       reason: hasBoth
-        ? "Indicative total combines the route-distance flight model and destination-specific accommodation estimate."
+        ? "Indicative total combines the route-distance flight model and destination daily-spend baseline (destination-specific where available, otherwise regional fallback)."
         : "A complete total is withheld because one or more destination-specific pricing components are unavailable."
     },
     dataQuality: {
@@ -231,7 +233,7 @@ function buildDestinationPricingCatalogue(records, dailyCosts) {
       hotelDestinationSpecificBaselines: specificCount,
       hotelRegionalFallbackBaselines: regionalCount,
       hotelUnavailable: records.filter(item => hotelEstimate(item.name, completedCosts).status === "unavailable").length,
-      note: "Catalogue rows do not have a fixed flight price: flights are estimated dynamically for each origin-destination pair. Missing city or hotel data remains unavailable."
+      note: "Catalogue rows do not have a fixed flight price: flights are estimated dynamically for each origin-destination pair. Accommodation uses destination-specific baselines where available and clearly labelled regional fallbacks elsewhere."
     },
     destinations: records.map(item => ({
       ...item,
