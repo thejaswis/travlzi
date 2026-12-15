@@ -35,6 +35,8 @@ jobs:
         run: |
           npm install --prefix lambda --omit=dev
           node --check lambda/planner.js
+          node --check lambda/pricing.js
+          npm test
       - name: Type-check
         run: npm run build
       - name: Synthesize CloudFormation
