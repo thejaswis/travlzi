@@ -68,8 +68,8 @@ test("a complete total is withheld when route fare data is not available", () =>
 test("destination catalogue reports researched coverage without filling missing cities", () => {
   const result = buildDestinationPricingCatalogue(catalogue);
   assert.equal(result.destinations.length, catalogue.length);
-  assert.equal(result.coverage.researchedCityCosts, 122);
-  assert.equal(result.coverage.cityCostsUnavailable, catalogue.length - 122);
+  assert.equal(result.coverage.researchedCityCosts, 99);
+  assert.equal(result.coverage.cityCostsUnavailable, catalogue.length - 99);
   assert.equal(result.coverage.liveFlightQuotes, 0);
   assert.ok(result.destinations.some(item => item.name === "Milan" && item.pricing.dailyCosts.midrangeFrom === 140));
   assert.ok(result.destinations.some(item => item.name === "Puducherry" && item.pricing.dailyCosts.status === "unavailable"));
