@@ -99,6 +99,9 @@ function flightEstimate(origin, destination, travellers, _coordinates, data = RE
     sourceUrl: route.sourceUrl,
     fareBasis: route.fareBasis,
     observedAt: route.observedDate,
+    departureDate: route.departureDate || null,
+    lowestDatedFareINR: route.lowestDatedFareINR || null,
+    lowestDatedFareDate: route.lowestDatedFareDate || null,
     reason: "A stored one-way fare observation is doubled to create a rough return-trip reference. It is not date-matched, live, bookable or guaranteed."
   };
 }
