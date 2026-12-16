@@ -1,6 +1,6 @@
 const {
   DynamoDBClient, GetItemCommand, UpdateItemCommand, QueryCommand,
-  PutItemCommand, DeleteItemCommand, ScanCommand
+  PutItemCommand, DeleteItemCommand
 } = require("@aws-sdk/client-dynamodb");
 const {
   S3Client, PutObjectCommand, HeadObjectCommand, GetObjectCommand, DeleteObjectCommand
@@ -19,6 +19,7 @@ const s3 = new S3Client({});
 const idProofBucket = process.env.ID_PROOF_BUCKET || "";
 const idProofDeleteAfter = process.env.ID_PROOF_DELETE_AFTER || "NOT_CONFIGURED";
 const tableName = process.env.USER_DATA_TABLE;
+const idProofTableName = process.env.ID_PROOF_TABLE || tableName;
 const json = (statusCode, body) => ({
   statusCode,
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
@@ -494,16 +495,12 @@ async function cleanupExpiredIdProofs() {
   let cursor;
   let deleted = 0;
   do {
-    const page = await ddb.send(new ScanCommand({
-      TableName: tableName,
-      FilterExpression: "begins_with(#recordKey, :prefix) AND #deleteAfter <= :today",
-      ProjectionExpression: "#userId, #recordKey, #objectKey",
-      ExpressionAttributeNames: {
-        "#userId": "userId", "#recordKey": "recordKey",
-        "#objectKey": "objectKey", "#deleteAfter": "deleteAfter"
-      },
+    const page = await ddb.send(new QueryCommand({
+      TableName: idProofTableName,
+      IndexName: "deleteAfter-index",
+      KeyConditionExpression: "cleanupPartition = :pending AND deleteAfter <= :today",
       ExpressionAttributeValues: {
-        ":prefix": av("IDPROOF#"), ":today": av(today)
+        ":pending": av("PENDING"), ":today": av(today)
       },
       ExclusiveStartKey: cursor
     }));
@@ -512,7 +509,7 @@ async function cleanupExpiredIdProofs() {
       try {
         await s3.send(new DeleteObjectCommand({ Bucket: idProofBucket, Key: item.objectKey }));
         await ddb.send(new DeleteItemCommand({
-          TableName: tableName,
+          TableName: idProofTableName,
           Key: marshall({ userId: item.userId, recordKey: item.recordKey })
         }));
         deleted++;
@@ -659,7 +656,7 @@ exports.handler = async function handler(event) {
     const travellerIndex = Number(body.travellerIndex);
     const documentTypes = new Set(["passport","driving-licence","voter-id","other-photo-id"]);
     const contentTypes = new Set(["application/pdf","image/jpeg","image/png"]);
-    if (!Number.isInteger(travellerIndex) || travellerIndex < 0 || travellerIndex >= booking.travellerCount ||
+    if (body.consentAccepted !== true || !Number.isInteger(travellerIndex) || travellerIndex < 0 || travellerIndex >= booking.travellerCount ||
         !documentTypes.has(body.documentType) || !contentTypes.has(body.contentType) ||
         !Number.isInteger(body.fileSize) || body.fileSize < 1 || body.fileSize > 5 * 1024 * 1024) {
       return json(400, { error: "Choose a supported photo ID file under 5 MB for a registered traveller." });
@@ -669,12 +666,13 @@ exports.handler = async function handler(event) {
     const recordKey = "IDPROOF#" + bookingId + "#" + documentId;
     const createdAt = new Date().toISOString();
     await ddb.send(new PutItemCommand({
-      TableName: tableName,
+      TableName: idProofTableName,
       Item: marshall({
         userId: user.userId, recordKey, bookingId, documentId, objectKey,
         travellerIndex, documentType: body.documentType, contentType: body.contentType,
         expectedSize: body.fileSize, uploadStatus: "PENDING",
-        deleteAfter: idProofDeleteAfter, createdAt
+        cleanupPartition: "PENDING", deleteAfter: idProofDeleteAfter,
+        consentAccepted: true, consentAcceptedAt: createdAt, createdAt
       }),
       ConditionExpression: "attribute_not_exists(recordKey)"
     }));
@@ -695,7 +693,7 @@ exports.handler = async function handler(event) {
     if (!documentId) return json(400, { error: "Invalid document reference" });
     const recordKey = "IDPROOF#" + bookingId + "#" + documentId;
     const saved = await ddb.send(new GetItemCommand({
-      TableName: tableName, Key: marshall({ userId: user.userId, recordKey })
+      TableName: idProofTableName, Key: marshall({ userId: user.userId, recordKey })
     }));
     if (!saved.Item) return json(404, { error: "Upload record not found" });
     const metadata = unmarshall(saved.Item);
@@ -703,7 +701,7 @@ exports.handler = async function handler(event) {
     if (!head.ContentLength || head.ContentLength !== metadata.expectedSize || head.ContentLength > 5 * 1024 * 1024 ||
         head.ContentType !== metadata.contentType) {
       await s3.send(new DeleteObjectCommand({ Bucket: idProofBucket, Key: metadata.objectKey }));
-      await ddb.send(new DeleteItemCommand({ TableName: tableName, Key: marshall({ userId: user.userId, recordKey }) }));
+      await ddb.send(new DeleteItemCommand({ TableName: idProofTableName, Key: marshall({ userId: user.userId, recordKey }) }));
       return json(400, { error: "Uploaded file did not match the selected file details." });
     }
     const sample = await s3.send(new GetObjectCommand({ Bucket: idProofBucket, Key: metadata.objectKey, Range: "bytes=0-7" }));
@@ -714,7 +712,7 @@ exports.handler = async function handler(event) {
       return json(400, { error: "The file contents do not match the selected document format." });
     }
     await ddb.send(new UpdateItemCommand({
-      TableName: tableName,
+      TableName: idProofTableName,
       Key: marshall({ userId: user.userId, recordKey }),
       UpdateExpression: "SET #uploadStatus = :uploaded, #uploadedAt = :uploadedAt",
       ExpressionAttributeNames: { "#uploadStatus": "uploadStatus", "#uploadedAt": "uploadedAt" },
