@@ -1,0 +1,40 @@
+:root{--admin-ink:#173b35;--admin-muted:#667a73;--admin-line:#e1ebe5;--admin-soft:#f5faf7;--admin-accent:#087f8c}
+.admin-page{background:#f7faf8;color:var(--admin-ink);min-height:100vh}
+.admin-shell{width:min(1440px,calc(100% - 40px));margin:52px auto 76px}
+.admin-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:30px}
+.admin-heading h1{font:800 clamp(2.1rem,4vw,3.5rem)/1.08 Manrope,sans-serif;letter-spacing:-.055em;margin:8px 0 12px}
+.admin-heading h1 em{color:#087f8c;font-style:normal}
+.admin-heading p:not(.eyebrow){color:var(--admin-muted);margin:0}
+.admin-actions{display:flex;gap:10px;flex-wrap:wrap}
+.admin-access-message{padding:18px 20px;border:1px solid var(--admin-line);border-radius:14px;background:#fff;color:var(--admin-muted)}
+.admin-access-message.is-error{border-color:#edc8c2;background:#fff8f6;color:#8d3429}
+.admin-signin-link{color:#087f8c;font-weight:700;margin-left:6px}
+.admin-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0}
+.admin-metric{padding:20px 22px;background:#fff;border:1px solid var(--admin-line);border-radius:16px;box-shadow:0 8px 24px rgba(21,61,49,.04)}
+.admin-metric span{display:block;color:var(--admin-muted);font-size:.83rem;font-weight:600}
+.admin-metric strong{display:block;font:800 2rem Manrope,sans-serif;margin-top:8px}
+.admin-panel{background:#fff;border:1px solid var(--admin-line);border-radius:18px;padding:22px;box-shadow:0 10px 30px rgba(21,61,49,.04)}
+.admin-toolbar{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.admin-toolbar label{display:grid;gap:7px;color:var(--admin-muted);font-size:.8rem;font-weight:700}
+.admin-search{flex:1;min-width:240px}
+.admin-toolbar input,.admin-toolbar select{height:44px;padding:0 12px;border:1px solid #d5e2db;border-radius:9px;background:#fff;color:var(--admin-ink);font:500 .9rem "DM Sans",sans-serif}
+.admin-status-filter{min-width:190px}
+.admin-result-note{color:var(--admin-muted);font-size:.82rem;margin:18px 0 12px}
+.admin-table-wrap{width:100%;overflow:auto;border:1px solid var(--admin-line);border-radius:12px}
+.admin-table{width:100%;min-width:1050px;border-collapse:collapse;text-align:left;font-size:.84rem}
+.admin-table th{padding:13px 12px;background:#f5faf7;color:#536a61;font-size:.72rem;text-transform:uppercase;letter-spacing:.045em;white-space:nowrap}
+.admin-table td{padding:14px 12px;border-top:1px solid var(--admin-line);vertical-align:top}
+.admin-table td strong,.admin-table td small{display:block}
+.admin-table td strong{font-weight:700}
+.admin-table td small{margin-top:5px;color:var(--admin-muted);font-size:.73rem;overflow-wrap:anywhere;max-width:230px}
+.admin-table summary{color:#087f8c;font-weight:700;cursor:pointer}
+.admin-detail{min-width:220px;padding:8px 0;color:#536a61;font-size:.78rem}
+.admin-detail p{margin:7px 0}
+.admin-badge{display:inline-flex;padding:5px 8px;border-radius:100px;background:#eef3f0;color:#486058;font-size:.69rem;font-weight:800;white-space:nowrap}
+.admin-badge.requested,.admin-badge.pending,.admin-badge.partial{background:#fff4df;color:#8b5c10}
+.admin-badge.confirmed,.admin-badge.received{background:#e8f6ef;color:#246b4c}
+.admin-badge.cancelled{background:#fff0ee;color:#9a4035}
+.admin-empty{text-align:center!important;color:var(--admin-muted);padding:36px!important}
+.admin-pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;color:var(--admin-muted);font-size:.8rem}
+.admin-privacy-note{max-width:1000px;margin:18px 0;color:var(--admin-muted);font-size:.78rem;line-height:1.65}
+@media(max-width:760px){.admin-shell{width:min(100% - 26px,1440px);margin:34px auto 54px}.admin-heading{align-items:flex-start;flex-direction:column}.admin-actions{width:100%}.admin-actions .button{flex:1}.admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.admin-metric{padding:15px}.admin-metric strong{font-size:1.65rem}.admin-panel{padding:14px}.admin-toolbar{display:grid}.admin-search,.admin-status-filter{min-width:0}.admin-pagination{align-items:flex-start;flex-direction:column}}

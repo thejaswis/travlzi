@@ -39,6 +39,12 @@ export class TravlziStack extends cdk.Stack {
       removalPolicy: cdk.RemovalPolicy.RETAIN,
     });
 
+    new cognito.CfnUserPoolGroup(this, 'TravlziAdminsGroup', {
+      userPoolId: userPool.userPoolId,
+      groupName: 'TravlziAdmins',
+      description: 'Authorised Travlzi booking administrators. Add only approved adult operators.',
+    });
+
     const userPoolClient = userPool.addClient('TravlziWebClient', {
       userPoolClientName: 'travlzi-public-web',
       generateSecret: false,
@@ -243,6 +249,15 @@ export class TravlziStack extends cdk.Stack {
     api.addRoutes({
       path: '/api/trips/{tripId}',
       methods: [apigwv2.HttpMethod.DELETE],
+      integration,
+      authorizer: jwtAuthorizer,
+    });
+
+    // Admin booking data is available only to authenticated members of the
+    // TravlziAdmins Cognito group; the Lambda independently checks that claim.
+    api.addRoutes({
+      path: '/api/admin/bookings',
+      methods: [apigwv2.HttpMethod.GET],
       integration,
       authorizer: jwtAuthorizer,
     });

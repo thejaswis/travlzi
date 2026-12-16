@@ -1,5 +1,5 @@
 const {
-  DynamoDBClient, GetItemCommand, UpdateItemCommand, QueryCommand,
+  DynamoDBClient, GetItemCommand, UpdateItemCommand, QueryCommand, ScanCommand,
   PutItemCommand, DeleteItemCommand
 } = require("@aws-sdk/client-dynamodb");
 const {
@@ -260,7 +260,85 @@ function estimateBudget(input) {
 }
 function userClaims(event) {
   const claims = event.requestContext?.authorizer?.jwt?.claims;
-  return claims?.sub ? { userId: String(claims.sub) } : null;
+  if (!claims?.sub) return null;
+  const groups = Array.isArray(claims["cognito:groups"]) ? claims["cognito:groups"] : [];
+  return { userId: String(claims.sub), isAdmin: groups.includes("TravlziAdmins") };
+}
+
+function encodeAdminCursor(key) {
+  return key ? Buffer.from(JSON.stringify(key)).toString("base64url") : null;
+}
+function decodeAdminCursor(value) {
+  if (!value) return undefined;
+  if (typeof value !== "string" || value.length > 2048) throw new Error("Invalid page cursor");
+  try {
+    const parsed = JSON.parse(Buffer.from(value, "base64url").toString("utf8"));
+    if (!parsed || typeof parsed.userId?.S !== "string" || typeof parsed.recordKey?.S !== "string") throw new Error();
+    return parsed;
+  } catch {
+    throw new Error("Invalid page cursor");
+  }
+}
+async function adminBookingPage(event) {
+  let cursor;
+  try { cursor = decodeAdminCursor(event.queryStringParameters?.cursor); }
+  catch { return json(400, { error: "Invalid page cursor" }); }
+  const page = await ddb.send(new ScanCommand({
+    TableName: tableName,
+    FilterExpression: "begins_with(#recordKey, :bookingPrefix)",
+    ExpressionAttributeNames: { "#recordKey": "recordKey" },
+    ExpressionAttributeValues: { ":bookingPrefix": av("BOOKING#") },
+    ExclusiveStartKey: cursor,
+    Limit: 50,
+  }));
+  const records = (page.Items || []).map(unmarshall);
+  const bookings = await Promise.all(records.map(async booking => {
+    let proofStatus = "NOT_SUBMITTED";
+    let proofCount = 0;
+    if (idProofTableName && booking.userId && booking.bookingId) {
+      const proofs = await ddb.send(new QueryCommand({
+        TableName: idProofTableName,
+        KeyConditionExpression: "userId = :userId AND begins_with(recordKey, :prefix)",
+        ExpressionAttributeValues: {
+          ":userId": av(booking.userId),
+          ":prefix": av("IDPROOF#" + booking.bookingId + "#"),
+        },
+        ProjectionExpression: "uploadStatus",
+      }));
+      const statuses = (proofs.Items || []).map(item => unmarshall(item).uploadStatus);
+      proofCount = statuses.length;
+      if (statuses.length) {
+        proofStatus = statuses.every(status => status === "UPLOADED")
+          ? "RECEIVED"
+          : statuses.some(status => status === "UPLOADED") ? "PARTIAL" : "PENDING";
+      }
+    }
+    return {
+      bookingId: booking.bookingId,
+      reference: "TRV-" + String(booking.bookingId || "").slice(0, 8).toUpperCase(),
+      tripCode: booking.tripCode,
+      tripTitle: booking.tripTitle,
+      departureLabel: booking.departureLabel,
+      fullName: booking.fullName,
+      email: booking.email,
+      phone: booking.phone,
+      travellerCount: booking.travellerCount,
+      travellerNames: booking.travellerNames,
+      packageSubtotalInr: booking.packageSubtotalInr,
+      currency: booking.currency,
+      status: booking.status,
+      taxStatus: booking.taxStatus,
+      createdAt: booking.createdAt,
+      adultsOnlyConfirmed: booking.adultsOnlyConfirmed === true,
+      idProofStatus: proofStatus,
+      idProofCount: proofCount,
+    };
+  }));
+  return json(200, {
+    bookings,
+    nextCursor: encodeAdminCursor(page.LastEvaluatedKey),
+    pageSize: 50,
+  });
 }
 async function cognitoAttributes(event) {
   const auth = event.headers?.authorization || event.headers?.Authorization || "";
@@ -579,6 +657,11 @@ exports.handler = async function handler(event) {
 
   const user = userClaims(event);
   if (!user) return json(401, { error: "Authentication required" });
+
+  if (route === "GET /api/admin/bookings") {
+    if (!user.isAdmin) return json(403, { error: "Admin access required" });
+    return adminBookingPage(event);
+  }
 
   if (route === "GET /api/profile") {
     const result = await ddb.send(new GetItemCommand({
