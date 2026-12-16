@@ -48,3 +48,6 @@
 .terms-dialog-actions p{margin:0;color:#778780;font-size:.72rem}
 .travlzi-terms-footer-link{font-size:.82rem}
 @media(max-width:560px){.terms-dialog-header,.terms-dialog-body,.terms-dialog-actions{padding-left:18px;padding-right:18px}.terms-dialog-body{max-height:43vh}.terms-dialog-body table{font-size:.72rem}}
+
+/* Travlzi booking enquiry */
+.pondicherry-book-now{cursor:pointer}
