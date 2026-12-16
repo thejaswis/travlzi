@@ -278,8 +278,15 @@ function normalizeCognitoGroups(rawGroups) {
       value = parsed;
       continue;
     } catch {
-      // A plain, single group name is also a valid representation.
-      return trimmed.split(/[;,]/).map(group => group.trim()).filter(Boolean);
+      // Some API Gateway claim serializations wrap unquoted group names in
+      // brackets, e.g. [TravlziAdmins], which is not valid JSON.
+      const unwrapped = trimmed.startsWith("[") && trimmed.endsWith("]")
+        ? trimmed.slice(1, -1).trim()
+        : trimmed;
+      return unwrapped
+        .split(/[;,]/)
+        .map(group => group.trim().replace(/^["']|["']$/g, "").trim())
+        .filter(Boolean);
     }
   }
   if (Array.isArray(value)) {
