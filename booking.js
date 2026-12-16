@@ -93,7 +93,7 @@
           const headers = {"Authorization":"Bearer " + token(),"Content-Type":"application/json"};
           const startResponse = await fetch(API + "/api/bookings/" + encodeURIComponent(bookingId) + "/id-upload-url", {
             method:"POST", headers,
-            body:JSON.stringify({travellerIndex:index,documentType:type.value,contentType:selected.type,fileSize:selected.size})
+            body:JSON.stringify({travellerIndex:index,documentType:type.value,contentType:selected.type,fileSize:selected.size,consentAccepted:true})
           });
           const start = await startResponse.json().catch(() => ({}));
           if (!startResponse.ok) throw new Error(start.error || "Could not prepare the upload.");
