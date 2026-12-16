@@ -585,6 +585,63 @@ exports.handler = async function handler(event) {
     return json(201, { trip });
   }
 
+  if (route === "POST /api/bookings") {
+    if ((event.body || "").length > 12000) return json(413, { error: "Booking request is too large" });
+    let body;
+    try { body = JSON.parse(event.body || "{}"); } catch { return json(400, { error: "Invalid JSON" }); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return json(400, { error: "Invalid booking request" });
+    const fullName = boundedText(body.fullName, 100);
+    const email = boundedText(body.email, 254).toLowerCase();
+    const phone = boundedText(body.phone, 24);
+    const travellerCount = Number(body.travellerCount);
+    const travellerNames = Array.isArray(body.travellerNames)
+      ? body.travellerNames.map(name => boundedText(name, 100)).filter(Boolean)
+      : [];
+    if (body.tripCode !== "pondicherry-jan-group-trip" ||
+        !fullName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+        !/^\+?[0-9\s()-]{8,20}$/.test(phone) ||
+        !Number.isInteger(travellerCount) || travellerCount < 1 || travellerCount > 6 ||
+        travellerNames.length !== travellerCount ||
+        !travellerNames.every(name => name.length >= 2) ||
+        body.termsAccepted !== true || body.termsVersion !== "pondicherry-2026-12") {
+      return json(400, { error: "Please check your contact details, traveller names and required terms acceptance." });
+    }
+    const bookingId = randomUUID();
+    const unitPriceInr = 22000;
+    const booking = {
+      userId: user.userId,
+      recordKey: "BOOKING#" + bookingId,
+      bookingId,
+      tripCode: body.tripCode,
+      tripTitle: "Pondicherry Women's Group Trip",
+      departureLabel: "22–24 January",
+      fullName,
+      email,
+      phone,
+      travellerCount,
+      travellerNames,
+      currency: "INR",
+      unitPriceInr,
+      packageSubtotalInr: unitPriceInr * travellerCount,
+      taxStatus: "to-be-confirmed-before-payment",
+      status: "REQUESTED",
+      termsVersion: body.termsVersion,
+      termsAcceptedAt: new Date().toISOString(),
+      createdAt: new Date().toISOString(),
+    };
+    await ddb.send(new PutItemCommand({ TableName: tableName, Item: marshall(booking) }));
+    return json(201, {
+      booking: {
+        bookingId,
+        reference: "TRV-" + bookingId.slice(0, 8).toUpperCase(),
+        status: booking.status,
+        packageSubtotalInr: booking.packageSubtotalInr,
+        currency: booking.currency,
+        taxStatus: booking.taxStatus,
+      },
+    });
+  }
+
   if (route === "DELETE /api/trips/{tripId}") {
     const tripId = event.pathParameters?.tripId;
     if (typeof tripId !== "string" || !/^[0-9a-f-]{36}$/i.test(tripId)) return json(400, { error: "Invalid trip ID" });
