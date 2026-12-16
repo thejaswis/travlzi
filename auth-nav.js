@@ -33,6 +33,16 @@ function buildNavigation(){
  nav.setAttribute("aria-label","Main navigation");
 }
 buildNavigation();
+function ensureTermsFooterLink(){
+ const footer=document.querySelector("footer");
+ if(!footer||footer.querySelector('a[href="terms.html"]'))return;
+ const link=document.createElement("a");
+ link.href="terms.html";
+ link.textContent="Terms & Conditions";
+ link.className="travlzi-terms-footer-link";
+ footer.append(link);
+}
+ensureTermsFooterLink();
 const token=()=>sessionStorage.getItem(keys[0])||"";
 function claims(){try{const raw=sessionStorage.getItem(keys[1]);if(!raw)return{};return JSON.parse(atob(raw.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));}catch{return{};}}
 function initials(name){return String(name||"T").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"T";}
