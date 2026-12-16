@@ -75,12 +75,14 @@ export class TravlziStack extends cdk.Stack {
       logRetention: logs.RetentionDays.ONE_WEEK,
       environment: {
         USER_DATA_TABLE: userData.tableName,
+        ID_PROOF_TABLE: idProofMetadata.tableName,
         ID_PROOF_BUCKET: idProofBucket.bucketName,
         ID_PROOF_DELETE_AFTER: idProofDeleteAfter.valueAsString,
         BEDROCK_MODEL_ID: 'global.amazon.nova-2-lite-v1:0',
       },
     });
     userData.grantReadWriteData(apiHandler);
+    idProofMetadata.grantReadWriteData(apiHandler);
     idProofBucket.grantReadWrite(apiHandler);
     new events.Rule(this, 'IdProofExpiryCleanupSchedule', {
       description: 'Remove private group-trip ID proof objects and metadata after the configured trip-end deletion date.',
@@ -292,9 +294,27 @@ export class TravlziStack extends cdk.Stack {
       value: idProofBucket.bucketName,
       description: 'Private bucket for temporary group-trip identity documents.',
     });
+    new cdk.CfnOutput(this, 'IdProofMetadataTableName', {
+      value: idProofMetadata.tableName,
+      description: 'Stores non-document metadata and scheduled deletion dates only.',
+    });
   }
 }
 ,
+    });
+    const idProofMetadata = new dynamodb.Table(this, 'TravlziIdProofMetadata', {
+      tableName: 'travlzi-id-proof-metadata',
+      partitionKey: { name: 'userId', type: dynamodb.AttributeType.STRING },
+      sortKey: { name: 'recordKey', type: dynamodb.AttributeType.STRING },
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      encryption: dynamodb.TableEncryption.AWS_MANAGED,
+      removalPolicy: cdk.RemovalPolicy.RETAIN,
+    });
+    idProofMetadata.addGlobalSecondaryIndex({
+      indexName: 'deleteAfter-index',
+      partitionKey: { name: 'cleanupPartition', type: dynamodb.AttributeType.STRING },
+      sortKey: { name: 'deleteAfter', type: dynamodb.AttributeType.STRING },
+      projectionType: dynamodb.ProjectionType.ALL,
     });
     const idProofBucket = new s3.Bucket(this, 'TravlziPrivateIdProofs', {
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
