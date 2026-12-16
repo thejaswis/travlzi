@@ -2,7 +2,7 @@
   "use strict";
   // Fill these two values from the CDK outputs after the AWS stack is deployed.
   const REGION = "ap-south-1";
-  const USER_POOL_CLIENT_ID = "5i1rvojid2f46e2ck8rci8cpp1";
+  let USER_POOL_CLIENT_ID = "";
   const API_BASE_URL = "https://fpaaenz7i5.execute-api.ap-south-1.amazonaws.com";
   const $ = id => document.getElementById(id);
   const storage = window.sessionStorage;
@@ -10,7 +10,7 @@
   let pendingEmail = "";
 
   $("year").textContent = new Date().getFullYear();
-  const configured = Boolean(USER_POOL_CLIENT_ID && API_BASE_URL);
+  let configured = false;
 
   function status(message, error = false) {
     const node = $("account-status");
@@ -297,7 +297,20 @@
       status("You have signed out.");
     }
   });
-  if (!configured) status("Account service will be available after the AWS stack is deployed.");
-  if (accessToken() && configured) showProfile();
-  else showForm("signup-form");
+  async function loadAuthConfig() {
+    try {
+      const response = await fetch(API_BASE_URL + "/api/auth/config", { cache: "no-store" });
+      if (!response.ok) throw new Error("Account configuration is unavailable.");
+      const data = await response.json();
+      if (typeof data.clientId !== "string" || !data.clientId) throw new Error("Account configuration is incomplete.");
+      USER_POOL_CLIENT_ID = data.clientId;
+      configured = true;
+      if (accessToken()) showProfile();
+      else showForm("signup-form");
+    } catch (error) {
+      status("Account service is temporarily unavailable. Please try again later.", true);
+      showForm("signup-form");
+    }
+  }
+  loadAuthConfig();
 })();
