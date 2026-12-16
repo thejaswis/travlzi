@@ -644,7 +644,7 @@ exports.handler = async function handler(event) {
   }
 
   if (route === "POST /api/bookings/{bookingId}/id-upload-url") {
-    if (!idProofBucket || !/^\\d{4}-\\d{2}-\\d{2}$/.test(idProofDeleteAfter) || !isRealDate(idProofDeleteAfter)) {
+    if (!idProofBucket || !/^\d{4}-\d{2}-\d{2}$/.test(idProofDeleteAfter) || !isRealDate(idProofDeleteAfter)) {
       return json(503, { error: "Secure ID uploads are not enabled until the trip-end deletion date is configured." });
     }
     if ((event.body || "").length > 3000) return json(413, { error: "Upload request is too large" });
@@ -708,7 +708,7 @@ exports.handler = async function handler(event) {
     const bytes = Buffer.from(await sample.Body.transformToByteArray());
     if (!supportedIdSignature(bytes, metadata.contentType)) {
       await s3.send(new DeleteObjectCommand({ Bucket: idProofBucket, Key: metadata.objectKey }));
-      await ddb.send(new DeleteItemCommand({ TableName: tableName, Key: marshall({ userId: user.userId, recordKey }) }));
+      await ddb.send(new DeleteItemCommand({ TableName: idProofTableName, Key: marshall({ userId: user.userId, recordKey }) }));
       return json(400, { error: "The file contents do not match the selected document format." });
     }
     await ddb.send(new UpdateItemCommand({
