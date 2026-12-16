@@ -1,7 +1,11 @@
 const {
   DynamoDBClient, GetItemCommand, UpdateItemCommand, QueryCommand,
-  PutItemCommand, DeleteItemCommand
+  PutItemCommand, DeleteItemCommand, ScanCommand
 } = require("@aws-sdk/client-dynamodb");
+const {
+  S3Client, PutObjectCommand, HeadObjectCommand, GetObjectCommand, DeleteObjectCommand
+} = require("@aws-sdk/client-s3");
+const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 const { randomUUID } = require("node:crypto");
 const {
   buildPricingSnapshot, buildDestinationPricingCatalogue,
@@ -11,6 +15,9 @@ const DESTINATION_PRICING_CATALOGUE = require("./destination-pricing-catalogue.j
 const CITY_PRICING_COORDINATES = require("./city-pricing-coordinates.json").coordinates;
 
 const ddb = new DynamoDBClient({});
+const s3 = new S3Client({});
+const idProofBucket = process.env.ID_PROOF_BUCKET || "";
+const idProofDeleteAfter = process.env.ID_PROOF_DELETE_AFTER || "NOT_CONFIGURED";
 const tableName = process.env.USER_DATA_TABLE;
 const json = (statusCode, body) => ({
   statusCode,
@@ -481,7 +488,61 @@ function generateItinerary(input) {
   };
 }
 
+async function cleanupExpiredIdProofs() {
+  if (!idProofBucket) return json(200, { deleted: 0, skipped: true });
+  const today = new Date().toISOString().slice(0, 10);
+  let cursor;
+  let deleted = 0;
+  do {
+    const page = await ddb.send(new ScanCommand({
+      TableName: tableName,
+      FilterExpression: "begins_with(#recordKey, :prefix) AND #deleteAfter <= :today",
+      ProjectionExpression: "#userId, #recordKey, #objectKey",
+      ExpressionAttributeNames: {
+        "#userId": "userId", "#recordKey": "recordKey",
+        "#objectKey": "objectKey", "#deleteAfter": "deleteAfter"
+      },
+      ExpressionAttributeValues: {
+        ":prefix": av("IDPROOF#"), ":today": av(today)
+      },
+      ExclusiveStartKey: cursor
+    }));
+    for (const raw of page.Items || []) {
+      const item = unmarshall(raw);
+      try {
+        await s3.send(new DeleteObjectCommand({ Bucket: idProofBucket, Key: item.objectKey }));
+        await ddb.send(new DeleteItemCommand({
+          TableName: tableName,
+          Key: marshall({ userId: item.userId, recordKey: item.recordKey })
+        }));
+        deleted++;
+      } catch (error) {
+        console.error("ID proof cleanup item failed:", String(error?.name || "UnknownError"));
+      }
+    }
+    cursor = page.LastEvaluatedKey;
+  } while (cursor);
+  return json(200, { deleted, checkedAt: new Date().toISOString() });
+}
+
+async function bookingForUser(userId, bookingId) {
+  if (typeof bookingId !== "string" || !/^[0-9a-f-]{36}$/i.test(bookingId)) return null;
+  const result = await ddb.send(new GetItemCommand({
+    TableName: tableName,
+    Key: marshall({ userId, recordKey: "BOOKING#" + bookingId })
+  }));
+  return result.Item ? unmarshall(result.Item) : null;
+}
+
+function supportedIdSignature(bytes, contentType) {
+  if (contentType === "application/pdf") return bytes.subarray(0, 5).toString("ascii") === "%PDF-";
+  if (contentType === "image/jpeg") return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  if (contentType === "image/png") return bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+  return false;
+}
+
 exports.handler = async function handler(event) {
+  if (event.source === "travlzi.id-proof-cleanup") return cleanupExpiredIdProofs();
   const method = event.requestContext?.http?.method;
   const route = event.routeKey || method + " " + (event.rawPath || "");
   if (method === "GET" && event.rawPath === "/health") {
@@ -585,6 +646,83 @@ exports.handler = async function handler(event) {
     return json(201, { trip });
   }
 
+  if (route === "POST /api/bookings/{bookingId}/id-upload-url") {
+    if (!idProofBucket || !/^\\d{4}-\\d{2}-\\d{2}$/.test(idProofDeleteAfter) || !isRealDate(idProofDeleteAfter)) {
+      return json(503, { error: "Secure ID uploads are not enabled until the trip-end deletion date is configured." });
+    }
+    if ((event.body || "").length > 3000) return json(413, { error: "Upload request is too large" });
+    let body;
+    try { body = JSON.parse(event.body || "{}"); } catch { return json(400, { error: "Invalid JSON" }); }
+    const bookingId = event.pathParameters?.bookingId;
+    const booking = await bookingForUser(user.userId, bookingId);
+    if (!booking || booking.tripCode !== "pondicherry-jan-group-trip") return json(404, { error: "Booking not found" });
+    const travellerIndex = Number(body.travellerIndex);
+    const documentTypes = new Set(["passport","driving-licence","voter-id","other-photo-id"]);
+    const contentTypes = new Set(["application/pdf","image/jpeg","image/png"]);
+    if (!Number.isInteger(travellerIndex) || travellerIndex < 0 || travellerIndex >= booking.travellerCount ||
+        !documentTypes.has(body.documentType) || !contentTypes.has(body.contentType) ||
+        !Number.isInteger(body.fileSize) || body.fileSize < 1 || body.fileSize > 5 * 1024 * 1024) {
+      return json(400, { error: "Choose a supported photo ID file under 5 MB for a registered traveller." });
+    }
+    const documentId = randomUUID();
+    const objectKey = "id-proofs/" + user.userId + "/" + bookingId + "/" + documentId;
+    const recordKey = "IDPROOF#" + bookingId + "#" + documentId;
+    const createdAt = new Date().toISOString();
+    await ddb.send(new PutItemCommand({
+      TableName: tableName,
+      Item: marshall({
+        userId: user.userId, recordKey, bookingId, documentId, objectKey,
+        travellerIndex, documentType: body.documentType, contentType: body.contentType,
+        expectedSize: body.fileSize, uploadStatus: "PENDING",
+        deleteAfter: idProofDeleteAfter, createdAt
+      }),
+      ConditionExpression: "attribute_not_exists(recordKey)"
+    }));
+    const uploadUrl = await getSignedUrl(s3, new PutObjectCommand({
+      Bucket: idProofBucket, Key: objectKey, ContentType: body.contentType
+    }), { expiresIn: 300 });
+    return json(200, { documentId, uploadUrl, expiresInSeconds: 300, deleteAfter: idProofDeleteAfter });
+  }
+
+  if (route === "POST /api/bookings/{bookingId}/id-proof-complete") {
+    if ((event.body || "").length > 1000) return json(413, { error: "Completion request is too large" });
+    let body;
+    try { body = JSON.parse(event.body || "{}"); } catch { return json(400, { error: "Invalid JSON" }); }
+    const bookingId = event.pathParameters?.bookingId;
+    const booking = await bookingForUser(user.userId, bookingId);
+    if (!booking || booking.tripCode !== "pondicherry-jan-group-trip") return json(404, { error: "Booking not found" });
+    const documentId = typeof body.documentId === "string" && /^[0-9a-f-]{36}$/i.test(body.documentId) ? body.documentId : "";
+    if (!documentId) return json(400, { error: "Invalid document reference" });
+    const recordKey = "IDPROOF#" + bookingId + "#" + documentId;
+    const saved = await ddb.send(new GetItemCommand({
+      TableName: tableName, Key: marshall({ userId: user.userId, recordKey })
+    }));
+    if (!saved.Item) return json(404, { error: "Upload record not found" });
+    const metadata = unmarshall(saved.Item);
+    const head = await s3.send(new HeadObjectCommand({ Bucket: idProofBucket, Key: metadata.objectKey }));
+    if (!head.ContentLength || head.ContentLength !== metadata.expectedSize || head.ContentLength > 5 * 1024 * 1024 ||
+        head.ContentType !== metadata.contentType) {
+      await s3.send(new DeleteObjectCommand({ Bucket: idProofBucket, Key: metadata.objectKey }));
+      await ddb.send(new DeleteItemCommand({ TableName: tableName, Key: marshall({ userId: user.userId, recordKey }) }));
+      return json(400, { error: "Uploaded file did not match the selected file details." });
+    }
+    const sample = await s3.send(new GetObjectCommand({ Bucket: idProofBucket, Key: metadata.objectKey, Range: "bytes=0-7" }));
+    const bytes = Buffer.from(await sample.Body.transformToByteArray());
+    if (!supportedIdSignature(bytes, metadata.contentType)) {
+      await s3.send(new DeleteObjectCommand({ Bucket: idProofBucket, Key: metadata.objectKey }));
+      await ddb.send(new DeleteItemCommand({ TableName: tableName, Key: marshall({ userId: user.userId, recordKey }) }));
+      return json(400, { error: "The file contents do not match the selected document format." });
+    }
+    await ddb.send(new UpdateItemCommand({
+      TableName: tableName,
+      Key: marshall({ userId: user.userId, recordKey }),
+      UpdateExpression: "SET #uploadStatus = :uploaded, #uploadedAt = :uploadedAt",
+      ExpressionAttributeNames: { "#uploadStatus": "uploadStatus", "#uploadedAt": "uploadedAt" },
+      ExpressionAttributeValues: { ":uploaded": av("UPLOADED"), ":uploadedAt": av(new Date().toISOString()) }
+    }));
+    return json(200, { status: "received" });
+  }
+
   if (route === "POST /api/bookings") {
     if ((event.body || "").length > 12000) return json(413, { error: "Booking request is too large" });
     let body;
@@ -603,7 +741,8 @@ exports.handler = async function handler(event) {
         !Number.isInteger(travellerCount) || travellerCount < 1 || travellerCount > 6 ||
         travellerNames.length !== travellerCount ||
         !travellerNames.every(name => name.length >= 2) ||
-        body.termsAccepted !== true || body.termsVersion !== "pondicherry-2026-12") {
+        body.termsAccepted !== true || body.adultsOnlyConfirmed !== true ||
+        body.termsVersion !== "pondicherry-2026-12") {
       return json(400, { error: "Please check your contact details, traveller names and required terms acceptance." });
     }
     const bookingId = randomUUID();
@@ -626,6 +765,8 @@ exports.handler = async function handler(event) {
       taxStatus: "to-be-confirmed-before-payment",
       status: "REQUESTED",
       termsVersion: body.termsVersion,
+      adultsOnlyConfirmed: true,
+      adultsOnlyConfirmedAt: new Date().toISOString(),
       termsAcceptedAt: new Date().toISOString(),
       createdAt: new Date().toISOString(),
     };
