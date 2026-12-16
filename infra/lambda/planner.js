@@ -258,28 +258,66 @@ function estimateBudget(input) {
     disclaimer: "All figures are indicative references, not live prices or booking quotes. Destination daily costs use sourced city-level published prices; flight estimates are shown only for routes with a stored researched fare sample. Missing data remains unavailable."
   };
 }
+function normalizeCognitoGroups(rawGroups) {
+  // API Gateway normally exposes JWT claim values as strings. Depending on
+  // serialization, a multi-value Cognito claim can arrive as an array, a
+  // JSON-encoded array, or (occasionally) a JSON string encoded twice.
+  let value = rawGroups;
+  for (let depth = 0; depth < 3; depth++) {
+    if (Array.isArray(value)) {
+      return value
+        .filter(group => typeof group === "string")
+        .map(group => group.trim())
+        .filter(Boolean);
+    }
+    if (typeof value !== "string" || !value.trim()) return [];
+    const trimmed = value.trim();
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (parsed === value) break;
+      value = parsed;
+      continue;
+    } catch {
+      // A plain, single group name is also a valid representation.
+      return trimmed.split(/[;,]/).map(group => group.trim()).filter(Boolean);
+    }
+  }
+  if (Array.isArray(value)) {
+    return value
+      .filter(group => typeof group === "string")
+      .map(group => group.trim())
+      .filter(Boolean);
+  }
+  if (typeof value === "string" && value.trim()) {
+    return value.trim().split(/[;,]/).map(group => group.trim()).filter(Boolean);
+  }
+  return [];
+}
+
 function userClaims(event) {
   const claims = event.requestContext?.authorizer?.jwt?.claims;
   if (!claims?.sub) return null;
 
-  // HTTP API JWT authorizer claims may arrive as strings even when the
-  // original Cognito claim is an array. Normalize both representations.
   const rawGroups = claims["cognito:groups"];
-  let groups = [];
-  if (Array.isArray(rawGroups)) {
-    groups = rawGroups;
-  } else if (typeof rawGroups === "string" && rawGroups.trim()) {
-    try {
-      const parsed = JSON.parse(rawGroups);
-      groups = Array.isArray(parsed) ? parsed : [rawGroups];
-    } catch {
-      groups = [rawGroups];
-    }
+  const groups = normalizeCognitoGroups(rawGroups);
+  const isAdmin = groups.some(group => group.toLowerCase() === "travlziadmins");
+
+  // Temporary, privacy-safe diagnostic: never log tokens, email addresses,
+  // subject IDs, or the full claims object. This tells us what API Gateway
+  // actually passed to Lambda if the admin check still fails.
+  if (event.routeKey === "GET /api/admin/bookings") {
+    console.info("Travlzi admin claim diagnostic", {
+      groupClaimPresent: rawGroups !== undefined && rawGroups !== null,
+      groupClaimType: Array.isArray(rawGroups) ? "array" : typeof rawGroups,
+      normalizedGroups: groups,
+      isAdmin,
+      claimKeys: Object.keys(claims)
+    });
   }
 
   return {
     userId: String(claims.sub),
-    isAdmin: groups.includes("TravlziAdmins")
+    isAdmin
   };
 }
 
