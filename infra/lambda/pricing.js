@@ -1,87 +1,87 @@
 "use strict";
 
-const SNAPSHOT_DATE = "2026-12-15";
+const RESEARCHED_PRICING_DATA = require("./researched-pricing-data.json");
+const SNAPSHOT_DATE = RESEARCHED_PRICING_DATA.checkedAt;
 const DEFAULT_BASELINE = Object.freeze({
-  origin: "Bengaluru",
-  travellers: 2,
-  cabin: "economy",
-  journeyType: "return",
-  nights: 4,
-  rooms: 1,
-  roomType: "double-or-equivalent-for-two",
-  currency: "INR",
-  snapshotDate: SNAPSHOT_DATE
+  origin: "Bengaluru", travellers: 2, cabin: "economy", journeyType: "return",
+  nights: 4, rooms: 1, roomType: "double-or-equivalent-for-two",
+  currency: "INR", snapshotDate: SNAPSHOT_DATE
 });
 
 const ALIASES = Object.freeze({
-  bangalore: "bengaluru", bombay: "mumbai", madras: "chennai", calcutta: "kolkata",
+  bangalore: "bengaluru", bombay: "mumbai", madras: "chennai", calcutta: "kolkata", delhi: "new delhi",
   mysore: "mysuru", pondicherry: "puducherry", cochin: "kochi",
   trivandrum: "thiruvananthapuram", calicut: "kozhikode", alleppey: "alappuzha",
-  gurgaon: "gurugram", "new delhi": "delhi", "new york": "new york city",
-  nyc: "new york city", kl: "kuala lumpur", hk: "hong kong",
-  mangalore: "mangaluru"
+  gurgaon: "gurugram", "new delhi": "new delhi", "new york": "new york city",
+  nyc: "new york city", kl: "kuala lumpur", hk: "hong kong", mangalore: "mangaluru"
 });
 
 function cityKey(value) {
-  const key = String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
+  const key = String(value || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ");
   return ALIASES[key] || key;
+}
+
+function tierKey(value) {
+  return ({ economy: "budget", premium: "midrange", luxury: "luxury" })[value] || "midrange";
+}
+
+function findDestinationPrice(destination, data = RESEARCHED_PRICING_DATA) {
+  const key = cityKey(destination);
+  return (data.destinations || []).find(item => cityKey(item.city) === key) || null;
+}
+
+function destinationDailyCostInr(destination, tier = "premium", data = RESEARCHED_PRICING_DATA) {
+  const item = findDestinationPrice(destination, data);
+  if (!item) return null;
+  const usd = Number(item[tierKey(tier) + "Usd"]);
+  const fx = Number(data.fx?.usdInr);
+  if (!Number.isFinite(usd) || usd <= 0 || !Number.isFinite(fx) || fx <= 0) return null;
+  return Math.round(usd * fx / 100) * 100;
+}
+
+function completeDestinationDailyCosts(records, _dailyCosts = {}) {
+  const result = {};
+  for (const record of records || []) {
+    const key = cityKey(record.name);
+    const amount = destinationDailyCostInr(record.name, "premium");
+    if (amount !== null) result[key] = amount;
+  }
+  return result;
+}
+
+function destinationBaselineType(destination) {
+  return findDestinationPrice(destination) ? "researched-city-source" : "unavailable";
 }
 
 function roundHundred(value) {
   return Math.max(0, Math.round(value / 100) * 100);
 }
 
-function haversineKm(a, b) {
-  const rad = value => value * Math.PI / 180;
-  const dLat = rad(b.lat - a.lat);
-  const dLon = rad(b.lon - a.lon);
-  const lat1 = rad(a.lat);
-  const lat2 = rad(b.lat);
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
-  return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
-}
-
-function flightEstimate(origin, destination, travellers, coordinates) {
-  const originKey = cityKey(origin);
-  const destinationKey = cityKey(destination);
-  const from = coordinates?.[originKey];
-  const to = coordinates?.[destinationKey];
-  if (!from || !to || !Number.isFinite(from.lat) || !Number.isFinite(from.lon) ||
-      !Number.isFinite(to.lat) || !Number.isFinite(to.lon) || !from.country || !to.country) {
+function flightEstimate(origin, destination, travellers, _coordinates, data = RESEARCHED_PRICING_DATA) {
+  const route = (data.flights || []).find(item =>
+    cityKey(item.origin) === cityKey(origin) && cityKey(item.destination) === cityKey(destination)
+  );
+  if (!route) {
     return {
       status: "unavailable", priceType: "unavailable", currency: "INR",
-      amount: null, perPerson: null, range: null, distanceKm: null,
-      source: null, model: null,
-      reason: "City-pair coordinate or country data is not available. No flight price has been fabricated."
+      amount: null, perPerson: null, range: null, source: null, sourceUrl: null,
+      observedAt: null, route: { origin, destination },
+      reason: "No researched fare sample is stored for this exact route. No distance-based fare has been invented."
     };
   }
-  const distanceKm = Math.round(haversineKm(from, to));
-  if (distanceKm < 80) {
-    return {
-      status: "unavailable", priceType: "unavailable", currency: "INR",
-      amount: null, perPerson: null, range: null, distanceKm,
-      source: null, model: null,
-      reason: "The cities are too close for this air-fare model. Consider rail or road instead."
-    };
-  }
-
-  const domestic = String(from.country).toLowerCase() === String(to.country).toLowerCase();
-  // Planning model calibrated against published route-level fare examples:
-  // India domestic: Mumbai-Goa and Delhi-Dehradun typical one-way ranges.
-  // International: Hyderabad-Bangkok typical one-way fare and route distance.
-  // This is a modelled planning range, not a route quote or a prediction.
-  const oneWayPerPerson = domestic
-    ? Math.max(2500, 2200 + distanceKm * 2.65)
-    : Math.max(9000, 5000 + distanceKm * 4.46);
-  const roundTripPerPerson = oneWayPerPerson * 2;
+  const oneWay = {
+    min: Number(route.lowINR || route.oneWayINR),
+    estimate: Number(route.oneWayINR),
+    max: Number(route.highINR || route.oneWayINR)
+  };
   const perPerson = {
-    min: roundHundred(roundTripPerPerson * 0.78),
-    estimate: roundHundred(roundTripPerPerson),
-    max: roundHundred(roundTripPerPerson * 1.25)
+    min: roundHundred(oneWay.min * 2),
+    estimate: roundHundred(oneWay.estimate * 2),
+    max: roundHundred(oneWay.max * 2)
   };
   return {
     status: "indicative-estimate",
-    priceType: "indicative",
+    priceType: "stored-route-reference",
     currency: "INR",
     amount: perPerson.estimate * travellers,
     perPerson,
@@ -90,131 +90,132 @@ function flightEstimate(origin, destination, travellers, coordinates) {
       estimate: perPerson.estimate * travellers,
       max: perPerson.max * travellers
     },
-    distanceKm,
-    routeType: domestic ? "domestic" : "international",
-    origin,
-    destination,
+    oneWayPerPerson: oneWay,
+    route: { origin: route.origin, destination: route.destination },
     travellers,
     cabin: "economy",
-    journeyType: "return",
-    source: "Travlzi route-distance model; benchmark references: India Cheap Flights December 2026 Fare Index and published route examples",
-    sourceUrls: [
-      "https://indiacheapflights.com/india-fare-index/",
-      "https://indiacheapflights.com/hyderabad-to-bangkok-flights/"
-    ],
-    model: domestic
-      ? "return economy estimate = 2 × max(INR 2,500, INR 2,200 + 2.65 × great-circle km)"
-      : "return economy estimate = 2 × max(INR 9,000, INR 5,000 + 4.46 × great-circle km)",
-    observedAt: null,
-    reason: "Indicative route-specific model based on the origin-destination distance and domestic/international classification. Not a live fare, observed route quote, airline offer, or availability check."
+    journeyType: "return-reference",
+    source: route.source,
+    sourceUrl: route.sourceUrl,
+    fareBasis: route.fareBasis,
+    observedAt: route.observedDate,
+    departureDate: route.departureDate || null,
+    lowestDatedFareINR: route.lowestDatedFareINR || null,
+    lowestDatedFareDate: route.lowestDatedFareDate || null,
+    reason: "A stored one-way fare observation is doubled to create a rough return-trip reference. It is not date-matched, live, bookable or guaranteed."
   };
 }
 
-function hotelEstimate(destination, dailyCosts, nights = 4, travellers = 2, rooms = 1) {
-  const key = cityKey(destination);
-  const daily = Number(dailyCosts[key]);
-  if (!Number.isFinite(daily) || daily <= 0) {
-    return {
-      status: "unavailable", priceType: "unavailable", currency: "INR",
-      amount: null, source: null, observedAt: null,
-      reason: "No destination-specific daily planning baseline is available. No hotel price has been invented."
-    };
-  }
-  // Existing Travlzi daily destination baseline includes shared accommodation,
-  // meals, local transport and ordinary sightseeing. 38% is allocated to one
-  // shared room for two; this is a transparent planning split, not a hotel quote.
-  const roomNightMid = daily * 0.38 * 2;
-  const nightly = { min: roundHundred(roomNightMid * 0.82), estimate: roundHundred(roomNightMid), max: roundHundred(roomNightMid * 1.28) };
-  return {
-    status: "indicative-estimate", priceType: "indicative", currency: "INR",
-    room: "one double-or-equivalent room for two travellers",
-    rooms, nights, nightlyRoom: nightly,
-    tripTotal: {
-      min: nightly.min * nights * rooms,
-      estimate: nightly.estimate * nights * rooms,
-      max: nightly.max * nights * rooms
-    },
-    source: "Travlzi destination-specific daily planning baseline; 38% accommodation allocation",
-    observedAt: null,
-    reason: "Indicative destination-specific planning estimate. Not a property rate, supplier quote, or room-availability check."
-  };
-}
-
-function buildPricingSnapshot(input, dailyCosts, coordinates) {
+function buildPricingSnapshot(input, _dailyCosts, _coordinates, _baselineType, tier = input.budgetTier || "premium") {
   const origin = String(input.origin || DEFAULT_BASELINE.origin).trim();
   const destination = String(input.destination || "").trim();
   const travellers = Number.isInteger(input.travellers) ? input.travellers : DEFAULT_BASELINE.travellers;
   const nights = Number.isInteger(input.nights) ? input.nights : DEFAULT_BASELINE.nights;
-  const rooms = Number.isInteger(input.rooms) ? input.rooms : Math.max(1, Math.ceil(travellers / 2));
+  const days = nights + 1;
   const snapshotDate = input.snapshotDate || SNAPSHOT_DATE;
-  const flights = flightEstimate(origin, destination, travellers, coordinates);
-  const accommodation = hotelEstimate(destination, dailyCosts, nights, travellers, rooms);
-  const daily = Number(dailyCosts[cityKey(destination)]);
-  const destinationSpendGroup = Number.isFinite(daily) && daily > 0 ? daily * (nights + 1) * travellers : null;
-  const hasBoth = flights.status === "indicative-estimate" && destinationSpendGroup !== null;
-
+  const flights = flightEstimate(origin, destination, travellers);
+  const daily = destinationDailyCostInr(destination, tier);
+  const onGround = daily === null ? {
+    status: "unavailable",
+    currency: "INR",
+    perPersonPerDay: null,
+    groupForTrip: null,
+    reason: "No sourced city cost is in the current 122-city research set."
+  } : {
+    status: "indicative-estimate",
+    currency: "INR",
+    tier: tierKey(tier),
+    perPersonPerDay: daily,
+    perPersonForTrip: daily * days,
+    groupForTrip: daily * days * travellers,
+    source: RESEARCHED_PRICING_DATA.destinationSource.name,
+    sourceUrl: RESEARCHED_PRICING_DATA.destinationSource.url,
+    sourceUpdatedAt: RESEARCHED_PRICING_DATA.destinationSource.updatedAt,
+    sourceCurrency: "USD",
+    sourcePriceFromUsd: findDestinationPrice(destination)[tierKey(tier) + "Usd"],
+    fxRate: RESEARCHED_PRICING_DATA.fx.usdInr,
+    fxDate: RESEARCHED_PRICING_DATA.fx.date,
+    fxSource: RESEARCHED_PRICING_DATA.fx.source,
+    priceBasis: "published-from-price-lower-bound"
+  };
+  const hasBoth = flights.status === "indicative-estimate" && onGround.status === "indicative-estimate";
+  const groundGroup = onGround.groupForTrip;
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     snapshotDate,
-    snapshotKind: "indicative-model-snapshot",
+    snapshotKind: "researched-static-reference-snapshot",
     currency: "INR",
     route: { origin, destination, routeSpecific: true },
-    assumptions: {
-      travellers, cabin: input.cabin || "economy", journeyType: "return",
-      nights, rooms, roomType: "double-or-equivalent-for-two"
+    assumptions: { travellers, cabin: "economy", journeyType: "return-reference", nights, days, tier: tierKey(tier) },
+    components: {
+      flights,
+      onGround,
+      accommodation: {
+        status: onGround.status === "indicative-estimate" ? "included-in-on-ground-total" : "unavailable",
+        reason: "Accommodation is included in the published destination daily total; no separate hotel-only price is inferred."
+      }
     },
-    components: { flights, accommodation },
     total: {
       status: hasBoth ? "indicative-estimate" : "incomplete",
-      amount: hasBoth ? flights.amount + destinationSpendGroup : null,
+      amount: hasBoth ? flights.amount + groundGroup : null,
       range: hasBoth ? {
-        min: flights.range.min + destinationSpendGroup,
-        estimate: flights.range.estimate + destinationSpendGroup,
-        max: flights.range.max + destinationSpendGroup
+        min: flights.range.min + groundGroup,
+        estimate: flights.range.estimate + groundGroup,
+        max: flights.range.max + groundGroup
       } : null,
       reason: hasBoth
-        ? "Indicative total combines the route-distance flight model and destination-specific accommodation estimate."
-        : "A complete total is withheld because one or more destination-specific pricing components are unavailable."
+        ? "Total combines the stored route fare reference with the published city daily 'from' price converted at the dated RBI/FBIL USD-INR rate."
+        : "A complete total is withheld when either the exact route fare sample or destination daily-cost source is unavailable."
     },
     dataQuality: {
-      verifiedLiveQuoteCount: 0,
-      indicativeEstimateCount: Number(flights.status === "indicative-estimate") + Number(accommodation.status === "indicative-estimate"),
-      unavailableCount: Number(flights.status === "unavailable") + Number(accommodation.status === "unavailable")
+      liveQuotes: 0,
+      researchedCityPrices: onGround.status === "indicative-estimate" ? 1 : 0,
+      storedRouteFareSamples: flights.status === "indicative-estimate" ? 1 : 0,
+      unavailableComponents: Number(flights.status === "unavailable") + Number(onGround.status === "unavailable")
     }
   };
 }
 
-function buildDestinationPricingCatalogue(records, dailyCosts) {
+function buildDestinationPricingCatalogue(records) {
+  const researchedCount = (records || []).filter(item => findDestinationPrice(item.name)).length;
   return {
     snapshotDate: SNAPSHOT_DATE,
-    snapshotKind: "indicative-model-snapshot",
+    snapshotKind: "researched-static-reference-snapshot",
     currency: "INR",
     baseline: DEFAULT_BASELINE,
     coverage: {
-      destinations: records.length,
+      destinations: (records || []).length,
+      researchedCityCosts: researchedCount,
+      cityCostsUnavailable: (records || []).length - researchedCount,
+      storedRouteFareSamples: RESEARCHED_PRICING_DATA.flights.length,
       liveFlightQuotes: 0,
-      routeFlightEstimates: "Generated when both city coordinates and country data are available.",
-      hotelIndicativeEstimates: records.filter(item => hotelEstimate(item.name, dailyCosts).status === "indicative-estimate").length,
-      hotelUnavailable: records.filter(item => hotelEstimate(item.name, dailyCosts).status === "unavailable").length,
-      note: "Catalogue rows do not have a fixed flight price: flights are estimated dynamically for each origin-destination pair. Missing city or hotel data remains unavailable."
+      note: "Only city and route prices with a named source and observation date are included. Unresearched destinations and routes remain unavailable."
     },
-    destinations: records.map(item => ({
-      ...item,
-      pricing: {
-        flights: {
-          status: "route-dependent",
-          priceType: "indicative-model",
-          amount: null,
-          currency: "INR",
-          reason: "A route estimate is calculated only when an origin city is supplied and both city coordinates are known."
-        },
-        accommodation: hotelEstimate(item.name, dailyCosts)
-      }
-    }))
+    destinations: (records || []).map(item => {
+      const price = findDestinationPrice(item.name);
+      return {
+        ...item,
+        pricing: {
+          dailyCosts: price ? {
+            currency: "USD",
+            budgetFrom: price.budgetUsd,
+            midrangeFrom: price.midrangeUsd,
+            luxuryFrom: price.luxuryUsd,
+            source: RESEARCHED_PRICING_DATA.destinationSource.name,
+            sourceUrl: RESEARCHED_PRICING_DATA.destinationSource.url,
+            sourceUpdatedAt: RESEARCHED_PRICING_DATA.destinationSource.updatedAt,
+            fxRateUsdInr: RESEARCHED_PRICING_DATA.fx.usdInr,
+            fxDate: RESEARCHED_PRICING_DATA.fx.date
+          } : { status: "unavailable" },
+          flights: { status: "route-dependent", storedRouteSamples: RESEARCHED_PRICING_DATA.flights.length, liveQuotes: 0 }
+        }
+      };
+    })
   };
 }
 
 module.exports = {
-  SNAPSHOT_DATE, DEFAULT_BASELINE, haversineKm, flightEstimate,
-  hotelEstimate, buildPricingSnapshot, buildDestinationPricingCatalogue
+  SNAPSHOT_DATE, DEFAULT_BASELINE, cityKey, tierKey, findDestinationPrice,
+  destinationDailyCostInr, completeDestinationDailyCosts, destinationBaselineType,
+  flightEstimate, buildPricingSnapshot, buildDestinationPricingCatalogue
 };

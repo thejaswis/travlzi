@@ -3,7 +3,10 @@ const {
   PutItemCommand, DeleteItemCommand
 } = require("@aws-sdk/client-dynamodb");
 const { randomUUID } = require("node:crypto");
-const { buildPricingSnapshot, buildDestinationPricingCatalogue } = require("./pricing");
+const {
+  buildPricingSnapshot, buildDestinationPricingCatalogue,
+  completeDestinationDailyCosts, destinationBaselineType, destinationDailyCostInr
+} = require("./pricing");
 const DESTINATION_PRICING_CATALOGUE = require("./destination-pricing-catalogue.json");
 const CITY_PRICING_COORDINATES = require("./city-pricing-coordinates.json").coordinates;
 
@@ -77,27 +80,9 @@ function validRequest(input) {
   const days = (Date.parse(input.endDate + "T00:00:00Z") - Date.parse(input.startDate + "T00:00:00Z")) / 86400000;
   return days >= 0 && days <= 30;
 }
-// Indicative 2026 mid-range daily costs per person in INR.
-// Includes accommodation (shared double occupancy), meals, local transport and
-// ordinary sightseeing. Excludes international/intercity travel, visas and flights.
-// These are planning averages, not live quotes; review periodically.
-const DESTINATION_DAILY_COSTS_INR = {
-  "kerala": 4200, "kochi": 4200, "thiruvananthapuram": 4200, "alappuzha": 4000, "kozhikode": 3800, "thrissur": 3600, "ooty": 4800, "gurugram": 4800, "mysuru": 3300, "mysore": 3300,
-  "varanasi": 3500, "goa": 5200, "udaipur": 4400, "rishikesh": 3600,
-  "darjeeling": 3900, "puducherry": 4000, "pondicherry": 4000,
-  "bengaluru": 4300, "mumbai": 5800, "delhi": 4800, "agra": 3700,
-  "jodhpur": 3900, "jaisalmer": 4500, "amritsar": 3500, "shimla": 4600,
-  "manali": 4800, "srinagar": 5200, "leh": 6000, "kolkata": 3800,
-  "gangtok": 4300, "hyderabad": 4100, "chennai": 4200, "agatti island": 7500,
-  "kyoto": 13500, "bali": 8500, "interlaken": 19000, "paris": 18000,
-  "rome": 15500, "istanbul": 9500, "cairo": 7500, "cape town": 12500,
-  "singapore": 16500, "new york city": 25000, "new york": 25000,
-  "inverness": 15000, "london": 21000, "barcelona": 14500,
-  "amsterdam": 17500, "prague": 11500, "vienna": 14500, "dubai": 15500,
-  "bangkok": 8500, "kuala lumpur": 8000, "tokyo": 14500,
-  "seoul": 13500, "hong kong": 16000, "san francisco": 24500,
-  "los angeles": 21500, "sydney": 19500
-};
+// Only destinations with a published, attributable cost source receive a daily estimate.
+// Missing destinations remain unavailable; no regional or distance-based cost is fabricated.
+const DESTINATION_DAILY_COSTS_INR = completeDestinationDailyCosts(DESTINATION_PRICING_CATALOGUE);
 const PLACE_ALIASES = {
   "bangalore":"bengaluru","bombay":"mumbai","madras":"chennai","calcutta":"kolkata",
   "mysore":"mysuru","pondicherry":"puducherry","cochin":"kochi","trivandrum":"thiruvananthapuram",
@@ -110,11 +95,10 @@ function canonicalPlaceKey(name) {
   const key=String(name||"").trim().toLowerCase().split(" ").filter(Boolean).join(" ");
   return PLACE_ALIASES[key]||key;
 }
-function destinationCostFor(name) {
+function destinationCostFor(name, budgetTier = "premium") {
   const key = canonicalPlaceKey(name);
-  if (DESTINATION_DAILY_COSTS_INR[key]) return DESTINATION_DAILY_COSTS_INR[key];
   const aliases = { "mysuru, india": "mysuru", "mysore, india": "mysuru", "agatti": "agatti island", "new york, usa": "new york city" };
-  return DESTINATION_DAILY_COSTS_INR[aliases[key]] || null;
+  return destinationDailyCostInr(aliases[key] || key, budgetTier);
 }
 // Curated airport access directory. "flight" means the destination has a known commercial airport;
  // "surface" identifies a practical gateway where the final leg is normally by road/rail.
@@ -190,7 +174,7 @@ function estimateBudget(input) {
   const travellers = input.travellers;
   const rooms = Number.isInteger(input.rooms) ? input.rooms : Math.max(1, Math.ceil(travellers / 2));
   const perPersonBudget = Number(input.budgetPerPerson) || 0;
-  const baseDaily = destinationCostFor(input.destination);
+  const baseDaily = destinationCostFor(input.destination, input.budgetTier || "premium");
   const snapshot = buildPricingSnapshot({
     origin: input.origin,
     destination: input.destination,
@@ -198,20 +182,20 @@ function estimateBudget(input) {
     nights,
     rooms,
     cabin: "economy",
-    snapshotDate: input.snapshotDate || "2026-12-15"
-  }, DESTINATION_DAILY_COSTS_INR, CITY_PRICING_COORDINATES);
+    snapshotDate: input.snapshotDate || "2026-12-15",
+    budgetTier: input.budgetTier || "premium"
+  }, DESTINATION_DAILY_COSTS_INR, CITY_PRICING_COORDINATES,
+  destinationBaselineType(input.destination), input.budgetTier || "premium");
   const hotel = snapshot.components.accommodation;
   const hotelPerPersonForTrip = hotel.tripTotal ? {
     min: Math.round(hotel.tripTotal.min / travellers),
     max: Math.round(hotel.tripTotal.max / travellers)
   } : null;
+  const baselineType = destinationBaselineType(input.destination);
   const estimatedDaily = baseDaily === null ? null : Math.round(baseDaily);
-  const categorySplit = baseDaily === null ? null : {
-    accommodation: roundHundred(baseDaily * 0.38),
-    food: roundHundred(baseDaily * 0.27),
-    localTransport: roundHundred(baseDaily * 0.15),
-    activities: roundHundred(baseDaily * 0.20)
-  };
+  // The published source gives an all-in daily total, not a verifiable component split.
+  // Do not invent hotel/food/transport percentages.
+  const categorySplit = null;
   return {
     currency: "INR",
     travellers,
@@ -226,8 +210,15 @@ function estimateBudget(input) {
       perPersonForTrip: estimatedDaily * days,
       groupForTrip: estimatedDaily * days * travellers,
       categoryBreakdownPerPersonPerDay: categorySplit,
-      basis: "indicative-mid-range",
-      source: "Travlzi destination daily planning baseline",
+      basis: "published-city-from-price",
+      baselineType,
+      source: "TieredTravel city-level published daily cost",
+      sourceUrl: "https://tieredtravel.com/cost-per-day",
+      sourceUpdatedAt: "2026-12-13",
+      sourceCurrency: "USD",
+      fxRateUsdInr: 92.213,
+      fxDate: "2026-12-15",
+      priceTier: input.budgetTier || "premium",
       includes: ["shared-room accommodation", "food", "local transport", "ordinary sightseeing"],
       excludes: ["visas", "insurance", "premium experiences"],
       priceStatus: "indicative-estimate"
@@ -242,7 +233,9 @@ function estimateBudget(input) {
       flightEstimateGroup: snapshot.components.flights.range,
       flightPricingStatus: snapshot.components.flights.status,
       flightDistanceKm: snapshot.components.flights.distanceKm,
-      hotelPerRoomPerNight: hotel.nightlyRoom || null,
+      hotelPerRoomPerNight: null,
+      onGroundPerPersonPerDay: estimatedDaily,
+      onGroundGroupForTrip: estimatedDaily === null ? null : estimatedDaily * days * travellers,
       hotelPerPersonForTrip,
       totalPerPerson: snapshot.total.status === "indicative-estimate"
         ? Math.round(snapshot.components.flights.perPerson.estimate + (estimatedDaily * days)) : null,
@@ -250,11 +243,11 @@ function estimateBudget(input) {
         ? Math.round(snapshot.components.flights.amount + (estimatedDaily * days * travellers)) : null,
       totalStatus: snapshot.total.status,
       totalRange: snapshot.total.range,
-      disclaimer: "Indicative planning estimates only. The flight figure is modelled from this city pair's great-circle distance; the hotel figure is derived from Travlzi's destination daily baseline. Neither is a supplier quote."
+      disclaimer: "Indicative planning references only. City daily costs are published 'from' prices converted at the dated RBI/FBIL rate. Flight references are stored route observations doubled for a rough return estimate; neither is a live or date-matched quote."
     },
     pricingSnapshot: snapshot,
     pricingType: snapshot.total.status === "indicative-estimate" ? "indicative-estimate" : "indicative-with-unavailable-components",
-    disclaimer: "All figures are indicative planning estimates, not live prices or booking quotes. Flight estimates use the exact origin-destination pair and are shown only when both cities have coordinates and country data. Hotel estimates use destination-specific Travlzi baselines. Missing data remains unavailable."
+    disclaimer: "All figures are indicative references, not live prices or booking quotes. Destination daily costs use sourced city-level published prices; flight estimates are shown only for routes with a stored researched fare sample. Missing data remains unavailable."
   };
 }
 function userClaims(event) {
