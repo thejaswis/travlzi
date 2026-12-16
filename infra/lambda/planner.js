@@ -261,8 +261,26 @@ function estimateBudget(input) {
 function userClaims(event) {
   const claims = event.requestContext?.authorizer?.jwt?.claims;
   if (!claims?.sub) return null;
-  const groups = Array.isArray(claims["cognito:groups"]) ? claims["cognito:groups"] : [];
-  return { userId: String(claims.sub), isAdmin: groups.includes("TravlziAdmins") };
+
+  // HTTP API JWT authorizer claims may arrive as strings even when the
+  // original Cognito claim is an array. Normalize both representations.
+  const rawGroups = claims["cognito:groups"];
+  let groups = [];
+  if (Array.isArray(rawGroups)) {
+    groups = rawGroups;
+  } else if (typeof rawGroups === "string" && rawGroups.trim()) {
+    try {
+      const parsed = JSON.parse(rawGroups);
+      groups = Array.isArray(parsed) ? parsed : [rawGroups];
+    } catch {
+      groups = [rawGroups];
+    }
+  }
+
+  return {
+    userId: String(claims.sub),
+    isAdmin: groups.includes("TravlziAdmins")
+  };
 }
 
 function encodeAdminCursor(key) {
