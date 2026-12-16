@@ -197,6 +197,14 @@ export class TravlziStack extends cdk.Stack {
       authorizer: jwtAuthorizer,
     });
 
+    // Booking requests are tied to the signed-in Cognito user and stored in the existing table.
+    api.addRoutes({
+      path: '/api/bookings',
+      methods: [apigwv2.HttpMethod.POST],
+      integration,
+      authorizer: jwtAuthorizer,
+    });
+
     // Monthly cost notifications are alerts, not a hard AWS spending cap.
     new cdk.CfnResource(this, 'MonthlyBudget', {
       type: 'AWS::Budgets::Budget',

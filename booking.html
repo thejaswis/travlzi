@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#087f8c">
+  <meta name="description" content="Send a Pondicherry group-trip booking request to Travlzi.">
+  <title>Pondicherry booking — Travlzi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="travlzi-ui.css">
+  <link rel="stylesheet" href="booking.css">
+</head>
+<body>
+  <header class="site-header travlzi-header">
+    <a class="brand" href="index.html" aria-label="Travlzi home"><img class="brand-logo" src="images/Travlzi_Loop_Vector_White_BG.svg?v=2" alt="Travlzi"></a>
+    <button class="travlzi-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+    <nav class="nav-links travlzi-nav" data-travlzi-nav aria-label="Main navigation">
+      <a href="destinations.html">Explore</a><a href="planner.html">Plan a trip</a><a href="group-trips.html">Travlzies</a><a href="travel-essentials.html">Essentials</a><a href="index.html#about">Our story</a><span data-auth-slot></span>
+    </nav>
+  </header>
+
+  <main class="booking-shell">
+    <a class="booking-back" href="group-trips.html#pondicherry">← Back to Travlzies</a>
+    <div class="booking-heading">
+      <p class="eyebrow">TRAVLZI · GROUP TRIP REQUEST</p>
+      <h1>Your Pondicherry <em>getaway.</em></h1>
+      <p>Share your details and send a booking request. The Travlzi team will review it and contact you with the confirmed details before any payment is due.</p>
+    </div>
+
+    <div class="booking-layout">
+      <section class="booking-panel">
+        <h2>Traveller details</h2>
+        <form id="booking-form" novalidate>
+          <label>Primary traveller name
+            <input name="fullName" autocomplete="name" maxlength="100" required>
+          </label>
+          <div class="booking-two-col">
+            <label>Email address
+              <input name="email" type="email" autocomplete="email" maxlength="254" required>
+            </label>
+            <label>Contact number
+              <input name="phone" type="tel" autocomplete="tel" maxlength="24" placeholder="+91…" required>
+            </label>
+          </div>
+          <label>Number of travellers
+            <select name="travellerCount" id="traveller-count" required>
+              <option value="1">1 traveller</option><option value="2">2 travellers</option><option value="3">3 travellers</option><option value="4">4 travellers</option><option value="5">5 travellers</option><option value="6">6 travellers</option>
+            </select>
+          </label>
+          <label>Full names of all travellers
+            <textarea name="travellerNames" id="traveller-names" rows="4" maxlength="650" placeholder="Enter one traveller name per line" required></textarea>
+            <small>Enter one name per person, including the primary traveller. Names are used to associate each seat with its registered traveller.</small>
+          </label>
+
+          <details class="booking-terms">
+            <summary>Read Booking Terms &amp; Conditions</summary>
+            <p>Thank you for choosing Travlzi! Please read the following booking terms and cancellation policy carefully before confirming your reservation.</p>
+            <h3>1. Booking &amp; Payment</h3>
+            <ul><li>Seats will be confirmed only after payment is received.</li><li>Once payment is completed, bookings are considered confirmed.</li><li>Retain your payment receipt and booking confirmation.</li><li>Applicable taxes will be charged separately or included as communicated at booking.</li></ul>
+            <h3>2. Cancellation &amp; Refund Policy</h3>
+            <table><thead><tr><th>Cancellation period</th><th>Refund</th></tr></thead><tbody><tr><td>25 days or more before departure</td><td>90%</td></tr><tr><td>15–24 days</td><td>50%</td></tr><tr><td>7–14 days</td><td>20%</td></tr><tr><td>Less than 7 days</td><td>No refund</td></tr></tbody></table>
+            <ul><li>Applicable tax amounts are non-refundable under all circumstances.</li><li>Refunds are calculated on the eligible package amount excluding taxes.</li><li>Refunds are processed through the original payment method.</li></ul>
+            <h3>3. Seat Transfer Policy</h3>
+            <ul><li>Bookings are strictly non-transferable.</li><li>Transfers or substitutions to another person are not permitted.</li><li>Each booking is valid only for the registered traveller.</li></ul>
+            <h3>4. General Terms &amp; Conditions</h3>
+            <ul><li>Report at the designated pickup location on time.</li><li>The itinerary may be adjusted due to weather, traffic, operational requirements or unforeseen circumstances.</li><li>Personal expenses, optional activities or services not included are charged separately.</li><li>Follow trip coordinator instructions.</li><li>Travlzi is not responsible for lost or damaged personal belongings.</li></ul>
+            <h3>5. Acceptance</h3>
+            <p>By making booking payment, the traveller acknowledges and agrees to the above terms and cancellation policy.</p>
+            <p><strong>Thank you for travelling with Travlzi!</strong><br><em>Explore • Unwind • Celebrate</em></p>
+            <p><a href="terms.html" target="_blank" rel="noopener noreferrer">Open the full Terms &amp; Conditions page</a></p>
+          </details>
+
+          <label class="booking-accept"><input type="checkbox" name="termsAccepted" id="terms-accepted" required> I have read and agree to the Booking Terms &amp; Conditions.</label>
+          <button class="button button-primary booking-submit" id="booking-submit" type="submit">Send booking request</button>
+          <p class="booking-status" id="booking-status" role="status" aria-live="polite"></p>
+        </form>
+        <section class="booking-success" id="booking-success" hidden aria-live="polite">
+          <p class="eyebrow">REQUEST RECEIVED</p>
+          <h2>Your request is with Travlzi.</h2>
+          <p>Keep this reference number for your records:</p>
+          <strong class="booking-reference" id="booking-reference"></strong>
+          <p id="booking-success-detail"></p>
+          <a class="button button-outline" href="group-trips.html">Back to Travlzies</a>
+        </section>
+      </section>
+
+      <aside class="booking-summary">
+        <p class="eyebrow">YOUR TRIP SUMMARY</p>
+        <h2>Pondicherry</h2>
+        <p class="booking-trip-type">Women’s group getaway · 3 days</p>
+        <dl><div><dt>Dates</dt><dd>22–24 January</dd></div><div><dt>Package price</dt><dd>₹22,000 / person</dd></div><div><dt>Travellers</dt><dd id="summary-travellers">1</dd></div><div><dt>Package subtotal</dt><dd id="summary-subtotal">₹22,000</dd></div><div><dt>GST / applicable taxes</dt><dd>To be confirmed</dd></div></dl>
+        <p class="booking-total-label">Payment at this stage</p>
+        <p class="booking-total">No payment</p>
+        <p class="booking-disclaimer">This is a booking request only. Taxes and final payable amount will be confirmed by Travlzi before payment. No payment is collected on this page, and submitting a request does not confirm a seat.</p>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer"><a class="brand footer-brand" href="index.html"><img class="brand-logo" src="images/Travlzi_Loop_Vector_White_BG.svg?v=2" alt="Travlzi"></a><a href="terms.html">Terms &amp; Conditions</a><span class="copyright">© <span id="year"></span> Travlzi</span></footer>
+  <script src="auth-nav.js" defer></script>
+  <script src="booking.js" defer></script>
+</body>
+</html>

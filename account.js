@@ -213,6 +213,14 @@
       });
       if (result.ChallengeName) throw new Error("This account needs an additional verification step. Contact Travlzi support.");
       saveSession(result);
+      const returnTo = new URLSearchParams(window.location.search).get("returnTo");
+      if (returnTo) {
+        const target = new URL(returnTo, window.location.origin);
+        if (target.origin === window.location.origin && target.pathname.startsWith("/") && !target.pathname.startsWith("//")) {
+          window.location.replace(target.pathname + target.search + target.hash);
+          return;
+        }
+      }
       showProfile();
     } catch (error) {
       if(error.code==="UserNotConfirmedException"){
