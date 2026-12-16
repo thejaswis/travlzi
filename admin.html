@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#087f8c">
+  <meta name="description" content="Private Travlzi booking administration.">
+  <title>Travlzi Admin — Bookings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="travlzi-ui.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-page">
+  <header class="site-header travlzi-header">
+    <a class="brand" href="index.html" aria-label="Travlzi home"><img class="brand-logo" src="images/Travlzi_Loop_Vector_White_BG.svg?v=2" alt="Travlzi"></a>
+    <nav class="nav-links travlzi-nav" aria-label="Admin navigation">
+      <a href="index.html">View website</a>
+      <a href="account.html">Account</a>
+    </nav>
+  </header>
+
+  <main class="admin-shell">
+    <div class="admin-heading">
+      <div>
+        <p class="eyebrow">TRAVLZI · PRIVATE OPERATIONS</p>
+        <h1>Booking <em>dashboard.</em></h1>
+        <p>View booking requests and traveller details submitted through Travlzi.</p>
+      </div>
+      <div class="admin-actions">
+        <button class="button button-outline" id="refresh-bookings" type="button">Refresh</button>
+        <button class="button button-primary" id="export-bookings" type="button" disabled>Export loaded CSV</button>
+      </div>
+    </div>
+
+    <section class="admin-access-message" id="admin-message" role="status" aria-live="polite">
+      Checking your administrator access…
+    </section>
+
+    <section id="admin-content" hidden>
+      <div class="admin-metrics" aria-label="Booking overview">
+        <article class="admin-metric"><span>Bookings loaded</span><strong id="metric-total">0</strong></article>
+        <article class="admin-metric"><span>Requests</span><strong id="metric-requested">0</strong></article>
+        <article class="admin-metric"><span>Confirmed</span><strong id="metric-confirmed">0</strong></article>
+        <article class="admin-metric"><span>ID proofs received</span><strong id="metric-proofs">0</strong></article>
+      </div>
+
+      <section class="admin-panel">
+        <div class="admin-toolbar">
+          <label class="admin-search">Search loaded bookings
+            <input id="booking-search" type="search" placeholder="Name, email, phone or reference">
+          </label>
+          <label class="admin-status-filter">Booking status
+            <select id="booking-status-filter">
+              <option value="">All statuses</option>
+              <option value="REQUESTED">Requested</option>
+              <option value="CONFIRMED">Confirmed</option>
+              <option value="CANCELLED">Cancelled</option>
+            </select>
+          </label>
+        </div>
+        <p class="admin-result-note" id="result-note">Loading booking records…</p>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Traveller</th><th>Trip</th><th>Travellers</th><th>Booking status</th>
+                <th>ID proof status</th><th>Package total</th><th>Submitted</th><th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="booking-rows">
+              <tr><td colspan="8" class="admin-empty">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="admin-pagination">
+          <span id="page-note">Page 1</span>
+          <button class="button button-outline" id="load-more" type="button" disabled>Load more</button>
+        </div>
+      </section>
+      <p class="admin-privacy-note">Privacy note: this dashboard shows booking contact details and ID-proof submission status only. It never displays or downloads identity documents, passwords, access tokens or raw database records. Export only when operationally necessary and store exports securely.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer"><a class="brand footer-brand" href="index.html"><img class="brand-logo" src="images/Travlzi_Loop_Vector_White_BG.svg?v=2" alt="Travlzi"></a><span class="copyright">Private administrator area · © <span id="year"></span> Travlzi</span></footer>
+  <script src="admin.js" defer></script>
+</body>
+</html>
