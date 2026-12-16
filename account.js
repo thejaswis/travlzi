@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  // Fill these two values from the CDK outputs after the AWS stack is deployed.
+  // The public Cognito app-client ID is loaded from the API configuration endpoint.
   const REGION = "ap-south-1";
   let USER_POOL_CLIENT_ID = "";
   const API_BASE_URL = "https://fpaaenz7i5.execute-api.ap-south-1.amazonaws.com";
