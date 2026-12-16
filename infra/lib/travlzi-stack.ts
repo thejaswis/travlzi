@@ -17,8 +17,7 @@ export class TravlziStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
 
-    // Reuse the existing production Cognito pool and public web app client.
-    // Do not create a second pool or client: account.js already uses these IDs.
+    // Reuse the existing production Cognito pool and recreate its missing public web app client.
     const TRAVLZI_USER_POOL_ID = 'ap-south-1_8YkZ7DTOi';
     // The browser uses Cognito's public-client API directly; never generate a client secret.
     const userPoolClient = new cognito.CfnUserPoolClient(this, 'TravlziPublicWebClient', {
