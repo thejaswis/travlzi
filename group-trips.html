@@ -51,7 +51,7 @@
           <p>Three days of colourful streets, seaside time, local cafés and shared discoveries. Check the poster for trip details and contact information, then register your interest using the form.</p>
           <div class="trip-poster-meta"><span><strong>22–24 January</strong><small>3-day group getaway</small></span><span><strong>Registration open</strong><small>Submit the registration form</small></span></div>
           <div class="trip-actions">
-            <a class="inline-cta" href="https://docs.google.com/forms/d/e/1FAIpQLSdgYJZ-RAqtTOBBdBaQDsTPQ_PWkdfr0OR62Bs-m5m4b02YOQ/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer">Register via form <span>↗</span></a><a class="inline-cta" href="https://travlzi.com/group-trips.html#pondicherry">Share Pondicherry trip link <span>↗</span></a>
+            <button class="inline-cta pondicherry-book-now" type="button" id="pondicherryBookNow">Book Now <span>→</span></button><a class="inline-cta" href="https://docs.google.com/forms/d/e/1FAIpQLSdgYJZ-RAqtTOBBdBaQDsTPQ_PWkdfr0OR62Bs-m5m4b02YOQ/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer">Register via form <span>↗</span></a><a class="inline-cta" href="https://travlzi.com/group-trips.html#pondicherry">Share Pondicherry trip link <span>↗</span></a>
           </div>
         </div>
       </article>
@@ -72,8 +72,44 @@
       <a class="together-button light-button" href="https://wa.me/918147728538?text=Hi%20Travlzi!%20I%27d%20like%20to%20talk%20about%20a%20small-group%20trip.">Propose a trip <span>↗</span></a>
     </section>
   </main>
+
+  <dialog class="travlzi-terms-dialog" id="pondicherryTermsDialog" aria-labelledby="pondicherryTermsTitle">
+    <div class="terms-dialog-header"><p class="eyebrow">TRAVLZI · PONDICHERRY GROUP TRIP</p><h2 id="pondicherryTermsTitle">Booking Terms &amp; Conditions</h2><button type="button" class="terms-dialog-close" id="closePondicherryTerms" aria-label="Close terms">×</button></div>
+    <div class="terms-dialog-body">
+      <p>Thank you for choosing Travlzi! Please read the following booking terms and cancellation policy carefully before confirming your reservation.</p>
+      <h3>1. Booking &amp; Payment</h3><ul><li>Seats will be confirmed only after payment is received.</li><li>Once payment is completed, bookings are considered confirmed.</li><li>Customers are requested to retain their payment receipt and booking confirmation.</li><li>Any applicable taxes will be charged separately or included as communicated at the time of booking.</li></ul>
+      <h3>2. Cancellation &amp; Refund Policy</h3><p>In case of cancellation by the customer, the following refund policy applies:</p>
+      <table><thead><tr><th>Cancellation period</th><th>Refund amount</th></tr></thead><tbody><tr><td>25 days or more before departure</td><td>90% refund</td></tr><tr><td>15–24 days before departure</td><td>50% refund</td></tr><tr><td>7–14 days before departure</td><td>20% refund</td></tr><tr><td>Less than 7 days before departure</td><td>No refund</td></tr></tbody></table>
+      <p><strong>Important:</strong></p><ul><li>Applicable tax amounts are non-refundable under all circumstances.</li><li>Refunds will be calculated on the eligible package amount, excluding taxes.</li><li>Refunds will be processed through the original payment method.</li></ul>
+      <h3>3. Seat Transfer Policy</h3><ul><li>Bookings are strictly non-transferable.</li><li>Seat transfers or substitutions to another person are not permitted.</li><li>The booking is valid only for the registered traveller.</li></ul>
+      <h3>4. General Terms &amp; Conditions</h3><ul><li>Travellers must report at the designated pickup location on time.</li><li>The itinerary may be adjusted due to weather, traffic, operational requirements or unforeseen circumstances.</li><li>Any personal expenses, optional activities or services not mentioned in the package inclusions will be charged separately.</li><li>Travellers are expected to follow the instructions of the trip coordinator throughout the journey.</li><li>Travlzi is not responsible for personal belongings lost or damaged during the trip.</li></ul>
+      <h3>5. Acceptance of Terms</h3><p>By making the booking payment, the traveller acknowledges and agrees to the above booking terms and cancellation policy.</p>
+      <p><strong>Thank you for travelling with Travlzi!</strong><br><em>Explore • Unwind • Celebrate</em></p>
+    </div>
+    <div class="terms-dialog-actions"><label><input type="checkbox" id="acceptPondicherryTerms"> I have read and agree to the Booking Terms &amp; Conditions.</label><button type="button" id="continuePondicherryBooking" disabled>Continue to booking enquiry</button><p>Continuing opens the existing trip enquiry form. It does not take payment or confirm a reservation.</p></div>
+  </dialog>
+
   <footer class="site-footer"><a class="brand footer-brand" href="index.html" aria-label="Travlzi home"><img class="brand-logo" src="images/Travlzi_Loop_Vector_White_BG.svg?v=2" alt="Travlzi"></a><a href="#" class="back-top">Back to top ↑</a><span class="copyright">© <span id="year"></span> Travlzi</span></footer>
   <script src="auth-nav.js" defer></script>
   <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+  <script>
+    (() => {
+      const dialog=document.getElementById("pondicherryTermsDialog");
+      const open=document.getElementById("pondicherryBookNow");
+      const close=document.getElementById("closePondicherryTerms");
+      const accept=document.getElementById("acceptPondicherryTerms");
+      const proceed=document.getElementById("continuePondicherryBooking");
+      if(!dialog||!open||!close||!accept||!proceed)return;
+      open.addEventListener("click",()=>dialog.showModal());
+      close.addEventListener("click",()=>dialog.close());
+      accept.addEventListener("change",()=>{proceed.disabled=!accept.checked;});
+      proceed.addEventListener("click",()=>{
+        if(!accept.checked)return;
+        window.open("https://docs.google.com/forms/d/e/1FAIpQLSdgYJZ-RAqtTOBBdBaQDsTPQ_PWkdfr0OR62Bs-m5m4b02YOQ/viewform?usp=publish-editor","_blank","noopener,noreferrer");
+        dialog.close();
+      });
+      dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
+    })();
+  </script>
 </body>
 </html>

@@ -28,3 +28,23 @@
 .trip-poster-meta strong{font-size:.76rem;color:#244b45}
 .trip-poster-meta small{font-size:.64rem;color:#809089}
 @media(max-width:760px){.planned-trip-poster-card{grid-template-columns:1fr;padding:13px;gap:16px}.planned-trip-poster-image img{max-height:none}.planned-trip-poster-copy{padding:5px 5px 10px}}
+
+/* Pondicherry booking terms dialog */
+.pondicherry-book-now{border:0;background:none;padding:0;font:inherit;cursor:pointer}
+.travlzi-terms-dialog{width:min(760px,calc(100% - 28px));max-height:min(88vh,900px);padding:0;border:1px solid #dce5dc;border-radius:18px;color:#244b45;box-shadow:0 24px 80px #102d2d40}
+.travlzi-terms-dialog::backdrop{background:#102d2dcc;backdrop-filter:blur(3px)}
+.terms-dialog-header{position:relative;padding:24px 28px 16px;border-bottom:1px solid #e6ece5}
+.terms-dialog-header h2{font:800 clamp(1.35rem,3vw,1.8rem) Manrope,sans-serif;margin:0}
+.terms-dialog-close{position:absolute;right:18px;top:16px;border:0;background:#edf3ed;border-radius:50%;width:36px;height:36px;font-size:1.4rem;cursor:pointer}
+.terms-dialog-body{padding:20px 28px;overflow:auto;max-height:48vh;font-size:.88rem;line-height:1.7;color:#526963}
+.terms-dialog-body h3{margin:20px 0 7px;color:#244b45;font:750 1rem Manrope,sans-serif}
+.terms-dialog-body ul{padding-left:22px}
+.terms-dialog-body table{width:100%;border-collapse:collapse;font-size:.82rem}
+.terms-dialog-body th,.terms-dialog-body td{padding:9px;text-align:left;border:1px solid #dfe8df}
+.terms-dialog-actions{padding:16px 28px 22px;border-top:1px solid #e6ece5;display:grid;gap:12px}
+.terms-dialog-actions label{display:flex;gap:10px;align-items:flex-start;font-size:.84rem;font-weight:650}
+.terms-dialog-actions button{justify-self:start;padding:12px 18px;border:0;border-radius:999px;background:#17494b;color:#fff;font-weight:750;cursor:pointer}
+.terms-dialog-actions button:disabled{opacity:.45;cursor:not-allowed}
+.terms-dialog-actions p{margin:0;color:#778780;font-size:.72rem}
+.travlzi-terms-footer-link{font-size:.82rem}
+@media(max-width:560px){.terms-dialog-header,.terms-dialog-body,.terms-dialog-actions{padding-left:18px;padding-right:18px}.terms-dialog-body{max-height:43vh}.terms-dialog-body table{font-size:.72rem}}
