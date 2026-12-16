@@ -45,7 +45,8 @@
     $("result-note").textContent = "Loading booking records…";
     const query = nextCursor ? "?cursor=" + encodeURIComponent(nextCursor) : "";
     const response = await fetch(API + "/api/admin/bookings" + query, {
-      headers: {Authorization:"Bearer " + token(), "Cache-Control":"no-store"}
+      cache: "no-store",
+      headers: {Authorization:"Bearer " + token()}
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
