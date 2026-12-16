@@ -17,40 +17,16 @@ export class TravlziStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
 
-    // Email/password accounts only. The browser app is a public client:
-    // no client secret is generated or embedded in the website.
-    const userPool = new cognito.UserPool(this, 'TravlziUserPool', {
-      userPoolName: 'travlzi-users',
-      selfSignUpEnabled: true,
-      signInAliases: { email: true },
-      autoVerify: { email: true },
-      standardAttributes: {
-        email: { required: true, mutable: true },
-        fullname: { required: false, mutable: true },
-      },
-      accountRecovery: cognito.AccountRecovery.EMAIL_ONLY,
-      passwordPolicy: {
-        minLength: 10,
-        requireDigits: true,
-        requireLowercase: true,
-        requireUppercase: true,
-        requireSymbols: false,
-      },
-      removalPolicy: cdk.RemovalPolicy.RETAIN,
-    });
+    // Reuse the existing production Cognito pool and public web app client.
+    // Do not create a second pool or client: account.js already uses these IDs.
+    const TRAVLZI_USER_POOL_ID = 'ap-south-1_8YkZ7DTOi';
+    const TRAVLZI_USER_POOL_CLIENT_ID = '5i1rvojid2f46e2ck8rci8cpp1';
 
-    const userPoolClient = userPool.addClient('TravlziWebClient', {
-      userPoolClientName: 'travlzi-public-web',
-      generateSecret: false,
-      authFlows: {
-        userSrp: true,
-        userPassword: true,
-      },
-      preventUserExistenceErrors: true,
-      enableTokenRevocation: true,
-      accessTokenValidity: cdk.Duration.minutes(60),
-      idTokenValidity: cdk.Duration.minutes(60),
-      refreshTokenValidity: cdk.Duration.days(30),
+    // This creates only the admin group in the existing pool when this stack is deployed.
+    new cognito.CfnUserPoolGroup(this, 'TravlziAdminsGroup', {
+      userPoolId: TRAVLZI_USER_POOL_ID,
+      groupName: 'TravlziAdmins',
+      description: 'Authorised Travlzi booking administrators. Add only approved adult operators.',
     });
 
     // The table was retained from the initial deployment; import it rather
@@ -170,8 +146,8 @@ export class TravlziStack extends cdk.Stack {
 
     const jwtAuthorizer = new authorizers.HttpJwtAuthorizer(
       'TravlziCognitoAuthorizer',
-      userPool.userPoolProviderUrl,
-      { jwtAudience: [userPoolClient.userPoolClientId] },
+      'https://cognito-idp.ap-south-1.amazonaws.com/ap-south-1_8YkZ7DTOi',
+      { jwtAudience: ['5i1rvojid2f46e2ck8rci8cpp1'] },
     );
 
     api.addRoutes({
@@ -247,6 +223,15 @@ export class TravlziStack extends cdk.Stack {
       authorizer: jwtAuthorizer,
     });
 
+    // Admin booking data is available only to authenticated members of the
+    // TravlziAdmins Cognito group; the Lambda independently checks that claim.
+    api.addRoutes({
+      path: '/api/admin/bookings',
+      methods: [apigwv2.HttpMethod.GET],
+      integration,
+      authorizer: jwtAuthorizer,
+    });
+
     // Booking requests are tied to the signed-in Cognito user and stored in the existing table.
     api.addRoutes({
       path: '/api/bookings',
@@ -313,10 +298,10 @@ export class TravlziStack extends cdk.Stack {
       value: `${api.apiEndpoint}/health`,
     });
     new cdk.CfnOutput(this, 'UserPoolId', {
-      value: userPool.userPoolId,
+      value: 'ap-south-1_8YkZ7DTOi',
     });
     new cdk.CfnOutput(this, 'UserPoolClientId', {
-      value: userPoolClient.userPoolClientId,
+      value: '5i1rvojid2f46e2ck8rci8cpp1',
     });
     new cdk.CfnOutput(this, 'UserDataTableName', {
       value: userData.tableName,
