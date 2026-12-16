@@ -54,6 +54,7 @@
             <textarea name="travellerNames" id="traveller-names" rows="4" maxlength="650" placeholder="Enter one traveller name per line" required></textarea>
             <small>Enter one name per person, including the primary traveller. Names are used to associate each seat with its registered traveller.</small>
           </label>
+          <label class="booking-accept"><input type="checkbox" name="adultsOnlyConfirmed" id="adults-only-confirmed" required> I confirm that every traveller on this booking is 18 years of age or older.</label>
 
           <details class="booking-terms">
             <summary>Read Booking Terms &amp; Conditions</summary>
@@ -83,6 +84,15 @@
           <p>Keep this reference number for your records:</p>
           <strong class="booking-reference" id="booking-reference"></strong>
           <p id="booking-success-detail"></p>
+          <section class="id-proof-panel" id="id-proof-panel" hidden>
+            <p class="eyebrow">PRIVATE TRIP VERIFICATION</p>
+            <h3>Upload traveller ID proofs</h3>
+            <p>Upload one government-issued photo ID for each traveller. Travlzi will use it only to verify identity for this group trip. It will not be used for marketing or public profiles.</p>
+            <p class="id-proof-retention">Documents are stored in a private, access-restricted location and scheduled for deletion after the trip. Please do not upload Aadhaar or any document you do not wish to share.</p>
+            <label class="booking-accept id-proof-consent"><input type="checkbox" id="id-proof-consent"> I consent to Travlzi collecting these documents solely for this trip’s identity verification.</label>
+            <div id="id-proof-upload-list" class="id-proof-upload-list"></div>
+            <p class="id-proof-status" id="id-proof-status" role="status" aria-live="polite"></p>
+          </section>
           <a class="button button-outline" href="group-trips.html">Back to Travlzies</a>
         </section>
       </section>
