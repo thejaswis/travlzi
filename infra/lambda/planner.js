@@ -620,6 +620,11 @@ exports.handler = async function handler(event) {
   if (event.source === "travlzi.id-proof-cleanup") return cleanupExpiredIdProofs();
   const method = event.requestContext?.http?.method;
   const route = event.routeKey || method + " " + (event.rawPath || "");
+  if (method === "GET" && event.rawPath === "/api/auth/config") {
+    const clientId = process.env.COGNITO_USER_POOL_CLIENT_ID || "";
+    if (!clientId) return json(503, { error: "Account configuration is unavailable." });
+    return json(200, { clientId });
+  }
   if (method === "GET" && event.rawPath === "/health") {
     return json(200, { service: "travlzi-api", status: "ok", accounts: "enabled", plannerEngine: "deterministic-v2" });
   }

@@ -17,10 +17,27 @@ export class TravlziStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
 
-    // Reuse the existing production Cognito pool and public web app client.
-    // Do not create a second pool or client: account.js already uses these IDs.
+    // Reuse the existing production Cognito pool and recreate its missing public web app client.
     const TRAVLZI_USER_POOL_ID = 'ap-south-1_8YkZ7DTOi';
-    const TRAVLZI_USER_POOL_CLIENT_ID = '5i1rvojid2f46e2ck8rci8cpp1';
+    // The browser uses Cognito's public-client API directly; never generate a client secret.
+    const userPoolClient = new cognito.CfnUserPoolClient(this, 'TravlziPublicWebClient', {
+      userPoolId: TRAVLZI_USER_POOL_ID,
+      clientName: 'travlzi-public-web',
+      generateSecret: false,
+      explicitAuthFlows: ['ALLOW_USER_PASSWORD_AUTH', 'ALLOW_REFRESH_TOKEN_AUTH'],
+      preventUserExistenceErrors: 'ENABLED',
+      enableTokenRevocation: true,
+      refreshTokenValidity: 30,
+      accessTokenValidity: 60,
+      idTokenValidity: 60,
+      tokenValidityUnits: {
+        refreshToken: 'days',
+        accessToken: 'minutes',
+        idToken: 'minutes',
+      },
+      readAttributes: ['email', 'name'],
+      writeAttributes: ['email', 'name'],
+    });
 
     // This creates only the admin group in the existing pool when this stack is deployed.
     new cognito.CfnUserPoolGroup(this, 'TravlziAdminsGroup', {
@@ -85,6 +102,7 @@ export class TravlziStack extends cdk.Stack {
         ID_PROOF_TABLE: idProofMetadata.tableName,
         ID_PROOF_BUCKET: idProofBucket.bucketName,
         ID_PROOF_DELETE_AFTER: idProofDeleteAfter.valueAsString,
+        COGNITO_USER_POOL_CLIENT_ID: userPoolClient.ref,
         BEDROCK_MODEL_ID: 'global.amazon.nova-2-lite-v1:0',
       },
     });
@@ -147,8 +165,14 @@ export class TravlziStack extends cdk.Stack {
     const jwtAuthorizer = new authorizers.HttpJwtAuthorizer(
       'TravlziCognitoAuthorizer',
       'https://cognito-idp.ap-south-1.amazonaws.com/ap-south-1_8YkZ7DTOi',
-      { jwtAudience: ['5i1rvojid2f46e2ck8rci8cpp1'] },
+      { jwtAudience: [userPoolClient.ref] },
     );
+
+    api.addRoutes({
+      path: '/api/auth/config',
+      methods: [apigwv2.HttpMethod.GET],
+      integration,
+    });
 
     api.addRoutes({
       path: '/health',
@@ -301,7 +325,7 @@ export class TravlziStack extends cdk.Stack {
       value: 'ap-south-1_8YkZ7DTOi',
     });
     new cdk.CfnOutput(this, 'UserPoolClientId', {
-      value: '5i1rvojid2f46e2ck8rci8cpp1',
+      value: userPoolClient.ref,
     });
     new cdk.CfnOutput(this, 'UserDataTableName', {
       value: userData.tableName,
