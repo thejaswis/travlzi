@@ -2313,8 +2313,14 @@
     const card=document.createElement("article");card.className=idea?"idea-card":(activity.fixedBlock?"activity-card fixed-time-block":"activity-card");card.dataset.id=activity.id;card.dataset.idea=String(idea);card.draggable=!activity.fixedBlock;card.setAttribute("aria-grabbed","false");
     const time=document.createElement("span");time.className="activity-time";time.textContent=activity.time||"Anytime";
     const info=document.createElement("div");info.className="activity-info";
-    const title=document.createElement("strong");title.textContent=activity.name;
-    const note=document.createElement("p");note.textContent=activity.note||activity.category||"Added to your trip";
+    const title=document.createElement("strong");title.textContent=activity.fixedBlock?(activity.transferDirection==="return"?"Return journey":"Arrival"):activity.name;
+    const note=document.createElement("p");note.textContent=activity.fixedBlock
+      ?(activity.transferDirection==="return"
+        ?"Allow time to travel from "+(activity.destinationCity||"your destination")+" to "+(activity.gatewayName||activity.location||"your departure point")+" before continuing to "+(activity.originCity||"your starting city")+"."
+        :(activity.gatewayMode==="surface"
+          ?"Flying into "+(activity.gatewayName||activity.location||"the nearest airport")+"? Continue by road to "+(activity.destinationCity||"your destination")+"."
+          :"Arrive at "+(activity.gatewayName||activity.location||"the airport")+", then take a local transfer to your stay in "+(activity.destinationCity||"your destination")+"."))
+      :(activity.note||activity.category||"Added to your trip");
     info.append(title,note);
     const meta=document.createElement("div");meta.className="activity-meta";
     const category=document.createElement("span");category.className="category-pill";category.textContent=t((activity.category||"Activity").toLowerCase())||activity.category||"Activity";
@@ -2333,7 +2339,7 @@
     }
     if(activity.fixedBlock){
       card.classList.add("compact-transfer-card");
-      const protectedLabel=document.createElement("span");protectedLabel.className="fixed-time-label";protectedLabel.textContent="PROTECTED TIME";info.append(protectedLabel);
+      const protectedLabel=document.createElement("span");protectedLabel.className="fixed-time-label";protectedLabel.textContent=activity.transferDirection==="return"?"PROTECTED TIME · CHECK-OUT & RETURN":"PROTECTED TIME · ARRIVAL & REST";info.append(protectedLabel);
       const details=document.createElement("details");details.className="transfer-details";
       const summary=document.createElement("summary");summary.textContent="Ways to reach "+(activity.destinationCity||"the city")+" · travel options";
       const detailText=document.createElement("p");
