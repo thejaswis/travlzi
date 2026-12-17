@@ -2885,46 +2885,14 @@
   async function discoverOpenStreetMapPlaces(destination){
     const clean=String(destination||"").trim().replace(/[^a-zA-Z0-9 -]/g,"").slice(0,80);
     if(!clean)return null;
-    const cacheKey="travlzi.osm.places.v2."+clean.toLowerCase();
+    const cacheKey="travlzi.osm.places.v3."+clean.toLowerCase();
     try{
       const cached=JSON.parse(localStorage.getItem(cacheKey)||"null");
       if(cached&&cached.savedAt&&Date.now()-cached.savedAt<30*24*60*60*1000&&Array.isArray(cached.places)&&cached.places.length){
-        return {name:clean,lat:cached.lat,lon:cached.lon,places:cached.places};
+        return {name:clean,lat:cached.lat,lon:cached.lon,places:cached.places,source:"OpenStreetMap"};
       }
     }catch(error){}
     const areaName=/^(puducherry|pondicherry)$/i.test(clean)?"Puducherry|Pondicherry":(/^new york city$/i.test(clean)?"New York":clean);
-    const clean=String(destination||"").trim().replace(/[^a-zA-Z0-9 -]/g,"").slice(0,80);
-    if(!clean)return null;
-    const cacheKey="travlzi.osm.places.v2."+clean.toLowerCase();
-    try{
-      const cached=JSON.parse(localStorage.getItem(cacheKey)||"null");
-      if(cached&&cached.savedAt&&Date.now()-cached.savedAt<30*24*60*60*1000&&Array.isArray(cached.places)&&cached.places.length){
-        return {name:clean,lat:cached.lat,lon:cached.lon,places:cached.places};
-      }
-    }catch(error){}
-    const areaName=/^(puducherry|pondicherry)$/i.test(clean)?"Puducherry|Pondicherry":(/^new york city$/i.test(clean)?"New York":clean);
-    const query='[out:json][timeout:25];area["name"~"^('+areaName+')$",i]["boundary"="administrative"]["admin_level"~"4|5|6|7|8|9|10"]->.city;(nwr(area.city)["tourism"~"attraction|museum|viewpoint|zoo|theme_park"];nwr(area.city)["historic"];nwr(area.city)["leisure"~"park|garden"];nwr(area.city)["amenity"~"place_of_worship|marketplace|restaurant|cafe|fast_food"];nwr(area.city)["shop"~"mall|department_store"];nwr(area.city)["natural"="beach"];);out center tags 100;';
-    const endpoint=(window.TRAVLZI_CONFIG&&window.TRAVLZI_CONFIG.placesEndpoint)||"https://overpass.private.coffee/api/interpreter";
-    const response=await fetch(endpoint+"?data="+encodeURIComponent(query),{headers:{Accept:"application/json"}});
-    if(!response.ok)throw new Error("OpenStreetMap lookup returned "+response.status);
-    const payload=await response.json(),seen=new Set(),places=[];
-    (payload.elements||[]).forEach(element=>{
-      const tags=element.tags||{},name=tags.name||tags["name:en"]||tags.official_name;
-      const lat=Number(element.lat??element.center?.lat),lon=Number(element.lon??element.center?.lon);
-      if(!name||!Number.isFinite(lat)||!Number.isFinite(lon)||seen.has(name.toLowerCase()))return;
-      const tourism=tags.tourism||"",amenity=tags.amenity||"",leisure=tags.leisure||"";
-      const shop=tags.shop||"",natural=tags.natural||"";
-      const category=(amenity==="restaurant"||amenity==="cafe"||amenity==="fast_food")?"Food":(leisure==="park"||leisure==="garden"||natural==="beach")?"Nature":(tourism==="museum"||tags.historic||amenity==="place_of_worship"||amenity==="marketplace"||shop==="mall"||shop==="department_store"?"Culture":"Attraction");
-      const note=category==="Food"?"OpenStreetMap-listed food venue. Check current opening hours, menu and prices before visiting.":"OpenStreetMap-listed place. Check current opening hours, entry fees and access before visiting.";
-      places.push([name,note,category,["09:00","11:00","14:00","16:30"][places.length%4],0,lat,lon,false]);
-      seen.add(name.toLowerCase());
-    });
-    if(!places.length)return null;
-    const center={lat:places.reduce((n,p)=>n+p[5],0)/places.length,lon:places.reduce((n,p)=>n+p[6],0)/places.length};
-    const result={name:clean,lat:center.lat,lon:center.lon,places:places.slice(0,40)};
-    try{localStorage.setItem(cacheKey,JSON.stringify({...result,savedAt:Date.now()}));}catch(error){}
-    return result;
-  }");
     const query='[out:json][timeout:35];area["name"~"^('+areaName+')$",i]["boundary"="administrative"]["admin_level"~"4|5|6|7|8|9|10"]->.city;(nwr(area.city)["tourism"~"attraction|museum|viewpoint|zoo|theme_park|gallery|aquarium|artwork"];nwr(area.city)["historic"];nwr(area.city)["leisure"~"park|garden|water_park|nature_reserve"];nwr(area.city)["amenity"~"place_of_worship|marketplace|restaurant|cafe|fast_food|food_court|arts_centre|theatre"];nwr(area.city)["shop"~"mall|department_store|craft"];nwr(area.city)["natural"~"beach|waterfall"];nwr(area.city)["waterway"="waterfall"];);out center tags 250;';
     const endpoint=(window.TRAVLZI_CONFIG&&window.TRAVLZI_CONFIG.placesEndpoint)||"https://overpass.private.coffee/api/interpreter";
     const response=await fetch(endpoint+"?data="+encodeURIComponent(query),{headers:{Accept:"application/json"}});
@@ -2935,10 +2903,10 @@
       let value=0;
       if(["attraction","museum","viewpoint","zoo","theme_park","gallery","aquarium"].includes(tourism))value+=10;
       if(tags.historic)value+=9;
-      if(amenity==="place_of_worship"||amenity==="marketplace"||amenity==="arts_centre"||amenity==="theatre")value+=8;
-      if(leisure==="park"||leisure==="garden"||leisure==="nature_reserve"||leisure==="water_park")value+=7;
+      if(["place_of_worship","marketplace","arts_centre","theatre"].includes(amenity))value+=8;
+      if(["park","garden","nature_reserve","water_park"].includes(leisure))value+=7;
       if(tags.natural==="beach"||tags.natural==="waterfall"||tags.waterway==="waterfall")value+=7;
-      if(shop==="craft"||shop==="mall"||shop==="department_store")value+=5;
+      if(["craft","mall","department_store"].includes(shop))value+=5;
       if(["restaurant","cafe","fast_food","food_court"].includes(amenity))value+=2;
       return value;
     };
@@ -2947,7 +2915,7 @@
       const lat=Number(element.lat??element.center?.lat),lon=Number(element.lon??element.center?.lon);
       if(!name||!Number.isFinite(lat)||!Number.isFinite(lon)||seen.has(name.toLowerCase()))return;
       const tourism=tags.tourism||"",amenity=tags.amenity||"",leisure=tags.leisure||"",shop=tags.shop||"";
-      const category=(["restaurant","cafe","fast_food","food_court"].includes(amenity))?"Food":(["park","garden","nature_reserve","water_park"].includes(leisure)||tags.natural==="beach"||tags.natural==="waterfall"||tags.waterway==="waterfall")?"Nature":(tourism==="museum"||tourism==="gallery"||tags.historic||amenity==="place_of_worship"||amenity==="marketplace"||amenity==="arts_centre"||amenity==="theatre"||shop==="craft"||shop==="mall"||shop==="department_store")?"Culture":"Attraction";
+      const category=["restaurant","cafe","fast_food","food_court"].includes(amenity)?"Food":(["park","garden","nature_reserve","water_park"].includes(leisure)||tags.natural==="beach"||tags.natural==="waterfall"||tags.waterway==="waterfall")?"Nature":(tourism==="museum"||tourism==="gallery"||tags.historic||amenity==="place_of_worship"||amenity==="marketplace"||amenity==="arts_centre"||amenity==="theatre"||shop==="craft"||shop==="mall"||shop==="department_store")?"Culture":"Attraction";
       const note=category==="Food"?"OpenStreetMap-listed food place. Check current opening hours, menu, suitability and prices before visiting.":"OpenStreetMap-listed place. Confirm current opening hours, entry rules, accessibility and local conditions before visiting.";
       const duration=category==="Food"?60:category==="Nature"?90:category==="Culture"?90:75;
       places.push({name,note,category,time:["09:00","10:30","12:00","14:00","16:00","17:30"][places.length%6],lat,lon,duration,rank:score(tags)});
