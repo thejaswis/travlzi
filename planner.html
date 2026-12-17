@@ -38,8 +38,8 @@
     <section class="trip-setup panel" aria-labelledby="trip-setup-title">
       <div class="panel-heading"><div><p class="eyebrow" data-i18n="setupEyebrow">FIRST, THE BIG PICTURE</p><h2 id="trip-setup-title" data-i18n="tripDetails">Your trip details</h2></div><span class="save-state" id="save-state" role="status">Not saved yet</span></div>
       <form id="trip-form" class="trip-form">
-        <label class="field destination-field"><span data-i18n="destination">Where are you going?</span><input id="destination" name="destination" list="destination-options" value="Goa" placeholder="Try Goa, Bali, Kyoto…" required><datalist id="destination-options"></datalist></label>
         <label class="field"><span data-i18n="startingFrom">Starting from</span><input id="origin" name="origin" list="origin-options" value="Bengaluru" placeholder="Your city" autocomplete="off"><datalist id="origin-options"></datalist></label>
+        <label class="field destination-field"><span data-i18n="destination">Where are you going?</span><input id="destination" name="destination" list="destination-options" value="Goa" placeholder="Try Goa, Bali, Kyoto…" required><datalist id="destination-options"></datalist></label>
         <label class="field"><span data-i18n="startDate">Start date</span><input id="start-date" name="startDate" type="date" required></label>
         <label class="field"><span data-i18n="endDate">End date</span><input id="end-date" name="endDate" type="date" required></label>
         <input type="hidden" id="travellers" name="travellers" value="2"><input type="hidden" id="adults" name="adults" value="2"><input type="hidden" id="child-ages" name="childAges" value="">
@@ -86,7 +86,7 @@
             </section>
           </div>
         </details>
-        <button class="button button-primary generate-button" type="submit"><span aria-hidden="true">✳</span> <span data-i18n="buildItinerary">Build my itinerary</span></button>
+        <div class="trip-form-actions"><button class="button button-primary generate-button" type="submit"><span aria-hidden="true">✳</span> <span data-i18n="buildItinerary">Build my itinerary</span></button><button class="button button-soft" id="share-trip-link" type="button">↗ Share trip link</button></div>
       </form>
       <p class="form-note" data-i18n="formNote">Your plan is saved in this browser. No account needed. You can export it and share the file with your travel group.</p>
     </section>
