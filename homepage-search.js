@@ -38,7 +38,7 @@
     document.getElementById("home-children-count").textContent=String(children);
     document.querySelectorAll("[data-home-adjust]").forEach(button=>{
       const kind=button.dataset.homeAdjust,step=Number(button.dataset.step);
-      button.disabled=kind==="adults"?(adults+step<1||adults+children+step>999):(children+step<0||children+step>998||adults+children+step>12);
+      button.disabled=kind==="adults"?(adults+step<1||adults+children+step>999):(children+step<0||children+step>998||adults+children+step>999);
     });
     summary.textContent=adults+" adult"+(adults===1?"":"s")+(children?" · "+children+" child"+(children===1?"":"ren"):"");
     adultsInput.value=String(adults);travellersInput.value=String(adults+children);agesInput.value=childAges.join(",");
