@@ -2345,7 +2345,7 @@
       const onward=Number(activity.durationMinutes)>0?" Allow about "+dayTools.format(activity.durationMinutes)+" for the airport-to-city leg, depending on traffic.":" Arrange a local transfer from the airport to your stay.";
       const options=[
         {title:"Flight",copy:activity.gatewayMode==="surface"
-          ?"Fly from "+(isReturn?destinationCity:originCity)+" to "+gatewayName+gatewayCode+", then continue "+(isReturn?"back towards "+originCity:"to "+destinationCity)+" by road."+onward
+          ?(isReturn?"Travel by road from "+destinationCity+" to "+gatewayName+gatewayCode+", then fly onwards to "+originCity+".":"Fly from "+originCity+" to "+gatewayName+gatewayCode+", then continue by road to "+destinationCity+"."+onward)
           :"Fly into "+gatewayName+gatewayCode+", then take a taxi, cab or airport bus to your accommodation. Check whether a direct flight operates from your city."},
         {title:"Car",copy:"Travel by road "+(isReturn?"from "+destinationCity+" towards "+originCity:"from "+originCity+" to "+destinationCity)+". A private car or hired cab offers flexible stops; check the route and traffic."},
         {title:"Bus",copy:"Check intercity bus services "+(isReturn?"for the return journey":"from "+originCity+" to "+destinationCity)+". Boarding points, operators and journey times vary by date."},
