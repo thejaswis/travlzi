@@ -1868,16 +1868,16 @@
     if(!dictionaries[code])return;
     state.trip.language=code;applyLanguage();render();save(true);
   }
-  function normaliseChildAges(ages){return (Array.isArray(ages)?ages:[]).slice(0,8).map(age=>Math.max(0,Math.min(17,Math.round(Number(age)||0))));}
+  function normaliseChildAges(ages){return (Array.isArray(ages)?ages:[]).slice(0,998).map(age=>Math.max(0,Math.min(17,Math.round(Number(age)||0))));}
   function partyAgeOptions(selected){return Array.from({length:18},(_,age)=>'<option value="'+age+'"'+(age===selected?' selected':'')+'>'+(age===0?'Under 1':age+' years')+'</option>').join('');}
   function renderPartyPicker(adults,ages){
-    const safeAdults=Math.max(1,Math.min(9,Math.round(Number(adults)||1))),safeAges=normaliseChildAges(ages);
+    const safeAdults=Math.max(1,Math.min(999,Math.round(Number(adults)||1))),safeAges=normaliseChildAges(ages);
     $('adults').value=String(safeAdults);$('child-ages').value=safeAges.join(',');$('travellers').value=String(safeAdults+safeAges.length);
     $('planner-adults-count').textContent=String(safeAdults);$('planner-children-count').textContent=String(safeAges.length);
     const partySummary=safeAdults+' adult'+(safeAdults===1?'':'s')+(safeAges.length?' · '+safeAges.length+' child'+(safeAges.length===1?'':'ren'):'');
     $('party-picker-summary').textContent=partySummary;
     $('planner-child-age-fields').innerHTML=safeAges.map((age,index)=>'<label class="planner-child-age"><span>Child '+(index+1)+' age</span><select data-planner-child-age="'+index+'" aria-label="Child '+(index+1)+' age">'+partyAgeOptions(age)+'</select></label>').join('');
-    document.querySelectorAll('[data-planner-adjust]').forEach(button=>{const kind=button.dataset.plannerAdjust,step=Number(button.dataset.step);button.disabled=kind==='adults'?(safeAdults+step<1||safeAdults+safeAges.length+step>12):(safeAges.length+step<0||safeAges.length+step>8||safeAdults+safeAges.length+step>12);});
+    document.querySelectorAll('[data-planner-adjust]').forEach(button=>{const kind=button.dataset.plannerAdjust,step=Number(button.dataset.step);button.disabled=kind==='adults'?(safeAdults+step<1||safeAdults+safeAges.length+step>999):(safeAges.length+step<0||safeAges.length+step>998||safeAdults+safeAges.length+step>12);});
   }
   function readPartyFromForm(){return {adults:Math.max(1,Number($('adults').value)||1),childAges:normaliseChildAges(($('child-ages').value||'').split(',').filter(value=>value!==''))};}
   function defaultTrip(){
@@ -3088,6 +3088,18 @@
   }
 
   $("trip-form").addEventListener("submit",event=>{event.preventDefault();smartBuild();});
+  const shareTripButton=$("share-trip-link");
+  shareTripButton?.addEventListener("click",async()=>{
+    const params=new URLSearchParams();
+    const trip={origin:$("origin").value.trim(),destination:$("destination").value.trim(),startDate:$("start-date").value,endDate:$("end-date").value,adults:$("adults").value,travellers:$("travellers").value,childAges:$("child-ages").value,travelStyle:$("travel-style").value,travelParty:$("travel-party").value,interests:Array.from(document.querySelectorAll('input[name="trip-interest"]:checked')).map(input=>input.value).join(","),budgetTier:$("budget-tier")?.value||"economy"};
+    Object.entries(trip).forEach(([key,value])=>{if(value!==""&&value!==null&&value!==undefined)params.set(key,value);});
+    const url=new URL("planner.html",window.location.href);url.search=params.toString();
+    try{
+      if(navigator.share) await navigator.share({title:"Our Travlzi trip plan",url:url.href});
+      else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url.href);toast("Shareable trip link copied.");}
+      else {window.prompt("Copy this shareable trip link:",url.href);}
+    }catch(error){if(error?.name!=="AbortError")toast("Could not share the link. Please try again.");}
+  });
   $("expense-form").addEventListener("submit",addExpense);
   $("add-activity-button").addEventListener("click",openDialog);
   $("activity-form").addEventListener("submit",event=>{event.preventDefault();submitActivity(false);});
@@ -3103,8 +3115,8 @@
   $("planner-party-picker").addEventListener("click",event=>{
     const button=event.target.closest("[data-planner-adjust]");if(!button)return;event.preventDefault();
     const current=readPartyFromForm(),kind=button.dataset.plannerAdjust,step=Number(button.dataset.step);let adults=current.adults,ages=current.childAges.slice();
-    if(kind==="adults")adults=Math.max(1,Math.min(9,adults+step));
-    else if(ages.length+step>=0&&ages.length+step<=8&&adults+ages.length+step<=12){if(step>0)ages.push(8);else ages.pop();}
+    if(kind==="adults")adults=Math.max(1,Math.min(999,adults+step));
+    else if(ages.length+step>=0&&ages.length+step<=998&&adults+ages.length+step<=999){if(step>0)ages.push(8);else ages.pop();}
     renderPartyPicker(adults,ages);$("travellers").dispatchEvent(new Event("change",{bubbles:true}));
   });
   $("planner-party-picker").addEventListener("change",event=>{
@@ -3145,7 +3157,7 @@
     const number="918147728538";const text="Hi Travlzi! I'd like help planning a "+state.trip.days.length+"-day trip to "+state.trip.destination+" from "+state.trip.origin+".";
     event.currentTarget.href="https://wa.me/"+number+"?text="+encodeURIComponent(text);
   });
-  state.trip=load();const plannerParams=new URLSearchParams(window.location.search);const requestedDestination=plannerParams.get("destination");if(requestedDestination){const chosen=requestedDestination.trim().slice(0,80);const changed=chosen.toLowerCase()!==String(state.trip.destination||"").trim().toLowerCase();state.trip.destination=chosen;if(changed){state.trip.days=buildDays(state.trip);state.trip.ideas=[];state.trip.expenses=[];state.trip.travelDetails={flight:{},hotel:{}};state.trip.budgetMin=10000;state.trip.budget=25000;}}if(plannerParams.get("origin"))state.trip.origin=plannerParams.get("origin").trim().slice(0,80);if(plannerParams.get("startDate"))state.trip.startDate=plannerParams.get("startDate");if(plannerParams.get("endDate"))state.trip.endDate=plannerParams.get("endDate");if(state.trip.startDate<iso(today)){state.trip.startDate=iso(today);if(state.trip.endDate<state.trip.startDate)state.trip.endDate=addDays(state.trip.startDate,2);state.trip.days=buildDays(state.trip);}const requestedTravellers=Number(plannerParams.get("travellers")),requestedAdults=Number(plannerParams.get("adults")),requestedChildAges=plannerParams.get("childAges");if(requestedChildAges!==null)state.trip.childAges=normaliseChildAges(requestedChildAges.split(",").filter(value=>value!=="").map(Number));if(Number.isInteger(requestedAdults)&&requestedAdults>=1&&requestedAdults<=9)state.trip.adults=requestedAdults;else if(Number.isInteger(requestedTravellers)&&requestedTravellers>=1&&requestedTravellers<=12)state.trip.adults=Math.max(1,requestedTravellers-(state.trip.childAges||[]).length);state.trip.travellers=(Number(state.trip.adults)||2)+(state.trip.childAges||[]).length;if(!Array.isArray(state.trip.days)||!state.trip.days.length||plannerParams.has("startDate")||plannerParams.has("endDate"))state.trip.days=buildDays(state.trip);setFormFromTrip();$("start-date").min=iso(today);$("end-date").min=$("start-date").value||iso(today);$("start-date").addEventListener("change",()=>{$("end-date").min=$("start-date").value||iso(today);});$("expense-date").value=iso(today);applyLanguage();renderStats();initMap();render();save(true);resolveDestinationMapCenter();loadCurrencyRates();loadSponsoredPartners();loadTripCostEstimate();loadDestinationStory(requestedDestination);
+  state.trip=load();const plannerParams=new URLSearchParams(window.location.search);const requestedDestination=plannerParams.get("destination");if(requestedDestination){const chosen=requestedDestination.trim().slice(0,80);const changed=chosen.toLowerCase()!==String(state.trip.destination||"").trim().toLowerCase();state.trip.destination=chosen;if(changed){state.trip.days=buildDays(state.trip);state.trip.ideas=[];state.trip.expenses=[];state.trip.travelDetails={flight:{},hotel:{}};state.trip.budgetMin=10000;state.trip.budget=25000;}}if(plannerParams.get("origin"))state.trip.origin=plannerParams.get("origin").trim().slice(0,80);if(plannerParams.get("startDate"))state.trip.startDate=plannerParams.get("startDate");if(plannerParams.get("endDate"))state.trip.endDate=plannerParams.get("endDate");if(plannerParams.has("travelStyle"))state.trip.travelStyle=plannerParams.get("travelStyle");if(plannerParams.has("travelParty"))state.trip.travelParty=plannerParams.get("travelParty");if(plannerParams.has("interests"))state.trip.interests=plannerParams.get("interests").split(",").filter(Boolean).slice(0,3);if(plannerParams.has("budgetTier")&&["economy","premium","luxury"].includes(plannerParams.get("budgetTier")))state.trip.budgetTier=plannerParams.get("budgetTier");if(state.trip.startDate<iso(today)){state.trip.startDate=iso(today);if(state.trip.endDate<state.trip.startDate)state.trip.endDate=addDays(state.trip.startDate,2);state.trip.days=buildDays(state.trip);}const requestedTravellers=Number(plannerParams.get("travellers")),requestedAdults=Number(plannerParams.get("adults")),requestedChildAges=plannerParams.get("childAges");if(requestedChildAges!==null)state.trip.childAges=normaliseChildAges(requestedChildAges.split(",").filter(value=>value!=="").map(Number));if(Number.isInteger(requestedAdults)&&requestedAdults>=1&&requestedAdults<=999)state.trip.adults=requestedAdults;else if(Number.isInteger(requestedTravellers)&&requestedTravellers>=1&&requestedTravellers<=999)state.trip.adults=Math.max(1,requestedTravellers-(state.trip.childAges||[]).length);state.trip.travellers=(Number(state.trip.adults)||2)+(state.trip.childAges||[]).length;if(!Array.isArray(state.trip.days)||!state.trip.days.length||plannerParams.has("startDate")||plannerParams.has("endDate"))state.trip.days=buildDays(state.trip);setFormFromTrip();$("start-date").min=iso(today);$("end-date").min=$("start-date").value||iso(today);$("start-date").addEventListener("change",()=>{$("end-date").min=$("start-date").value||iso(today);});$("expense-date").value=iso(today);applyLanguage();renderStats();initMap();render();save(true);resolveDestinationMapCenter();loadCurrencyRates();loadSponsoredPartners();loadTripCostEstimate();loadDestinationStory(requestedDestination);
 
   // Public bridge used by optional planner enhancements.
   window.TRAVLZI_PLANNER = {
