@@ -1877,7 +1877,7 @@
     const partySummary=safeAdults+' adult'+(safeAdults===1?'':'s')+(safeAges.length?' · '+safeAges.length+' child'+(safeAges.length===1?'':'ren'):'');
     $('party-picker-summary').textContent=partySummary;
     $('planner-child-age-fields').innerHTML=safeAges.map((age,index)=>'<label class="planner-child-age"><span>Child '+(index+1)+' age</span><select data-planner-child-age="'+index+'" aria-label="Child '+(index+1)+' age">'+partyAgeOptions(age)+'</select></label>').join('');
-    document.querySelectorAll('[data-planner-adjust]').forEach(button=>{const kind=button.dataset.plannerAdjust,step=Number(button.dataset.step);button.disabled=kind==='adults'?(safeAdults+step<1||safeAdults+safeAges.length+step>999):(safeAges.length+step<0||safeAges.length+step>998||safeAdults+safeAges.length+step>12);});
+    document.querySelectorAll('[data-planner-adjust]').forEach(button=>{const kind=button.dataset.plannerAdjust,step=Number(button.dataset.step);button.disabled=kind==='adults'?(safeAdults+step<1||safeAdults+safeAges.length+step>999):(safeAges.length+step<0||safeAges.length+step>998||safeAdults+safeAges.length+step>999);});
   }
   function readPartyFromForm(){return {adults:Math.max(1,Number($('adults').value)||1),childAges:normaliseChildAges(($('child-ages').value||'').split(',').filter(value=>value!==''))};}
   function defaultTrip(){
@@ -2212,7 +2212,7 @@
         saved.selectedComponents={flight:true,hotel:true,activities:true};
         if(!dictionaries[saved.language])saved.language="en";
         if(!Array.isArray(saved.ideas))saved.ideas=[];
-         if(!Array.isArray(saved.expenses))saved.expenses=[];saved.childAges=normaliseChildAges(saved.childAges);saved.adults=Math.max(1,Math.min(9,Math.round(Number(saved.adults)||Math.max(1,(Number(saved.travellers)||2)-saved.childAges.length))));saved.travellers=saved.adults+saved.childAges.length;
+         if(!Array.isArray(saved.expenses))saved.expenses=[];saved.childAges=normaliseChildAges(saved.childAges);saved.adults=Math.max(1,Math.min(999,Math.round(Number(saved.adults)||Math.max(1,(Number(saved.travellers)||2)-saved.childAges.length))));saved.travellers=saved.adults+saved.childAges.length;
         if(!saved.travelDetails||typeof saved.travelDetails!=="object")saved.travelDetails={flight:{},hotel:{}};
         if(!saved.travelDetails.flight)saved.travelDetails.flight={};if(!saved.travelDetails.hotel)saved.travelDetails.hotel={};
         return dayTools.normalise(saved);
