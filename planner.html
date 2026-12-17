@@ -68,9 +68,22 @@
           <div class="advanced-preferences-grid">
             <section class="advanced-preference-group">
               <div class="advanced-group-heading"><span class="advanced-group-icon">✦</span><div><h3>Your travel vibe</h3><p>Who’s coming along, and what kind of trip feels right?</p></div></div>
-              <div class="travel-vibe-fields">
-                <label class="field"><span>Who are you travelling with?</span><select id="travel-party" name="travelParty"><option value="mixed">A mix of everyone</option><option value="parents">With parents</option><option value="kids">With kids</option><option value="multigen">Parents + kids</option><option value="couple">Couple-friendly</option><option value="friends">Friends &amp; groups</option><option value="solo">Solo</option></select></label>
-                <label class="field"><span data-i18n="travelStyle">Travel style</span><select id="travel-style" name="travelStyle"><option value="balanced" data-i18n="balancedStyle">A bit of everything</option><option value="relaxed" data-i18n="relaxedStyle">Slow &amp; relaxed</option><option value="adventure" data-i18n="adventureStyle">Adventure</option><option value="culture" data-i18n="cultureStyle">Culture &amp; food</option><option value="family" data-i18n="familyStyle">Family friendly</option><option value="budget" data-i18n="budgetStyle">Budget conscious</option></select></label>
+              <div class="travel-vibe-fields travel-vibe-single">
+                <label class="field"><span>Choose your travel vibe</span><select id="travel-vibe-preset" aria-label="Choose your travel vibe">
+                  <option value="mixed-balanced">A mix of everyone · a bit of everything</option>
+                  <option value="parents-relaxed">With parents · slow &amp; relaxed</option>
+                  <option value="kids-family">With kids · family-friendly</option>
+                  <option value="multigen-family">Parents + kids · family time</option>
+                  <option value="couple-relaxed">Couple-friendly · relaxed escape</option>
+                  <option value="friends-adventure">Friends &amp; groups · adventure</option>
+                  <option value="solo-balanced">Solo · explore your way</option>
+                  <option value="mixed-relaxed">Slow &amp; relaxed</option>
+                  <option value="mixed-adventure">Adventure-led</option>
+                  <option value="mixed-culture">Culture &amp; food</option>
+                  <option value="mixed-budget">Budget-conscious</option>
+                </select></label>
+                <select id="travel-party" name="travelParty" hidden aria-hidden="true" tabindex="-1"><option value="mixed">Mixed</option><option value="parents">Parents</option><option value="kids">Kids</option><option value="multigen">Parents + kids</option><option value="couple">Couple</option><option value="friends">Friends</option><option value="solo">Solo</option></select>
+                <select id="travel-style" name="travelStyle" hidden aria-hidden="true" tabindex="-1"><option value="balanced">Balanced</option><option value="relaxed">Relaxed</option><option value="adventure">Adventure</option><option value="culture">Culture</option><option value="family">Family</option><option value="budget">Budget</option></select>
               </div>
             </section>
             <section class="advanced-preference-group">

@@ -2086,8 +2086,8 @@
       gurugram:{code:"DEL",name:"Delhi airport",mode:"surface",minutes:60},
       ooty:{code:"CJB",name:"Coimbatore airport",mode:"surface",minutes:180},
       alappuzha:{code:"COK",name:"Cochin International Airport",mode:"surface",minutes:150},
-      pondicherry:{code:"MAA",name:"Chennai airport",mode:"surface",minutes:180},
-      puducherry:{code:"MAA",name:"Chennai airport",mode:"surface",minutes:180},
+      pondicherry:{code:"MAA",name:"Chennai International Airport",mode:"surface",minutes:180,detail:"Puducherry has no regular commercial airport. Chennai International Airport (MAA) is the nearest major air gateway; allow about 3h onward by road, depending on traffic."},
+      puducherry:{code:"MAA",name:"Chennai International Airport",mode:"surface",minutes:180,detail:"Puducherry has no regular commercial airport. Chennai International Airport (MAA) is the nearest major air gateway; allow about 3h onward by road, depending on traffic."},
       mysuru:{code:"BLR",name:"Bengaluru airport",mode:"surface",minutes:210},
       mysore:{code:"BLR",name:"Bengaluru airport",mode:"surface",minutes:210},
       rishikesh:{code:"DED",name:"Dehradun airport",mode:"surface",minutes:60},
@@ -2141,17 +2141,20 @@
     const destinationKey=normalisePlaceInput(trip.destination).trim().toLowerCase().replace(/\s+/g," ");
     const gateway=gatewayDirectory[destinationKey];
     const transferMinutes=gateway?(gateway.minutes||90):0;
-    const makeTransfer=(name,note,time,minutes,dayIndex)=>({
+    const makeTransfer=(name,note,time,minutes,dayIndex,direction="outbound")=>({
       id:uid(),name,note,category:"Transport",time,cost:0,costKnown:false,fixedBlock:true,
-      durationMinutes:minutes,location:gateway.name,day:dayIndex
+      durationMinutes:minutes,location:gateway.name,day:dayIndex,
+      gatewayName:gateway.name,gatewayCode:gateway.code,gatewayMode:gateway.mode,
+      originCity:trip.origin||"your starting city",destinationCity:trip.destination,
+      transferDirection:direction
     });
     if(travelDay&&gateway){
-      const transferNote=gateway.mode==="surface"
-        ?"Gateway transfer allowance only (about "+Math.round(transferMinutes/60)+"h). Verify the actual road/rail connection and current conditions."
-        :"Airport transfer allowance only (about 90 min). Verify your terminal, accommodation route and traffic.";
+      const transferNote=gateway.detail|| (gateway.mode==="surface"
+        ?"Nearest practical airport: "+gateway.name+" ("+gateway.code+"). Indicative onward transfer about "+Math.round(transferMinutes/60)+"h; confirm the actual road/rail service and route."
+        :"Airport access: "+gateway.name+" ("+gateway.code+"). Allow an indicative 90-minute local transfer; confirm your terminal, accommodation route and traffic.");
       days[0].activities.unshift(makeTransfer("Arrival: "+gateway.name+" → "+trip.destination,transferNote,"09:00",transferMinutes,0));
       const lastIndex=days.length-1;
-      days[lastIndex].activities.push(makeTransfer("Pack, check out & return: "+trip.destination+" → "+gateway.name,transferNote,"14:00",transferMinutes,lastIndex));
+      days[lastIndex].activities.push(makeTransfer("Pack, check out & return: "+trip.destination+" → "+gateway.name,transferNote,"14:00",transferMinutes,lastIndex,"return"));
     }
     days.forEach((day,index)=>{
       const arrival=day.activities.find(a=>String(a.name).startsWith("Arrival:"));
@@ -2224,7 +2227,7 @@
     const t=state.trip;t.destination=normalisePlaceInput(t.destination);t.origin=normalisePlaceInput(t.origin);if(!t.budgetTier)t.budgetTier="economy";
     $("destination").value=t.destination;$("origin").value=t.origin;$("start-date").value=t.startDate;$("end-date").value=t.endDate;
     if($("budget-tier"))$("budget-tier").value=t.budgetTier;
-    renderPartyPicker(t.adults||Math.max(1,(Number(t.travellers)||2)-(t.childAges||[]).length),t.childAges||[]);$("travel-style").value=t.travelStyle;$("travel-party").value=t.travelParty||"mixed";const selectedInterests=new Set(Array.isArray(t.interests)?t.interests:[]);document.querySelectorAll('input[name="trip-interest"]').forEach(input=>{input.checked=selectedInterests.has(input.value);});
+    renderPartyPicker(t.adults||Math.max(1,(Number(t.travellers)||2)-(t.childAges||[]).length),t.childAges||[]);$("travel-style").value=t.travelStyle;$("travel-party").value=t.travelParty||"mixed";$("travel-vibe-preset").value=travelVibePreset(t.travelParty||"mixed",t.travelStyle||"balanced");const selectedInterests=new Set(Array.isArray(t.interests)?t.interests:[]);document.querySelectorAll('input[name="trip-interest"]').forEach(input=>{input.checked=selectedInterests.has(input.value);});
     $("budget-min").value=Math.round(fromINR(t.budgetMin||0));
     $("budget-max").value=Math.round(fromINR(t.budget));
     if($("budget-tier"))$("budget-tier").value=t.budgetTier||"economy";
@@ -2232,6 +2235,19 @@
     if($("currency-select"))$("currency-select").value=t.currency||"INR";
     if($("language-select"))$("language-select").value=t.language||"en";
     syncCurrencyLabels();
+  }
+  function travelVibePreset(party,style){
+    const key=String(party||"mixed")+"-"+String(style||"balanced");
+    const preset=$("travel-vibe-preset");
+    if(preset&&!Array.from(preset.options).some(option=>option.value===key)){
+      const partyLabels={mixed:"A mix of everyone",parents:"With parents",kids:"With kids",multigen:"Parents + kids",couple:"Couple-friendly",friends:"Friends & groups",solo:"Solo"};
+      const styleLabels={balanced:"a bit of everything",relaxed:"slow & relaxed",adventure:"adventure",culture:"culture & food",family:"family-friendly",budget:"budget-conscious"};
+      const option=document.createElement("option");
+      option.value=key;
+      option.textContent=(partyLabels[party]||partyLabels.mixed)+" · "+(styleLabels[style]||styleLabels.balanced);
+      preset.append(option);
+    }
+    return key;
   }
   function updateTripFromForm(){
     const start=$("start-date").value,end=$("end-date").value;
@@ -2297,8 +2313,14 @@
     const card=document.createElement("article");card.className=idea?"idea-card":(activity.fixedBlock?"activity-card fixed-time-block":"activity-card");card.dataset.id=activity.id;card.dataset.idea=String(idea);card.draggable=!activity.fixedBlock;card.setAttribute("aria-grabbed","false");
     const time=document.createElement("span");time.className="activity-time";time.textContent=activity.time||"Anytime";
     const info=document.createElement("div");info.className="activity-info";
-    const title=document.createElement("strong");title.textContent=activity.name;
-    const note=document.createElement("p");note.textContent=activity.note||activity.category||"Added to your trip";
+    const title=document.createElement("strong");title.textContent=activity.fixedBlock?(activity.transferDirection==="return"?"Return journey":"Arrival"):activity.name;
+    const note=document.createElement("p");note.textContent=activity.fixedBlock
+      ?(activity.transferDirection==="return"
+        ?"Allow time to travel from "+(activity.destinationCity||"your destination")+" to "+(activity.gatewayName||activity.location||"your departure point")+" before continuing to "+(activity.originCity||"your starting city")+"."
+        :(activity.gatewayMode==="surface"
+          ?"Flying into "+(activity.gatewayName||activity.location||"the nearest airport")+"? Continue by road to "+(activity.destinationCity||"your destination")+"."
+          :"Arrive at "+(activity.gatewayName||activity.location||"the airport")+", then take a local transfer to your stay in "+(activity.destinationCity||"your destination")+"."))
+      :(activity.note||activity.category||"Added to your trip");
     info.append(title,note);
     const meta=document.createElement("div");meta.className="activity-meta";
     const category=document.createElement("span");category.className="category-pill";category.textContent=t((activity.category||"Activity").toLowerCase())||activity.category||"Activity";
@@ -2316,8 +2338,41 @@
       card.append(time,info,meta);return card;
     }
     if(activity.fixedBlock){
-      const protectedLabel=document.createElement("span");protectedLabel.className="fixed-time-label";protectedLabel.textContent="PROTECTED TIME · REST / ARRIVAL / RETURN";info.append(protectedLabel);
-      card.append(time,info,meta);return card;
+      card.classList.add("compact-transfer-card");
+      const protectedLabel=document.createElement("span");protectedLabel.className="fixed-time-label";protectedLabel.textContent=activity.transferDirection==="return"?"PROTECTED TIME · CHECK-OUT & RETURN":"PROTECTED TIME · ARRIVAL & REST";info.append(protectedLabel);
+      const details=document.createElement("details");details.className="transfer-details";
+      const summary=document.createElement("summary");summary.textContent="Ways to reach "+(activity.destinationCity||"the city")+" · travel options";
+      const detailText=document.createElement("p");
+      const isReturn=activity.transferDirection==="return";
+      const originCity=activity.originCity||"your starting city";
+      const destinationCity=activity.destinationCity||"your destination";
+      const gatewayName=activity.gatewayName||activity.location||"the nearest airport";
+      const gatewayCode=activity.gatewayCode?" ("+activity.gatewayCode+")":"";
+      const onward=Number(activity.durationMinutes)>0?" Allow about "+dayTools.format(activity.durationMinutes)+" for the airport-to-city leg, depending on traffic.":" Arrange a local transfer from the airport to your stay.";
+      const options=[
+        {title:"Flight",copy:activity.gatewayMode==="surface"
+          ?(isReturn?"Travel by road from "+destinationCity+" to "+gatewayName+gatewayCode+", then fly onwards to "+originCity+".":"Fly from "+originCity+" to "+gatewayName+gatewayCode+", then continue by road to "+destinationCity+"."+onward)
+          :"Fly into "+gatewayName+gatewayCode+", then take a taxi, cab or airport bus to your accommodation. Check whether a direct flight operates from your city."},
+        {title:"Car",copy:"Travel by road "+(isReturn?"from "+destinationCity+" towards "+originCity:"from "+originCity+" to "+destinationCity)+". A private car or hired cab offers flexible stops; check the route and traffic."},
+        {title:"Bus",copy:"Check intercity bus services "+(isReturn?"for the return journey":"from "+originCity+" to "+destinationCity)+". Boarding points, operators and journey times vary by date."},
+        {title:"Train",copy:"Look for trains "+(isReturn?"back towards "+originCity:"to "+destinationCity+" or its nearest major railway station")+". A taxi or local bus may be needed for the last leg."}
+      ];
+      options.forEach(option=>{
+        const item=document.createElement("div");item.className="transfer-option";
+        const heading=document.createElement("strong");heading.textContent=option.title;
+        const copy=document.createElement("span");copy.textContent=option.copy;
+        item.append(heading,copy);details.append(item);
+      });
+      const local=document.createElement("div");local.className="transfer-local";
+      const localHeading=document.createElement("strong");localHeading.textContent="Getting around in "+destinationCity;
+      const localCopy=document.createElement("span");localCopy.textContent="For local trips, look for city buses, auto-rickshaws, metered or app-based cabs, and walking routes where practical. Availability varies by city and area.";
+      local.append(localHeading,localCopy);details.append(local);
+      const note=document.createElement("p");note.className="transfer-caveat";note.textContent=(activity.note||"")+" Transport options are guidance only, not live availability or fares. Check current schedules, routes and bookings before travelling.";
+      details.append(note);info.append(details);
+      const compactMeta=document.createElement("div");compactMeta.className="transfer-compact-meta";
+      const transferDuration=document.createElement("span");transferDuration.className="activity-duration";
+      transferDuration.textContent=activity.gatewayMode==="surface"?"~"+dayTools.format(activity.durationMinutes)+" onward": "Airport access";
+      compactMeta.append(transferDuration);card.append(time,info,compactMeta);return card;
     }
     const edit=document.createElement("button");edit.type="button";edit.className="activity-edit";edit.textContent=t("edit");edit.addEventListener("click",()=>openEditDialog(activity));
     const remove=document.createElement("button");remove.type="button";remove.className="activity-remove";remove.textContent="↧";remove.title="Move to suggestions";remove.setAttribute("aria-label","Move "+activity.name+" to suggestions");remove.addEventListener("click",()=>removeActivity(activity.id));
@@ -3163,7 +3218,7 @@
     const number="918147728538";const text="Hi Travlzi! I'd like help planning a "+state.trip.days.length+"-day trip to "+state.trip.destination+" from "+state.trip.origin+".";
     event.currentTarget.href="https://wa.me/"+number+"?text="+encodeURIComponent(text);
   });
-  state.trip=load();const plannerParams=new URLSearchParams(window.location.search);const requestedDestination=plannerParams.get("destination");if(requestedDestination){const chosen=requestedDestination.trim().slice(0,80);const changed=chosen.toLowerCase()!==String(state.trip.destination||"").trim().toLowerCase();state.trip.destination=chosen;if(changed){state.trip.days=buildDays(state.trip);state.trip.ideas=[];state.trip.expenses=[];state.trip.travelDetails={flight:{},hotel:{}};state.trip.budgetMin=10000;state.trip.budget=25000;}}if(plannerParams.get("origin"))state.trip.origin=plannerParams.get("origin").trim().slice(0,80);if(plannerParams.get("startDate"))state.trip.startDate=plannerParams.get("startDate");if(plannerParams.get("endDate"))state.trip.endDate=plannerParams.get("endDate");if(plannerParams.has("travelStyle"))state.trip.travelStyle=plannerParams.get("travelStyle");if(plannerParams.has("travelParty"))state.trip.travelParty=plannerParams.get("travelParty");if(plannerParams.has("interests"))state.trip.interests=plannerParams.get("interests").split(",").filter(Boolean).slice(0,3);if(plannerParams.has("budgetTier")&&["economy","premium","luxury"].includes(plannerParams.get("budgetTier")))state.trip.budgetTier=plannerParams.get("budgetTier");if(state.trip.startDate<iso(today)){state.trip.startDate=iso(today);if(state.trip.endDate<state.trip.startDate)state.trip.endDate=addDays(state.trip.startDate,2);state.trip.days=buildDays(state.trip);}const requestedTravellers=Number(plannerParams.get("travellers")),requestedAdults=Number(plannerParams.get("adults")),requestedChildAges=plannerParams.get("childAges");if(requestedChildAges!==null)state.trip.childAges=normaliseChildAges(requestedChildAges.split(",").filter(value=>value!=="").map(Number));if(Number.isInteger(requestedAdults)&&requestedAdults>=1&&requestedAdults<=999)state.trip.adults=requestedAdults;else if(Number.isInteger(requestedTravellers)&&requestedTravellers>=1&&requestedTravellers<=999)state.trip.adults=Math.max(1,requestedTravellers-(state.trip.childAges||[]).length);state.trip.travellers=(Number(state.trip.adults)||2)+(state.trip.childAges||[]).length;if(!Array.isArray(state.trip.days)||!state.trip.days.length||plannerParams.has("startDate")||plannerParams.has("endDate"))state.trip.days=buildDays(state.trip);setFormFromTrip();$("start-date").min=iso(today);$("end-date").min=$("start-date").value||iso(today);$("start-date").addEventListener("change",()=>{$("end-date").min=$("start-date").value||iso(today);});$("expense-date").value=iso(today);applyLanguage();renderStats();initMap();render();save(true);resolveDestinationMapCenter();loadCurrencyRates();loadSponsoredPartners();loadTripCostEstimate();loadDestinationStory(requestedDestination);
+  state.trip=load();const plannerParams=new URLSearchParams(window.location.search);const requestedDestination=plannerParams.get("destination");if(requestedDestination){const chosen=requestedDestination.trim().slice(0,80);const changed=chosen.toLowerCase()!==String(state.trip.destination||"").trim().toLowerCase();state.trip.destination=chosen;if(changed){state.trip.days=buildDays(state.trip);state.trip.ideas=[];state.trip.expenses=[];state.trip.travelDetails={flight:{},hotel:{}};state.trip.budgetMin=10000;state.trip.budget=25000;}}if(plannerParams.get("origin"))state.trip.origin=plannerParams.get("origin").trim().slice(0,80);if(plannerParams.get("startDate"))state.trip.startDate=plannerParams.get("startDate");if(plannerParams.get("endDate"))state.trip.endDate=plannerParams.get("endDate");if(plannerParams.has("travelStyle"))state.trip.travelStyle=plannerParams.get("travelStyle");if(plannerParams.has("travelParty"))state.trip.travelParty=plannerParams.get("travelParty");if(plannerParams.has("interests"))state.trip.interests=plannerParams.get("interests").split(",").filter(Boolean).slice(0,3);if(plannerParams.has("budgetTier")&&["economy","premium","luxury"].includes(plannerParams.get("budgetTier")))state.trip.budgetTier=plannerParams.get("budgetTier");if(state.trip.startDate<iso(today)){state.trip.startDate=iso(today);if(state.trip.endDate<state.trip.startDate)state.trip.endDate=addDays(state.trip.startDate,2);state.trip.days=buildDays(state.trip);}const requestedTravellers=Number(plannerParams.get("travellers")),requestedAdults=Number(plannerParams.get("adults")),requestedChildAges=plannerParams.get("childAges");if(requestedChildAges!==null)state.trip.childAges=normaliseChildAges(requestedChildAges.split(",").filter(value=>value!=="").map(Number));if(Number.isInteger(requestedAdults)&&requestedAdults>=1&&requestedAdults<=999)state.trip.adults=requestedAdults;else if(Number.isInteger(requestedTravellers)&&requestedTravellers>=1&&requestedTravellers<=999)state.trip.adults=Math.max(1,requestedTravellers-(state.trip.childAges||[]).length);state.trip.travellers=(Number(state.trip.adults)||2)+(state.trip.childAges||[]).length;if(!Array.isArray(state.trip.days)||!state.trip.days.length||plannerParams.has("startDate")||plannerParams.has("endDate"))state.trip.days=buildDays(state.trip);setFormFromTrip();$("start-date").min=iso(today);$("end-date").min=$("start-date").value||iso(today);$("start-date").addEventListener("change",()=>{$("end-date").min=$("start-date").value||iso(today);});$("expense-date").value=iso(today);$("travel-vibe-preset").addEventListener("change",event=>{const [party,style]=event.target.value.split("-");$("travel-party").value=party;$("travel-style").value=style;});applyLanguage();renderStats();initMap();render();save(true);resolveDestinationMapCenter();loadCurrencyRates();loadSponsoredPartners();loadTripCostEstimate();loadDestinationStory(requestedDestination);
 
   // Public bridge used by optional planner enhancements.
   window.TRAVLZI_PLANNER = {
