@@ -1379,3 +1379,23 @@
   .compact-transfer-card .activity-info strong{font-size:.68rem}
   .transfer-compact-meta .activity-duration{font-size:.6rem;padding:4px 5px}
 }
+
+/* Expanded transfer guidance: clear travel modes and local last-mile options. */
+.transfer-details{max-width:760px}
+.transfer-details summary{padding:3px 0}
+.transfer-option,.transfer-local{
+  display:grid;
+  grid-template-columns:66px minmax(0,1fr);
+  gap:7px;
+  padding:7px 0;
+  border-top:1px solid #f0e2ca;
+  line-height:1.45;
+}
+.transfer-option strong,.transfer-local strong{color:#654719;font-size:.65rem}
+.transfer-option span,.transfer-local span{font-size:.64rem;color:#765b35}
+.transfer-local{grid-template-columns:1fr;gap:3px;margin-top:3px;padding:8px 9px;background:#f8f1e5;border-radius:7px}
+.transfer-caveat{margin:7px 0 0!important;font-size:.59rem!important;color:#8b7657!important;line-height:1.45}
+@media(max-width:560px){
+  .transfer-option,.transfer-local{grid-template-columns:54px minmax(0,1fr);gap:6px}
+  .transfer-local{grid-template-columns:1fr}
+}
