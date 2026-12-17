@@ -58,9 +58,9 @@ function validPricingRequest(input) {
   const travellers = input.travellers === undefined ? 2 : input.travellers;
   const nights = input.nights === undefined ? 4 : input.nights;
   const rooms = input.rooms === undefined ? Math.max(1, Math.ceil(travellers / 2)) : input.rooms;
-  if (!Number.isInteger(travellers) || travellers < 1 || travellers > 20) return false;
+  if (!Number.isInteger(travellers) || travellers < 1 || travellers > 999) return false;
   if (!Number.isInteger(nights) || nights < 1 || nights > 30) return false;
-  if (!Number.isInteger(rooms) || rooms < 1 || rooms > 10) return false;
+  if (!Number.isInteger(rooms) || rooms < 1 || rooms > 500) return false;
   if (input.cabin !== undefined && input.cabin !== "economy") return false;
   if (input.snapshotDate !== undefined && !isRealDate(input.snapshotDate)) return false;
   if ((input.startDate === undefined) !== (input.endDate === undefined)) return false;
@@ -77,7 +77,7 @@ function validRequest(input) {
   if (typeof input.destination !== "string" || !input.destination.trim() || input.destination.length > 120) return false;
   if (typeof input.origin !== "string" || input.origin.length > 120) return false;
   if (!isRealDate(input.startDate) || !isRealDate(input.endDate)) return false;
-  if (!Number.isInteger(input.travellers) || input.travellers < 1 || input.travellers > 20) return false;
+  if (!Number.isInteger(input.travellers) || input.travellers < 1 || input.travellers > 999) return false;
   if (typeof input.style !== "string" || input.style.length > 40) return false;
   if (input.interests !== undefined && (typeof input.interests !== "string" || input.interests.length > 500)) return false;
   if (input.candidatePlaces !== undefined && (!Array.isArray(input.candidatePlaces) || input.candidatePlaces.length > 40)) return false;
