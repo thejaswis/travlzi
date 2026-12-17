@@ -2889,7 +2889,6 @@
       }
     }catch(error){}
     const areaName=/^(puducherry|pondicherry)$/i.test(clean)?"Puducherry|Pondicherry":(/^new york city$/i.test(clean)?"New York":clean);
-    const escapedArea=areaName.replace(/[.*+?^${}()|[\]\\]/g,"\\  async function discoverOpenStreetMapPlaces(destination){
     const clean=String(destination||"").trim().replace(/[^a-zA-Z0-9 -]/g,"").slice(0,80);
     if(!clean)return null;
     const cacheKey="travlzi.osm.places.v2."+clean.toLowerCase();
@@ -2922,7 +2921,7 @@
     try{localStorage.setItem(cacheKey,JSON.stringify({...result,savedAt:Date.now()}));}catch(error){}
     return result;
   }");
-    const query='[out:json][timeout:35];area["name"~"^('+escapedArea+')$",i]["boundary"="administrative"]["admin_level"~"4|5|6|7|8|9|10"]->.city;(nwr(area.city)["tourism"~"attraction|museum|viewpoint|zoo|theme_park|gallery|aquarium|artwork"];nwr(area.city)["historic"];nwr(area.city)["leisure"~"park|garden|water_park|nature_reserve"];nwr(area.city)["amenity"~"place_of_worship|marketplace|restaurant|cafe|fast_food|food_court|arts_centre|theatre"];nwr(area.city)["shop"~"mall|department_store|craft"];nwr(area.city)["natural"~"beach|waterfall"];nwr(area.city)["waterway"="waterfall"];);out center tags 250;';
+    const query='[out:json][timeout:35];area["name"~"^('+areaName+')$",i]["boundary"="administrative"]["admin_level"~"4|5|6|7|8|9|10"]->.city;(nwr(area.city)["tourism"~"attraction|museum|viewpoint|zoo|theme_park|gallery|aquarium|artwork"];nwr(area.city)["historic"];nwr(area.city)["leisure"~"park|garden|water_park|nature_reserve"];nwr(area.city)["amenity"~"place_of_worship|marketplace|restaurant|cafe|fast_food|food_court|arts_centre|theatre"];nwr(area.city)["shop"~"mall|department_store|craft"];nwr(area.city)["natural"~"beach|waterfall"];nwr(area.city)["waterway"="waterfall"];);out center tags 250;';
     const endpoint=(window.TRAVLZI_CONFIG&&window.TRAVLZI_CONFIG.placesEndpoint)||"https://overpass.private.coffee/api/interpreter";
     const response=await fetch(endpoint+"?data="+encodeURIComponent(query),{headers:{Accept:"application/json"}});
     if(!response.ok)throw new Error("OpenStreetMap lookup returned "+response.status);
