@@ -2141,9 +2141,12 @@
     const destinationKey=normalisePlaceInput(trip.destination).trim().toLowerCase().replace(/\s+/g," ");
     const gateway=gatewayDirectory[destinationKey];
     const transferMinutes=gateway?(gateway.minutes||90):0;
-    const makeTransfer=(name,note,time,minutes,dayIndex)=>({
+    const makeTransfer=(name,note,time,minutes,dayIndex,direction="outbound")=>({
       id:uid(),name,note,category:"Transport",time,cost:0,costKnown:false,fixedBlock:true,
-      durationMinutes:minutes,location:gateway.name,day:dayIndex
+      durationMinutes:minutes,location:gateway.name,day:dayIndex,
+      gatewayName:gateway.name,gatewayCode:gateway.code,gatewayMode:gateway.mode,
+      originCity:trip.origin||"your starting city",destinationCity:trip.destination,
+      transferDirection:direction
     });
     if(travelDay&&gateway){
       const transferNote=gateway.detail|| (gateway.mode==="surface"
@@ -2151,7 +2154,7 @@
         :"Airport access: "+gateway.name+" ("+gateway.code+"). Allow an indicative 90-minute local transfer; confirm your terminal, accommodation route and traffic.");
       days[0].activities.unshift(makeTransfer("Arrival: "+gateway.name+" → "+trip.destination,transferNote,"09:00",transferMinutes,0));
       const lastIndex=days.length-1;
-      days[lastIndex].activities.push(makeTransfer("Pack, check out & return: "+trip.destination+" → "+gateway.name,transferNote,"14:00",transferMinutes,lastIndex));
+      days[lastIndex].activities.push(makeTransfer("Pack, check out & return: "+trip.destination+" → "+gateway.name,transferNote,"14:00",transferMinutes,lastIndex,"return"));
     }
     days.forEach((day,index)=>{
       const arrival=day.activities.find(a=>String(a.name).startsWith("Arrival:"));
@@ -2332,11 +2335,37 @@
       card.classList.add("compact-transfer-card");
       const protectedLabel=document.createElement("span");protectedLabel.className="fixed-time-label";protectedLabel.textContent="PROTECTED TIME";info.append(protectedLabel);
       const details=document.createElement("details");details.className="transfer-details";
-      const summary=document.createElement("summary");summary.textContent="Transfer details";
-      const detailText=document.createElement("p");detailText.textContent=activity.note||"Check the current route and transfer options before travelling.";
-      details.append(summary,detailText);info.append(details);
+      const summary=document.createElement("summary");summary.textContent="Ways to reach "+(activity.destinationCity||"the city")+" · travel options";
+      const detailText=document.createElement("p");
+      const isReturn=activity.transferDirection==="return";
+      const originCity=activity.originCity||"your starting city";
+      const destinationCity=activity.destinationCity||"your destination";
+      const gatewayName=activity.gatewayName||activity.location||"the nearest airport";
+      const gatewayCode=activity.gatewayCode?" ("+activity.gatewayCode+")":"";
+      const onward=Number(activity.durationMinutes)>0?" Allow about "+dayTools.format(activity.durationMinutes)+" for the airport-to-city leg, depending on traffic.":" Arrange a local transfer from the airport to your stay.";
+      const options=[
+        {title:"Flight",copy:activity.gatewayMode==="surface"
+          ?"Fly from "+(isReturn?destinationCity:originCity)+" to "+gatewayName+gatewayCode+", then continue "+(isReturn?"back towards "+originCity:"to "+destinationCity)+" by road."+onward
+          :"Fly into "+gatewayName+gatewayCode+", then take a taxi, cab or airport bus to your accommodation. Check whether a direct flight operates from your city."},
+        {title:"Car",copy:"Travel by road "+(isReturn?"from "+destinationCity+" towards "+originCity:"from "+originCity+" to "+destinationCity)+". A private car or hired cab offers flexible stops; check the route and traffic."},
+        {title:"Bus",copy:"Check intercity bus services "+(isReturn?"for the return journey":"from "+originCity+" to "+destinationCity)+". Boarding points, operators and journey times vary by date."},
+        {title:"Train",copy:"Look for trains "+(isReturn?"back towards "+originCity:"to "+destinationCity+" or its nearest major railway station")+". A taxi or local bus may be needed for the last leg."}
+      ];
+      options.forEach(option=>{
+        const item=document.createElement("div");item.className="transfer-option";
+        const heading=document.createElement("strong");heading.textContent=option.title;
+        const copy=document.createElement("span");copy.textContent=option.copy;
+        item.append(heading,copy);details.append(item);
+      });
+      const local=document.createElement("div");local.className="transfer-local";
+      const localHeading=document.createElement("strong");localHeading.textContent="Getting around in "+destinationCity;
+      const localCopy=document.createElement("span");localCopy.textContent="For local trips, look for city buses, auto-rickshaws, metered or app-based cabs, and walking routes where practical. Availability varies by city and area.";
+      local.append(localHeading,localCopy);details.append(local);
+      const note=document.createElement("p");note.className="transfer-caveat";note.textContent=(activity.note||"")+" Transport options are guidance only, not live availability or fares. Check current schedules, routes and bookings before travelling.";
+      details.append(note);info.append(details);
       const compactMeta=document.createElement("div");compactMeta.className="transfer-compact-meta";
-      const transferDuration=document.createElement("span");transferDuration.className="activity-duration";transferDuration.textContent=dayTools.format(activity.durationMinutes);
+      const transferDuration=document.createElement("span");transferDuration.className="activity-duration";
+      transferDuration.textContent=activity.gatewayMode==="surface"?"~"+dayTools.format(activity.durationMinutes)+" onward": "Airport access";
       compactMeta.append(transferDuration);card.append(time,info,compactMeta);return card;
     }
     const edit=document.createElement("button");edit.type="button";edit.className="activity-edit";edit.textContent=t("edit");edit.addEventListener("click",()=>openEditDialog(activity));
