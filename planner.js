@@ -3307,9 +3307,15 @@
         date:addDays(previousEndDate,offset+1),
         activities:(day.activities||[]).map(activity => {
           const copy={...activity,id:activity.id||uid(),day:lastDelhiDayIndex+1+offset};
-          if (/pack, check out & head back/i.test(String(copy.name||""))) {
+          if (/pack, check out/i.test(String(copy.name||""))) {
             copy.name="Pack, check out & return: " + nearby.name + " → " + (state.trip.origin || "your starting city");
             copy.note="Keep the afternoon from 2 PM for packing, checkout and the return journey from " + nearby.name + " to " + (state.trip.origin || "your starting city") + ". Confirm the suitable return route and allow enough travel time.";
+            copy.category="Free time";
+            copy.durationMinutes=240;
+            copy.cost=0;
+            copy.costKnown=false;
+            copy.fixedBlock=true;
+            copy.location=nearby.name;
           }
           return copy;
         }),
