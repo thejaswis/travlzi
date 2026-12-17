@@ -2235,8 +2235,16 @@
   }
   function travelVibePreset(party,style){
     const key=String(party||"mixed")+"-"+String(style||"balanced");
-    const supported=new Set(["mixed-balanced","parents-relaxed","kids-family","multigen-family","couple-relaxed","friends-adventure","solo-balanced","mixed-relaxed","mixed-adventure","mixed-culture","mixed-budget"]);
-    return supported.has(key)?key:"mixed-balanced";
+    const preset=$("travel-vibe-preset");
+    if(preset&&!Array.from(preset.options).some(option=>option.value===key)){
+      const partyLabels={mixed:"A mix of everyone",parents:"With parents",kids:"With kids",multigen:"Parents + kids",couple:"Couple-friendly",friends:"Friends & groups",solo:"Solo"};
+      const styleLabels={balanced:"a bit of everything",relaxed:"slow & relaxed",adventure:"adventure",culture:"culture & food",family:"family-friendly",budget:"budget-conscious"};
+      const option=document.createElement("option");
+      option.value=key;
+      option.textContent=(partyLabels[party]||partyLabels.mixed)+" · "+(styleLabels[style]||styleLabels.balanced);
+      preset.append(option);
+    }
+    return key;
   }
   function updateTripFromForm(){
     const start=$("start-date").value,end=$("end-date").value;
