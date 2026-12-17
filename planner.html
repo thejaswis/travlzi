@@ -12,7 +12,6 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="planner.css">
   <link rel="stylesheet" href="nearby-escapes.css">
-  <link rel="stylesheet" href="features.css">
   <link rel="stylesheet" href="travlzi-ui.css">
   <link rel="manifest" href="manifest.webmanifest">
 </head>
@@ -93,15 +92,15 @@
     </section>
     <section class="planner-toolbar" aria-label="Trip actions">
       <div><span class="trip-kicker" data-i18n="itinerary">YOUR ITINERARY</span><h2 id="trip-title">Goa getaway</h2><p id="trip-subtitle">A thoughtful plan for 2 travellers</p><p id="itinerary-source" class="itinerary-source" role="status">Local place suggestions · not AI-generated</p><p id="ai-plan-summary" class="ai-plan-summary" hidden></p></div>
-      <div class="toolbar-actions"><button class="button button-soft" id="add-activity-button" type="button"><span data-i18n="addActivity">＋ Add activity</span></button><div class="export-feature"><div class="export-feature-copy"><span class="export-feature-kicker">YOUR TRIP, READY TO GO</span><span class="export-feature-note">Download your PDF + get exclusive pro tips</span></div><button class="button export-feature-button" id="export-button" type="button" aria-label="Download trip PDF and get pro tips for ₹299"><span>↓ Download PDF + Pro Tips · ₹299</span></button><span class="export-feature-status">One-time fee · Secure checkout coming soon</span></div></div>
+      <div class="toolbar-actions"><button hidden class="button button-soft" id="add-activity-button" type="button"><span data-i18n="addActivity">＋ Add activity</span></button><div class="export-feature"><div class="export-feature-copy"><span class="export-feature-kicker">YOUR TRIP, READY TO GO</span><span class="export-feature-note">Download your PDF + get exclusive pro tips</span></div><button class="button export-feature-button" id="export-button" type="button" aria-label="Download trip PDF and get pro tips for ₹299"><span>↓ Download PDF + Pro Tips · ₹299</span></button><span class="export-feature-status">One-time fee · Secure checkout coming soon</span></div></div>
     </section>
 
 
-    <section class="itinerary-refresh-bar" aria-label="Itinerary options"><div><strong>Make this trip yours</strong><span>Refresh the plan around your traveller type and interests. Your saved preferences stay with this trip.</span></div><div class="itinerary-refresh-actions"><button class="button button-soft" id="regenerate-trip" type="button">↻ Regenerate trip</button><button class="button button-primary" id="surprise-trip" type="button">✦ Surprise me</button></div></section>
+    <section hidden class="itinerary-refresh-bar" aria-label="Itinerary options"><div><strong>Make this trip yours</strong><span>Refresh the plan around your traveller type and interests. Your saved preferences stay with this trip.</span></div><div class="itinerary-refresh-actions"><button class="button button-soft" id="regenerate-trip" type="button">↻ Regenerate trip</button><button class="button button-primary" id="surprise-trip" type="button">✦ Surprise me</button></div></section>
     <section class="stats-row" aria-label="Trip summary">
       <article class="stat-card"><span class="stat-icon">◷</span><div><strong id="stat-days">3 days</strong><small data-i18n="tripDuration">Trip duration</small></div></article>
       <article class="stat-card"><span class="stat-icon">⌖</span><div><strong id="stat-stops">6 stops</strong><small data-i18n="plannedActivities">Planned activities</small></div></article>
-      <article class="stat-card"><span class="stat-icon">₹</span><div><strong id="stat-budget">₹25,000</strong><small data-i18n="budgetPersonShort">Budget per person</small></div></article>
+      <article hidden class="stat-card"><span class="stat-icon">₹</span><div><strong id="stat-budget">₹25,000</strong><small data-i18n="budgetPersonShort">Budget per person</small></div></article>
       <article class="stat-card"><span class="stat-icon">↗</span><div><strong id="stat-pace">Balanced</strong><small data-i18n="travelPace">Travel pace</small></div></article>
     </section>
 
@@ -121,7 +120,7 @@
             <a class="partner-invite-link" href="https://wa.me/918147728538?text=Hi%20Travlzi!%20I%27m%20a%20local%20business%20interested%20in%20sponsoring%20a%20listing%20in%20the%20trip%20planner." target="_blank" rel="noopener noreferrer">Become a partner ↗</a>
           </aside>
         </section>
-        <section class="unscheduled panel" id="unscheduled-panel">
+        <section hidden class="unscheduled panel" id="unscheduled-panel">
           <div class="unscheduled-heading"><div><span class="eyebrow" data-i18n="maybeLater">MAYBE LATER</span><h3 data-i18n="ideasToFit">Ideas to fit in</h3><p data-i18n="ideasNote">Keep interesting places here until you decide where they belong.</p></div><span class="idea-count" id="idea-count">0 ideas</span></div>
           <div id="unscheduled-list" class="unscheduled-list"><p class="empty-state">No saved ideas yet. Add an activity and keep it here for later.</p></div>
         </section>
@@ -135,7 +134,7 @@
           <div class="map-legend"><span><i class="legend-dot planned"></i> <span data-i18n="plannedStop">Planned stop</span></span><span><i class="legend-dot idea"></i> <span data-i18n="savedIdea">Saved idea</span></span></div>
           <p class="map-note">Map data © OpenStreetMap contributors. Select a pin to see its activity.</p>
         </section>
-        <section class="budget-panel panel">
+        <section hidden class="budget-panel panel">
           <div class="budget-headline"><div><p class="eyebrow" data-i18n="keepItReal">KEEP IT REAL</p><h2 data-i18n="budgetSnapshot">Budget snapshot</h2></div><label class="currency-picker"><span data-i18n="currency">Currency</span><select id="currency-select" aria-label="Display currency"><option value="INR">INR ₹</option><option value="USD">USD $</option><option value="EUR">EUR €</option><option value="GBP">GBP £</option><option value="AED">AED د.إ</option><option value="SGD">SGD $</option><option value="AUD">AUD $</option><option value="CAD">CAD $</option><option value="JPY">JPY ¥</option><option value="THB">THB ฿</option><option value="LKR">LKR Rs</option><option value="MYR">MYR RM</option></select></label></div>
           <div class="budget-total"><strong id="budget-total">₹20,000–₹50,000</strong><span data-i18n="groupBudget">Group budget range</span></div>
           <div class="budget-progress-label"><span data-i18n="plannedSpend">Planned activity spend</span><strong id="budget-progress-text">₹0 / ₹50,000</strong></div>
@@ -147,7 +146,7 @@
           <a class="rate-source" href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates By Exchange Rate API</a>
         </section>
 
-        <section class="actual-expenses panel" aria-labelledby="actual-expenses-title">
+        <section hidden class="actual-expenses panel" aria-labelledby="actual-expenses-title">
           <div class="actual-expenses-heading"><div><p class="eyebrow" data-i18n="actualExpensesEyebrow">REAL-WORLD SPENDING</p><h3 id="actual-expenses-title" data-i18n="actualExpensesTitle">Track actual expenses</h3><p data-i18n="actualExpensesNote">Log what your group actually pays. These amounts are separate from itinerary estimates.</p></div></div>
           <form id="expense-form" class="expense-form">
             <label class="field expense-description-field"><span data-i18n="expenseDescription">What did you pay for?</span><input id="expense-description" maxlength="90" required placeholder="e.g. Airport taxi" data-i18n-placeholder="expenseDescriptionPlaceholder"></label>
@@ -164,7 +163,7 @@
           </div>
           <div id="actual-expense-list" class="actual-expense-list" aria-live="polite"><p class="empty-state" data-i18n="noExpenses">No expenses recorded yet.</p></div>
         </section>
-        <section class="helper-panel panel">
+        <section hidden class="helper-panel panel">
           <div class="helper-icon">✳</div><div><h3 data-i18n="needInspiration">Need a little inspiration?</h3><p data-i18n="inspirationNote">Try a slower day, add a local food stop, or leave space for an unexpected detour.</p><button id="suggest-button" class="text-button" type="button" data-i18n="suggestTweak">Suggest a tweak ↗</button></div>
         </section>
       </aside>
@@ -192,6 +191,5 @@
   <script src="planner-destinations.js" defer></script>
   <script src="planner.js?v=6" defer></script>
   <script src="nearby-escapes.js?v=2" defer></script>
-  <script src="features.js" defer></script>
 </body>
 </html>
