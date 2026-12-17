@@ -1328,3 +1328,54 @@
   .trip-form-actions{display:grid;grid-template-columns:1fr}
   .trip-form-actions .button{width:100%;min-width:0}
 }
+
+
+/* One combined travel-vibe choice keeps the preference panel simple. */
+.travel-vibe-single{display:block}
+.travel-vibe-single .field{max-width:100%}
+.travel-vibe-single .field select{max-width:100%}
+/* Arrival and return transfers stay compact; operational detail is optional. */
+.fixed-time-block.compact-transfer-card{
+  grid-template-columns:58px minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px 11px;
+  padding:9px 11px;
+  border-width:1px 1px 1px 4px;
+  border-style:solid;
+  border-color:#e2bd76;
+  border-left-color:#c47b16;
+  border-radius:9px;
+  background:#fff8e9;
+}
+.compact-transfer-card .activity-info strong{font-size:.74rem;white-space:normal;line-height:1.35}
+.compact-transfer-card .activity-info p{display:none}
+.compact-transfer-card .fixed-time-label{
+  display:inline-flex;
+  margin-top:3px;
+  padding:2px 6px;
+  border-radius:5px;
+  background:#f6e4c2;
+  color:#805016!important;
+  font-size:.55rem;
+  letter-spacing:.035em;
+}
+.compact-transfer-card .activity-time{font-size:.65rem;padding:5px 4px}
+.transfer-compact-meta{display:flex;align-items:center;justify-content:flex-end}
+.transfer-compact-meta .activity-duration{
+  display:inline-flex;
+  white-space:nowrap;
+  padding:4px 7px;
+  border-radius:6px;
+  background:#f5e8cf;
+  color:#79521d;
+  font-size:.65rem;
+  font-weight:800;
+}
+.transfer-details{margin-top:3px;font-size:.63rem;color:#765b35}
+.transfer-details summary{width:max-content;cursor:pointer;color:#76521f;font-weight:750}
+.transfer-details p{display:block!important;white-space:normal!important;overflow:visible!important;margin:4px 0 0!important;max-width:620px;font-size:.64rem!important;line-height:1.45;color:#765b35}
+@media(max-width:560px){
+  .fixed-time-block.compact-transfer-card{grid-template-columns:48px minmax(0,1fr) auto;padding:8px;gap:7px}
+  .compact-transfer-card .activity-info strong{font-size:.68rem}
+  .transfer-compact-meta .activity-duration{font-size:.6rem;padding:4px 5px}
+}
