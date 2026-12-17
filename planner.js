@@ -2333,10 +2333,16 @@
     const stops=activities.map((activity,index)=>({activity,index})).filter(({activity})=>
       Number.isFinite(Number(activity.lat))&&Number.isFinite(Number(activity.lon)));
     if(!stops.length)return [];
+    const source=String(state.trip.origin||"").trim().toLowerCase();
     const destination=String(state.trip.destination||"").trim().toLowerCase();
+    // Sponsored placements are scoped to an explicitly approved route pair.
+    // No wildcard or destination-only matching: unrelated route combinations
+    // must never inherit a sponsor listing.
     return sponsoredPartners.filter(partner=>{
-      if(partner.active===false||!partner.name||!Array.isArray(partner.destinations))return false;
-      if(!partner.destinations.some(item=>String(item).trim().toLowerCase()===destination))return false;
+      if(partner.active!==true||!partner.name)return false;
+      if(!String(partner.sponsorSource||"").trim()||!String(partner.sponsorDestination||"").trim())return false;
+      if(String(partner.sponsorSource).trim().toLowerCase()!==source)return false;
+      if(String(partner.sponsorDestination).trim().toLowerCase()!==destination)return false;
       if(!Number.isFinite(Number(partner.lat))||!Number.isFinite(Number(partner.lon)))return false;
       return true;
     }).map(partner=>{
