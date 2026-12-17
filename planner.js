@@ -2566,7 +2566,11 @@
     heading.textContent="Explore more places";
     const intro=document.createElement("p");intro.className="library-intro-note";
     intro.textContent="Choose any available place and add it to whichever day suits your plans. We’ll flag a potentially impractical route before adding it.";
-    host.append(heading,intro);
+    const sourceNote=document.createElement("p");sourceNote.className="library-intro-note";
+    sourceNote.append(document.createTextNode("Mapped place names and coordinates © "));
+    const sourceLink=document.createElement("a");sourceLink.href="https://www.openstreetmap.org/copyright";sourceLink.target="_blank";sourceLink.rel="noopener noreferrer";sourceLink.textContent="OpenStreetMap contributors";
+    sourceNote.append(sourceLink,document.createTextNode(". Confirm current opening hours, access and prices before visiting."));
+    host.append(heading,intro,sourceNote);
     candidates.forEach(({place,index})=>{
       const item=document.createElement("article");item.className="library-item";
       const info=document.createElement("div");info.className="library-item-info";
