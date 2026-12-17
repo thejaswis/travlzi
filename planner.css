@@ -1311,3 +1311,20 @@
   .fixed-time-block{grid-template-columns:56px minmax(0,1fr);padding:10px}
   .fixed-time-block .activity-meta{grid-column:2}
 }
+
+
+/* Shared-trip action sits below the trip fields and stays usable on mobile. */
+.trip-form-actions{
+  grid-column:1/-1;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:2px;
+}
+.trip-form-actions .generate-button{min-width:220px}
+@media(max-width:560px){
+  .trip-form-actions{display:grid;grid-template-columns:1fr}
+  .trip-form-actions .button{width:100%;min-width:0}
+}
