@@ -2945,14 +2945,15 @@
     state.trip.days[dayIndex].activities=replacement;replacement.forEach(activity=>activity.day=dayIndex);
     render();save(true);toast("Day "+(dayIndex+1)+" has been refreshed.");
   }
-  async function requestDeterministicBackendPlan(trip){
+  async function requestDeterministicBackendPlan(trip, placeLibrary){
     const healthResponse=await fetch(API_BASE+"/health",{cache:"no-store"});
     if(!healthResponse.ok)throw new Error("Planner health check unavailable");
     const health=await healthResponse.json();
     // Older deployments still point /api/itinerary at the Bedrock implementation.
     // Do not call that route until the deterministic backend advertises itself.
     if(health.plannerEngine!=="deterministic-v2")throw new Error("Deterministic backend deployment is pending");
-    const candidates=libraryPlaces().filter(place=>
+    const sourcePlaces=Array.isArray(placeLibrary)?placeLibrary:libraryPlaces();
+    const candidates=sourcePlaces.filter(place=>
       place[5]!==null&&place[5]!==undefined&&place[6]!==null&&place[6]!==undefined&&Number.isFinite(Number(place[5]))&&Number.isFinite(Number(place[6]))
     ).slice(0,100).map((place,index)=>({
       id:(String(place[0]).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48)||"place")+"-"+index,
@@ -3243,22 +3244,85 @@
 
   // Public bridge used by optional planner enhancements.
   window.TRAVLZI_PLANNER = {
-    addNearbyEscape(config) {
+    async addNearbyEscape(config) {
       const nearby = destinations[String(config?.destinationKey || "").toLowerCase()];
       if (!nearby || !Array.isArray(nearby.places) || !nearby.places.length) return false;
       const extraDays = Math.max(1, Math.min(3, Number(config.extraDays) || 1));
-      const firstNewDay = state.trip.days.length;
-      for (let offset = 0; offset < extraDays; offset++) {
-        const activities = [];
-        if (offset === 0 && Number(config.transportCostPerPerson) > 0) {
-          activities.push({id:uid(),name:"Intercity transfer: " + config.routeLabel,note:"Indicative per-person transport allowance. Check current route and fares before travel.",category:"Transport",time:"08:00",cost:Number(config.transportCostPerPerson),costKnown:true,lat:nearby.lat,lon:nearby.lon,durationMinutes:120,day:firstNewDay,escapeDestination:nearby.name});
-        }
-        nearby.places.slice(0,3).forEach((place,index) => activities.push({id:uid(),name:place[0],note:place[1],category:place[2],time:["10:30","13:00","15:30"][index],cost:Math.max(0,Number(place[4])||0),costKnown:place[7]!==false,lat:place[5],lon:place[6],durationMinutes:dayTools.defaultFor(place[2]),day:firstNewDay,escapeDestination:nearby.name}));
-        state.trip.days.push({date:addDays(state.trip.endDate,offset+1),activities,planningNote:"Nearby Escape · "+nearby.name+" · verify local opening hours and travel details."});
+      const previousDestination = String(state.trip.destination || "").trim();
+      const previousEndDate = state.trip.endDate;
+      const newEndDate = addDays(previousEndDate, extraDays);
+      const extensionTrip = {
+        ...state.trip,
+        origin: previousDestination,
+        destination: nearby.name,
+        startDate: previousEndDate,
+        endDate: newEndDate
+      };
+      let regenerated;
+      try {
+        // Generate the extension as a real destination itinerary. The first
+        // generated day is the transfer day; the remaining days become the
+        // new destination's sightseeing and final return days.
+        regenerated = await requestDeterministicBackendPlan(extensionTrip, nearby.places);
+      } catch (error) {
+        console.warn("Could not regenerate the " + nearby.name + " extension:", error);
+        toast("Travlzi couldn't regenerate the " + nearby.name + " extension. Your current itinerary has not been changed.");
+        return false;
       }
-      state.trip.endDate=addDays(state.trip.endDate,extraDays);
+      if (!Array.isArray(regenerated.days) || regenerated.days.length < extraDays + 1) {
+        toast("Travlzi couldn't create enough days for " + nearby.name + ". Your current itinerary has not been changed.");
+        return false;
+      }
+
+      const lastDelhiDayIndex = state.trip.days.length - 1;
+      const lastDelhiDay = state.trip.days[lastDelhiDayIndex];
+      if (!lastDelhiDay) return false;
+      // The original final-day return-home block is no longer valid: the trip
+      // now continues to another destination.
+      lastDelhiDay.activities = (lastDelhiDay.activities || []).filter(activity =>
+        !/pack, check out/i.test(String(activity.name || ""))
+      );
+      const transferMinutes = Math.max(60, Math.min(600, Number(config.transferMinutes) || 240));
+      lastDelhiDay.activities.push({
+        id:uid(),
+        name:"Intercity transfer: " + previousDestination + " → " + nearby.name,
+        note:"Leave after lunch for the onward journey to " + nearby.name + ". Allow approximately " + (transferMinutes / 60).toFixed(1) + " hours as a planning estimate; confirm the actual route, traffic and transport before travel.",
+        category:"Transport",
+        time:"14:00",
+        durationMinutes:transferMinutes,
+        cost:Math.max(0,Number(config.transportCostPerPerson)||0),
+        costKnown:Number(config.transportCostPerPerson)>0,
+        lat:nearby.lat,
+        lon:nearby.lon,
+        location:nearby.name,
+        day:lastDelhiDayIndex,
+        fixedBlock:true,
+        escapeDestination:nearby.name
+      });
+      lastDelhiDay.activities.sort((a,b)=>String(a.time||"").localeCompare(String(b.time||"")));
+      lastDelhiDay.planningNote="Day " + (lastDelhiDayIndex + 1) + " · " + previousDestination + " morning sightseeing, then onward transfer to " + nearby.name + " after lunch.";
+
+      const appendedDays = regenerated.days.slice(1).map((day,offset) => ({
+        ...day,
+        date:addDays(previousEndDate,offset+1),
+        activities:(day.activities||[]).map(activity => {
+          const copy={...activity,id:activity.id||uid(),day:lastDelhiDayIndex+1+offset};
+          if (/pack, check out & head back/i.test(String(copy.name||""))) {
+            copy.name="Pack, check out & return: " + nearby.name + " → " + (state.trip.origin || "your starting city");
+            copy.note="Keep the afternoon from 2 PM for packing, checkout and the return journey from " + nearby.name + " to " + (state.trip.origin || "your starting city") + ". Confirm the suitable return route and allow enough travel time.";
+          }
+          return copy;
+        }),
+        planningNote:offset===extraDays-1
+          ?"Final day in "+nearby.name+" · morning sightseeing, then pack, check out and begin the return journey after 2 PM."
+          :"Full sightseeing day in "+nearby.name+" · keep time for meals and a comfortable pace."
+      }));
+      state.trip.days.push(...appendedDays);
+      state.trip.endDate=newEndDate;
       state.trip.nearbyEscapes=Array.isArray(state.trip.nearbyEscapes)?state.trip.nearbyEscapes:[];
       state.trip.nearbyEscapes.push({destination:nearby.name,addedAt:new Date().toISOString(),extraDays,extraNights:Number(config.extraNights)||0});
+      state.trip.routeSegments=Array.isArray(state.trip.routeSegments)?state.trip.routeSegments:[];
+      state.trip.routeSegments.push({origin:previousDestination,destination:nearby.name,startDate:previousEndDate,endDate:newEndDate});
       const allowance=Number(config.additionalBudgetPerPerson)||0;
       state.trip.budget=(Number(state.trip.budget)||0)+allowance;
       state.trip.budgetMin=(Number(state.trip.budgetMin)||0)+allowance;
@@ -3267,7 +3331,7 @@
       renderTripCostEstimate();
       render();
       save(true);
-      toast(nearby.name+" added. Your original days have been kept and the new day appended.");
+      toast(nearby.name+" added. The itinerary has been regenerated: the old return block is now an intercity transfer, followed by "+nearby.name+" and the revised return day.");
       return true;
     }
   };
