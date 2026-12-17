@@ -1251,3 +1251,63 @@
 .fixed-time-block{background:#f1f7f5;border:1px dashed #a9c8bd;cursor:default}
 .fixed-time-block .fixed-time-label{font-size:.64rem;font-weight:700;color:#47796d;background:#e3f0eb;border-radius:999px;padding:4px 8px}
 .fixed-time-block[draggable="false"]{user-select:text}
+
+
+/* Planner simplification and clearer itinerary hierarchy. */
+[hidden]{display:none!important}
+.day-card{border-left:4px solid transparent}
+.day-tone-1{border-left-color:#16877f}
+.day-tone-2{border-left-color:#5277b8}
+.day-tone-3{border-left-color:#c28a35}
+.day-tone-4{border-left-color:#8665ad}
+.day-tone-5{border-left-color:#c66c58}
+.day-tone-1 .day-heading{background:#e8f6f2}
+.day-tone-2 .day-heading{background:#edf2fb}
+.day-tone-3 .day-heading{background:#fbf3e5}
+.day-tone-4 .day-heading{background:#f3eef9}
+.day-tone-5 .day-heading{background:#fbefeb}
+.day-tone-1 .day-heading strong{color:#11645d}
+.day-tone-2 .day-heading strong{color:#365b99}
+.day-tone-3 .day-heading strong{color:#8b5b17}
+.day-tone-4 .day-heading strong{color:#684a8d}
+.day-tone-5 .day-heading strong{color:#9c4e3c}
+.fixed-time-block{
+  grid-template-columns:64px minmax(0,1fr);
+  align-items:start;
+  background:#fff4dc;
+  border:2px solid #d79a32;
+  border-left:6px solid #c47b16;
+  cursor:default;
+  padding:13px;
+}
+.fixed-time-block .activity-info{grid-column:2}
+.fixed-time-block .activity-meta{grid-column:2;flex-wrap:wrap}
+.fixed-time-block .activity-time{
+  color:#75450c;
+  background:#f9dfad;
+  border:1px solid #e3b65f;
+}
+.fixed-time-block .activity-info strong{color:#70430d}
+.fixed-time-block .activity-info p{white-space:normal;color:#765b35}
+.fixed-time-block .fixed-time-label{
+  display:inline-flex;
+  align-items:center;
+  width:max-content;
+  max-width:100%;
+  margin-top:8px;
+  padding:6px 10px;
+  border-radius:7px;
+  background:#8a4b08;
+  color:#fff!important;
+  font-size:.68rem;
+  font-weight:850;
+  letter-spacing:.045em;
+  line-height:1.35;
+}
+.itinerary-trip-total{margin-top:22px}
+.itinerary-trip-grand-total{margin-top:12px}
+.itinerary-trip-grand-total>strong{font-size:1.8rem}
+@media(max-width:620px){
+  .fixed-time-block{grid-template-columns:56px minmax(0,1fr);padding:10px}
+  .fixed-time-block .activity-meta{grid-column:2}
+}
