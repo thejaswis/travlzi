@@ -80,7 +80,7 @@ function validRequest(input) {
   if (!Number.isInteger(input.travellers) || input.travellers < 1 || input.travellers > 999) return false;
   if (typeof input.style !== "string" || input.style.length > 40) return false;
   if (input.interests !== undefined && (typeof input.interests !== "string" || input.interests.length > 500)) return false;
-  if (input.candidatePlaces !== undefined && (!Array.isArray(input.candidatePlaces) || input.candidatePlaces.length > 40)) return false;
+  if (input.candidatePlaces !== undefined && (!Array.isArray(input.candidatePlaces) || input.candidatePlaces.length > 100)) return false;
   if (input.roomSharing !== undefined && (!Number.isInteger(input.roomSharing) || input.roomSharing < 1 || input.roomSharing > 4)) return false;
   if (input.budgetTier !== undefined && !["economy","premium","luxury"].includes(input.budgetTier)) return false;
   if (!Number.isFinite(input.budgetPerPerson) || input.budgetPerPerson < 0 || input.budgetPerPerson > 100000000) return false;
@@ -429,7 +429,7 @@ function sanitizeCandidatePlaces(raw) {
   if (!Array.isArray(raw)) return [];
   const seenIds = new Set();
   const seenNames = new Set();
-  return raw.slice(0, 40).map(item => {
+  return raw.slice(0, 100).map(item => {
     if (!item || typeof item !== "object" || Array.isArray(item)) return null;
     const id = boundedText(item.id, 64);
     const name = boundedText(item.name, 90);
@@ -448,7 +448,9 @@ function sanitizeCandidatePlaces(raw) {
       id, name, category, lat, lon,
       note: boundedText(item.note, 120, "Check current access and opening details before visiting."),
       cost: Number.isFinite(rawCost) ? Math.max(0, Math.min(100000, Math.round(rawCost))) : 0,
-      costKnown: item.costKnown === true
+      costKnown: item.costKnown === true,
+      durationMinutes: Number.isFinite(Number(item.durationMinutes)) && Number(item.durationMinutes) >= 15
+        ? Math.min(720, Math.round(Number(item.durationMinutes) / 15) * 15) : null
     };
   }).filter(Boolean);
 }
@@ -493,7 +495,7 @@ function generateItinerary(input) {
     if((party==="kids" || party==="parents" || party==="multigen") && /extreme|strenuous|technical climb|high-altitude/.test(t)) value-=10;
     return value;
   };
-  const duration = p => p.category==="Food" ? 60 : p.category==="Nature" ? 90 : p.category==="Culture" ? 90 : 75;
+  const duration = p => p.durationMinutes || (p.category==="Food" ? 60 : p.category==="Nature" ? 90 : p.category==="Culture" ? 90 : 75);
   const ranked = places.map(p=>({...p,_score:score(p),_duration:duration(p)}))
     .sort((a,b)=>b._score-a._score || Number(a.cost||0)-Number(b.cost||0) || a.name.localeCompare(b.name));
   const dayCapacity = i => dayCount===1 ? 0 : (i===0 || i===dayCount-1 ? 210 : pace.minutes);
@@ -708,7 +710,7 @@ exports.handler = async function handler(event) {
     }) });
   }
   if (route === "POST /api/itinerary") {
-    if ((event.body || "").length > 20000) return json(413, { error: "Request body is too large" });
+    if ((event.body || "").length > 40000) return json(413, { error: "Request body is too large" });
     let payload;
     try { payload = JSON.parse(event.body || ""); } catch { return json(400, { error: "Request body must be valid JSON" }); }
     if (!validRequest(payload)) return json(400, { error: "Invalid itinerary request" });

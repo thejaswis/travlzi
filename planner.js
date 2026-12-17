@@ -1944,7 +1944,9 @@
       :"Schedule recalculated after your changes · "+day.activities.length+" stops. Check current opening hours and real travel times.";
   }
   function makeActivity(place,dayIndex){
-    return {id:uid(),name:place[0],note:place[1],category:place[2],time:place[3],cost:place[4],costKnown:place[7]!==false,lat:place[5],lon:place[6],durationMinutes:dayTools.defaultFor(place[2]),day:dayIndex};
+    const suggestedDuration=Number(place[8]);
+    const durationMinutes=Number.isFinite(suggestedDuration)&&suggestedDuration>=15?Math.min(720,Math.round(suggestedDuration/15)*15):dayTools.defaultFor(place[2]);
+    return {id:uid(),name:place[0],note:place[1],category:place[2],time:place[3],cost:place[4],costKnown:place[7]!==false,lat:place[5],lon:place[6],durationMinutes,day:dayIndex};
   }
   function buildDays(trip,surprise=false){
     const count=Math.max(1,Math.min(14,Math.round((new Date(trip.endDate+"T12:00:00")-new Date(trip.startDate+"T12:00:00"))/86400000)+1));
@@ -1952,7 +1954,7 @@
     let discovered=discoveredDestinations[normalized];
     if(!discovered){
       try{
-        const cached=JSON.parse(localStorage.getItem("travlzi.osm.places.v1."+normalized)||"null");
+        const cached=JSON.parse(localStorage.getItem("travlzi.osm.places.v2."+normalized)||"null");
         if(cached&&Array.isArray(cached.places)&&cached.places.length){discovered=cached;discoveredDestinations[normalized]=cached;}
       }catch(error){}
     }
@@ -2509,7 +2511,7 @@
     let discovered=discoveredDestinations[normalized];
     if(!discovered){
       try{
-        const cached=JSON.parse(localStorage.getItem("travlzi.osm.places.v1."+normalized)||"null");
+        const cached=JSON.parse(localStorage.getItem("travlzi.osm.places.v2."+normalized)||"null");
         if(cached&&Array.isArray(cached.places)&&cached.places.length){discovered=cached;discoveredDestinations[normalized]=cached;}
       }catch(error){}
     }
@@ -2564,14 +2566,18 @@
     heading.textContent="Explore more places";
     const intro=document.createElement("p");intro.className="library-intro-note";
     intro.textContent="Choose any available place and add it to whichever day suits your plans. We’ll flag a potentially impractical route before adding it.";
-    host.append(heading,intro);
+    const sourceNote=document.createElement("p");sourceNote.className="library-intro-note";
+    sourceNote.append(document.createTextNode("Mapped place names and coordinates © "));
+    const sourceLink=document.createElement("a");sourceLink.href="https://www.openstreetmap.org/copyright";sourceLink.target="_blank";sourceLink.rel="noopener noreferrer";sourceLink.textContent="OpenStreetMap contributors";
+    sourceNote.append(sourceLink,document.createTextNode(". Confirm current opening hours, access and prices before visiting."));
+    host.append(heading,intro,sourceNote);
     candidates.forEach(({place,index})=>{
       const item=document.createElement("article");item.className="library-item";
       const info=document.createElement("div");info.className="library-item-info";
       const title=document.createElement("strong");title.textContent=place[0];
       const note=document.createElement("p");note.textContent=place[1]||"A place to consider for your trip.";
       const meta=document.createElement("span");meta.className="library-item-meta";
-      meta.textContent=(t(String(place[2]||"").toLowerCase())||place[2]||"Place")+" · "+(Number(place[4])>0?money(place[4]):"Free")+" · "+dayTools.format(dayTools.defaultFor(place[2]));
+      meta.textContent=(t(String(place[2]||"").toLowerCase())||place[2]||"Place")+" · "+(place[7]===false?"Check current price":(Number(place[4])>0?money(place[4]):"Free"))+" · "+dayTools.format(Number(place[8])||dayTools.defaultFor(place[2]));
       info.append(title,note,meta);
       const actions=document.createElement("div");actions.className="library-item-actions";
       const select=document.createElement("select");select.className="library-day-picker";select.setAttribute("aria-label","Choose a day for "+place[0]);
@@ -2879,7 +2885,17 @@
   async function discoverOpenStreetMapPlaces(destination){
     const clean=String(destination||"").trim().replace(/[^a-zA-Z0-9 -]/g,"").slice(0,80);
     if(!clean)return null;
-    const cacheKey="travlzi.osm.places.v1."+clean.toLowerCase();
+    const cacheKey="travlzi.osm.places.v2."+clean.toLowerCase();
+    try{
+      const cached=JSON.parse(localStorage.getItem(cacheKey)||"null");
+      if(cached&&cached.savedAt&&Date.now()-cached.savedAt<30*24*60*60*1000&&Array.isArray(cached.places)&&cached.places.length){
+        return {name:clean,lat:cached.lat,lon:cached.lon,places:cached.places};
+      }
+    }catch(error){}
+    const areaName=/^(puducherry|pondicherry)$/i.test(clean)?"Puducherry|Pondicherry":(/^new york city$/i.test(clean)?"New York":clean);
+    const clean=String(destination||"").trim().replace(/[^a-zA-Z0-9 -]/g,"").slice(0,80);
+    if(!clean)return null;
+    const cacheKey="travlzi.osm.places.v2."+clean.toLowerCase();
     try{
       const cached=JSON.parse(localStorage.getItem(cacheKey)||"null");
       if(cached&&cached.savedAt&&Date.now()-cached.savedAt<30*24*60*60*1000&&Array.isArray(cached.places)&&cached.places.length){
@@ -2908,6 +2924,42 @@
     const result={name:clean,lat:center.lat,lon:center.lon,places:places.slice(0,40)};
     try{localStorage.setItem(cacheKey,JSON.stringify({...result,savedAt:Date.now()}));}catch(error){}
     return result;
+  }");
+    const query='[out:json][timeout:35];area["name"~"^('+areaName+')$",i]["boundary"="administrative"]["admin_level"~"4|5|6|7|8|9|10"]->.city;(nwr(area.city)["tourism"~"attraction|museum|viewpoint|zoo|theme_park|gallery|aquarium|artwork"];nwr(area.city)["historic"];nwr(area.city)["leisure"~"park|garden|water_park|nature_reserve"];nwr(area.city)["amenity"~"place_of_worship|marketplace|restaurant|cafe|fast_food|food_court|arts_centre|theatre"];nwr(area.city)["shop"~"mall|department_store|craft"];nwr(area.city)["natural"~"beach|waterfall"];nwr(area.city)["waterway"="waterfall"];);out center tags 250;';
+    const endpoint=(window.TRAVLZI_CONFIG&&window.TRAVLZI_CONFIG.placesEndpoint)||"https://overpass.private.coffee/api/interpreter";
+    const response=await fetch(endpoint+"?data="+encodeURIComponent(query),{headers:{Accept:"application/json"}});
+    if(!response.ok)throw new Error("OpenStreetMap lookup returned "+response.status);
+    const payload=await response.json(),seen=new Set(),places=[];
+    const score=tags=>{
+      const tourism=tags.tourism||"",amenity=tags.amenity||"",leisure=tags.leisure||"",shop=tags.shop||"";
+      let value=0;
+      if(["attraction","museum","viewpoint","zoo","theme_park","gallery","aquarium"].includes(tourism))value+=10;
+      if(tags.historic)value+=9;
+      if(amenity==="place_of_worship"||amenity==="marketplace"||amenity==="arts_centre"||amenity==="theatre")value+=8;
+      if(leisure==="park"||leisure==="garden"||leisure==="nature_reserve"||leisure==="water_park")value+=7;
+      if(tags.natural==="beach"||tags.natural==="waterfall"||tags.waterway==="waterfall")value+=7;
+      if(shop==="craft"||shop==="mall"||shop==="department_store")value+=5;
+      if(["restaurant","cafe","fast_food","food_court"].includes(amenity))value+=2;
+      return value;
+    };
+    (payload.elements||[]).forEach(element=>{
+      const tags=element.tags||{},name=tags.name||tags["name:en"]||tags.official_name;
+      const lat=Number(element.lat??element.center?.lat),lon=Number(element.lon??element.center?.lon);
+      if(!name||!Number.isFinite(lat)||!Number.isFinite(lon)||seen.has(name.toLowerCase()))return;
+      const tourism=tags.tourism||"",amenity=tags.amenity||"",leisure=tags.leisure||"",shop=tags.shop||"";
+      const category=(["restaurant","cafe","fast_food","food_court"].includes(amenity))?"Food":(["park","garden","nature_reserve","water_park"].includes(leisure)||tags.natural==="beach"||tags.natural==="waterfall"||tags.waterway==="waterfall")?"Nature":(tourism==="museum"||tourism==="gallery"||tags.historic||amenity==="place_of_worship"||amenity==="marketplace"||amenity==="arts_centre"||amenity==="theatre"||shop==="craft"||shop==="mall"||shop==="department_store")?"Culture":"Attraction";
+      const note=category==="Food"?"OpenStreetMap-listed food place. Check current opening hours, menu, suitability and prices before visiting.":"OpenStreetMap-listed place. Confirm current opening hours, entry rules, accessibility and local conditions before visiting.";
+      const duration=category==="Food"?60:category==="Nature"?90:category==="Culture"?90:75;
+      places.push({name,note,category,time:["09:00","10:30","12:00","14:00","16:00","17:30"][places.length%6],lat,lon,duration,rank:score(tags)});
+      seen.add(name.toLowerCase());
+    });
+    places.sort((a,b)=>b.rank-a.rank||a.name.localeCompare(b.name));
+    if(!places.length)return null;
+    const mapped=places.slice(0,180).map(place=>[place.name,place.note,place.category,place.time,0,place.lat,place.lon,false,place.duration]);
+    const centre=mapped.slice(0,Math.min(60,mapped.length));
+    const result={name:clean,lat:centre.reduce((n,p)=>n+p[5],0)/centre.length,lon:centre.reduce((n,p)=>n+p[6],0)/centre.length,places:mapped,source:"OpenStreetMap"};
+    try{localStorage.setItem(cacheKey,JSON.stringify({...result,savedAt:Date.now()}));}catch(error){}
+    return result;
   }
   function refreshTrip(surprise=false){
     if(!updateTripFromForm())return;
@@ -2934,13 +2986,14 @@
     if(health.plannerEngine!=="deterministic-v2")throw new Error("Deterministic backend deployment is pending");
     const candidates=libraryPlaces().filter(place=>
       place[5]!==null&&place[5]!==undefined&&place[6]!==null&&place[6]!==undefined&&Number.isFinite(Number(place[5]))&&Number.isFinite(Number(place[6]))
-    ).slice(0,40).map((place,index)=>({
+    ).slice(0,100).map((place,index)=>({
       id:(String(place[0]).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48)||"place")+"-"+index,
       name:String(place[0]).slice(0,90),
       note:String(place[1]||"").slice(0,120),
       category:["Attraction","Food","Nature","Culture"].includes(place[2])?place[2]:"Attraction",
       lat:Number(place[5]),lon:Number(place[6]),
-      cost:Math.max(0,Number(place[4])||0),costKnown:place[7]!==false
+      cost:Math.max(0,Number(place[4])||0),costKnown:place[7]!==false,
+      durationMinutes:Number(place[8])||dayTools.defaultFor(place[2])
     }));
     if(!candidates.length)throw new Error("No mapped place catalogue is available");
     const payload={

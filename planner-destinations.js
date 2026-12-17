@@ -424,51 +424,26 @@ window.TRAVLZI_CURATED_DESTINATIONS = {
     "lat": 28.6139,
     "lon": 77.209,
     "places": [
-      [
-        "Humayun's Tomb",
-        "Explore the Mughal garden-tomb complex.",
-        "Culture",
-        "09:00",
-        40,
-        28.5933,
-        77.2507
-      ],
-      [
-        "India Gate",
-        "Walk the ceremonial avenue and public lawns.",
-        "Attraction",
-        "11:00",
-        0,
-        28.6129,
-        77.2295
-      ],
-      [
-        "National Museum",
-        "Discover collections spanning Indian art and history.",
-        "Culture",
-        "13:00",
-        20,
-        28.6118,
-        77.2195
-      ],
-      [
-        "Connaught Place food stop",
-        "Try a classic Delhi meal or café break.",
-        "Food",
-        "15:30",
-        350,
-        28.6315,
-        77.2167
-      ],
-      [
-        "Qutub Minar",
-        "Explore the historic minaret and monuments.",
-        "Culture",
-        "17:00",
-        40,
-        28.5245,
-        77.1855
-      ]
+      ["Red Fort", "Explore the Mughal-era fort complex and its museums; check ticketing and weekly closure before visiting.", "Culture", "09:00", 0, 28.6562, 77.2410, false, 120],
+      ["Jama Masjid", "Visit one of Old Delhi's landmark mosques; dress respectfully and follow visitor guidance.", "Culture", "10:30", 0, 28.6507, 77.2334, false, 60],
+      ["Chandni Chowk", "Explore the historic market lanes, traditional shops and food streets; expect busy pedestrian areas.", "Food", "12:00", 0, 28.6506, 77.2303, false, 90],
+      ["Gurudwara Sis Ganj Sahib", "Visit this historic Sikh gurdwara respectfully; cover your head and follow the community's visitor guidance.", "Culture", "14:00", 0, 28.6566, 77.2305, false, 45],
+      ["Humayun's Tomb", "Explore the UNESCO-listed Mughal garden-tomb complex and its landscaped grounds.", "Culture", "09:00", 0, 28.5933, 77.2507, false, 105],
+      ["India Gate", "Walk around the national war memorial and ceremonial avenue; allow time for traffic and security checks.", "Attraction", "11:00", 0, 28.6129, 77.2295, false, 45],
+      ["Rashtrapati Bhavan viewpoint", "Admire the presidential estate from permitted public viewing areas; access to the complex is restricted and may require advance booking.", "Culture", "12:00", 0, 28.6143, 77.1995, false, 45],
+      ["National Museum", "Explore collections covering Indian art, archaeology and cultural history; confirm current galleries and opening days.", "Culture", "13:30", 0, 28.6118, 77.2195, false, 120],
+      ["Qutub Minar", "Explore the UNESCO-listed Qutub complex, including its historic monuments and architectural details.", "Culture", "15:30", 0, 28.5245, 77.1855, false, 105],
+      ["Lotus Temple", "Visit the Baháʼí House of Worship and its gardens; observe quiet visitor conduct and check weekly closure.", "Culture", "10:00", 0, 28.5535, 77.2588, false, 60],
+      ["Swaminarayan Akshardham", "Explore the temple complex and exhibitions; check entry rules, security restrictions and weekly closure before travelling.", "Culture", "09:00", 0, 28.6127, 77.2773, false, 150],
+      ["Lodhi Garden", "Enjoy landscaped paths, historic tombs and a relaxed green space in central Delhi.", "Nature", "14:30", 0, 28.5931, 77.2197, false, 75],
+      ["Dilli Haat INA", "Browse state craft stalls, regional handicrafts and food counters; stall availability and entry rules can vary.", "Food", "16:00", 0, 28.5744, 77.2078, false, 90],
+      ["Connaught Place", "Explore the circular colonial-era commercial district, cafés, shops and central plaza.", "Food", "18:00", 0, 28.6315, 77.2167, false, 90],
+      ["Purana Qila", "Discover the historic fort complex and archaeological setting; confirm current access and museum availability.", "Culture", "10:00", 0, 28.6094, 77.2436, false, 90],
+      ["Agrasen ki Baoli", "See the historic stepwell tucked among central Delhi's streets; follow current entry and conservation rules.", "Culture", "12:00", 0, 28.6263, 77.2250, false, 45],
+      ["Jantar Mantar", "Explore the historic astronomical instruments and learn about India's scientific heritage.", "Culture", "14:00", 0, 28.6271, 77.2166, false, 75],
+      ["Safdarjung Tomb", "Visit the late Mughal-era garden tomb and its formal landscaped setting.", "Culture", "16:00", 0, 28.5893, 77.2110, false, 75],
+      ["National Rail Museum", "Explore India's railway heritage through historic locomotives and exhibits; confirm operating days and attraction availability.", "Attraction", "11:00", 0, 28.5853, 77.1800, false, 105],
+      ["Garden of Five Senses", "Enjoy themed gardens, art installations and landscaped outdoor spaces in South Delhi.", "Nature", "16:00", 0, 28.5133, 77.1973, false, 90]
     ]
   },
   "agra": {
