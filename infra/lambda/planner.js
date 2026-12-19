@@ -782,6 +782,18 @@ exports.handler = async function handler(event) {
   const user = userClaims(event);
   if (!user) return json(401, { error: "Authentication required" });
 
+  if (route === "GET /api/admin/published-trips/{slug}") {
+    if (!user.isAdmin) return json(403, { error: "Admin access required" });
+    const slug = String(event.pathParameters?.slug || "");
+    if (!/^[a-z0-9-]{3,100}$/.test(slug)) return json(400, { error: "Invalid trip link." });
+    const result = await ddb.send(new GetItemCommand({
+      TableName: tableName,
+      Key: marshall({ userId: "SYSTEM#PUBLISHED_TRIPS", recordKey: "PUBLISHED#" + slug }),
+    }));
+    if (!result.Item) return json(404, { error: "No saved admin version yet." });
+    return json(200, { trip: unmarshall(result.Item).data });
+  }
+
   if (route === "PUT /api/admin/published-trips/{slug}") {
     if (!user.isAdmin) return json(403, { error: "Admin access required" });
     if ((event.body || "").length > 45000) return json(413, { error: "Published trip is too large." });
