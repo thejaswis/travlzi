@@ -1,4 +1,4 @@
-/* Curated starter itineraries for the 42 additional Travlzi catalogue destinations.
+/* Curated starter itineraries for the expanded Travlzi destination catalogue (43+ guides).
  * Map pins are approximate and activity costs are indicative INR planning allowances,
  * not live admission prices. Check hours, access, conditions and fees before travel.
  */
