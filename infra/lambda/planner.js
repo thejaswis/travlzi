@@ -508,6 +508,8 @@ function generateItinerary(input) {
     .sort((a,b)=>b._score-a._score || Number(a.cost||0)-Number(b.cost||0) || a.name.localeCompare(b.name));
   const dayCapacity = i => dayCount===1 ? 0 : (i===0 || i===dayCount-1 ? 210 : pace.minutes);
   const assigned = new Set();
+  let familyTempleCount = 0;
+  const canSelectFamilyPlace = p => !familyFocused || !isTempleOrShrine(p) || familyTempleCount < 1;
   const dayWork = Array(dayCount).fill(0);
   const daySpend = Array(dayCount).fill(0);
   const totalBudget = Math.max(0,Number(input.budgetPerPerson)||0)*0.4;
@@ -529,8 +531,9 @@ function generateItinerary(input) {
   centres.forEach((place,index)=>{
     if(index>=dayCount)return;
     const cost=place.costKnown?place.cost:0;
-    if(place._duration<=dayCapacity(index) && cost<=totalBudget) {
+    if(canSelectFamilyPlace(place) && place._duration<=dayCapacity(index) && cost<=totalBudget) {
       days[index].activities.push(place);assigned.add(place.id);
+      if(isTempleOrShrine(place)) familyTempleCount++;
       dayWork[index]+=place._duration;daySpend[index]+=cost;
     }
   });
@@ -541,7 +544,7 @@ function generateItinerary(input) {
     progress=false;
     for(let i=0;i<dayCount;i++) {
       if(days[i].activities.length>=pace.maxStops)continue;
-      const options=ranked.filter(p=>!assigned.has(p.id)).map(p=>{
+      const options=ranked.filter(p=>!assigned.has(p.id) && canSelectFamilyPlace(p)).map(p=>{
         const anchor=days[i].activities[0] || centres[i];
         return {p, distance:anchor?km(p,anchor):0};
       }).sort((a,b)=>{
@@ -556,6 +559,7 @@ function generateItinerary(input) {
       });
       if(!pick)continue;
       days[i].activities.push(pick.p);assigned.add(pick.p.id);
+      if(isTempleOrShrine(pick.p)) familyTempleCount++;
       dayWork[i]+=pick.p._duration+(days[i].activities.length>1?30:0);
       daySpend[i]+=pick.p.costKnown?pick.p.cost:0;progress=true;
     }
