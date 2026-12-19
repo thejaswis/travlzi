@@ -256,21 +256,6 @@ export class TravlziStack extends cdk.Stack {
       authorizer: jwtAuthorizer,
     });
 
-    // Public readers can fetch only published, frozen itinerary snapshots.
-    api.addRoutes({
-      path: '/api/published-trips/{slug}',
-      methods: [apigwv2.HttpMethod.GET],
-      integration,
-    });
-
-    // Only members of the Travlzies Admin Cognito group can freeze and publish trip snapshots.
-    api.addRoutes({
-      path: '/api/admin/published-trips/{slug}',
-      methods: [apigwv2.HttpMethod.GET, apigwv2.HttpMethod.PUT],
-      integration,
-      authorizer: jwtAuthorizer,
-    });
-
     // Booking requests are tied to the signed-in Cognito user and stored in the existing table.
     api.addRoutes({
       path: '/api/bookings',
