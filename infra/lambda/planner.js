@@ -508,7 +508,10 @@ function generateItinerary(input) {
     return value;
   };
   const duration = p => p.durationMinutes || (p.category==="Food" ? 60 : p.category==="Nature" ? 90 : p.category==="Culture" ? 90 : 75);
-  const eligiblePlaces = familyFocused && isChikkamagaluru ? places.filter(p=>!isLongRegionalExcursion(p)) : places;
+  // Chikkamagaluru family plans keep temples, heritage and regional excursions out of the scheduled itinerary. They remain available in recommendations below.
+  const eligiblePlaces = familyFocused && isChikkamagaluru
+    ? places.filter(p=>!isLongRegionalExcursion(p) && !isHeritageStop(p))
+    : places;
   const ranked = eligiblePlaces.map(p=>({...p,_score:score(p),_duration:duration(p)}))
     .sort((a,b)=>b._score-a._score || Number(a.cost||0)-Number(b.cost||0) || a.name.localeCompare(b.name));
   const dayCapacity = i => dayCount===1 ? 0 : (i===0 || i===dayCount-1 ? 210 : pace.minutes);
@@ -648,7 +651,16 @@ function generateItinerary(input) {
   const routeNotes=[];
   if(travelDay && access) routeNotes.push("Airport/gateway transfers are planning allowances, not live traffic or flight-arrival estimates. Confirm your airport, terminal, route and transport before travel.");
   if(travelDay && !access) routeNotes.push("No verified airport gateway is configured for this destination. Travlzi has not invented an airport transfer; confirm the best arrival route.");
-  const unused=ranked.filter(p=>!assigned.has(p.id)).slice(0,12).map(p=>({id:p.id,name:p.name,category:p.category,note:p.note,lat:p.lat,lon:p.lon,cost:p.cost,costKnown:p.costKnown,familyFit:p.familyFit}));
+  const suggestionPool=(familyFocused && isChikkamagaluru ? places : ranked).map(p=>({...p,_score:score(p)}))
+    .filter(p=>!assigned.has(p.id))
+    .sort((a,b)=>b._score-a._score || a.name.localeCompare(b.name));
+  const suggestedPlaces=suggestionPool.slice(0,12);
+  if(familyFocused && isChikkamagaluru){
+    const optionalOnly=places.filter(p=>(isHeritageStop(p)||isLongRegionalExcursion(p))&&!assigned.has(p.id));
+    const included=new Set(suggestedPlaces.map(p=>p.id));
+    optionalOnly.forEach(p=>{if(!included.has(p.id)){suggestedPlaces.push({...p,_score:score(p)});included.add(p.id);}});
+  }
+  const unused=suggestedPlaces.map(p=>({id:p.id,name:p.name,category:p.category,note:p.note,lat:p.lat,lon:p.lon,cost:p.cost,costKnown:p.costKnown,familyFit:p.familyFit}));
   return {
     summary:"A date-aware plan for "+input.destination+" with travel time, meal breaks and nearby places considered.",
     days,
