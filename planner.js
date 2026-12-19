@@ -1632,10 +1632,10 @@
       const h=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;
       return earth*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));
     };
-    let km=0,previous=origin||coords[0];
-    if(origin)km+=distance(origin,coords[0]);
+    // This card reports the local sightseeing route only. Do not add a
+    // destination-centre round trip: it is not a real stop and inflates each day.
+    let km=0,previous=coords[0];
     for(let i=1;i<coords.length;i++){km+=distance(previous,coords[i]);previous=coords[i];}
-    if(origin)km+=distance(previous,origin);
     return Math.max(4,km*1.28);
   }
   function buildBenchmarkEstimate(trip){
