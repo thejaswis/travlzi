@@ -266,7 +266,7 @@ export class TravlziStack extends cdk.Stack {
     // Only members of the Travlzies Admin Cognito group can freeze and publish trip snapshots.
     api.addRoutes({
       path: '/api/admin/published-trips/{slug}',
-      methods: [apigwv2.HttpMethod.PUT],
+      methods: [apigwv2.HttpMethod.GET, apigwv2.HttpMethod.PUT],
       integration,
       authorizer: jwtAuthorizer,
     });
