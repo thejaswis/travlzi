@@ -1,0 +1,116 @@
+{
+  "slug": "pondicherry-womens-jan-2027",
+  "title": "Pondicherry Women’s Group Getaway",
+  "destination": "Puducherry",
+  "origin": "Bengaluru",
+  "startDate": "2027-01-22",
+  "endDate": "2027-01-25",
+  "adults": 1,
+  "children": 0,
+  "priceVisible": true,
+  "priceAmount": 22000,
+  "priceLabel": "₹22,000 per person",
+  "status": "published",
+  "frozen": true,
+  "summary": "Four days of White Town, seaside time, cafés, Auroville and relaxed coastal discoveries.",
+  "days": [
+    {
+      "date": "2027-01-22",
+      "label": "Friday",
+      "title": "Arrive & settle into Pondicherry",
+      "items": [
+        {
+          "time": "Morning",
+          "name": "Travel from Bengaluru",
+          "detail": "Depart Bengaluru using the confirmed group transport arrangement."
+        },
+        {
+          "time": "Afternoon",
+          "name": "Hotel check-in & lunch",
+          "detail": "Settle in and take a relaxed break."
+        },
+        {
+          "time": "Late afternoon",
+          "name": "White Town stroll",
+          "detail": "Explore the colourful streets and French-inspired architecture at an easy pace."
+        },
+        {
+          "time": "Evening",
+          "name": "Promenade & seaside time",
+          "detail": "Enjoy the waterfront and dinner at a local café."
+        }
+      ]
+    },
+    {
+      "date": "2027-01-23",
+      "label": "Saturday",
+      "title": "Heritage streets & local flavours",
+      "items": [
+        {
+          "time": "Morning",
+          "name": "White Town heritage walk",
+          "detail": "Discover the neighbourhood’s architecture, boutiques and quiet lanes."
+        },
+        {
+          "time": "Late morning",
+          "name": "Café stop",
+          "detail": "Enjoy a relaxed café visit."
+        },
+        {
+          "time": "Afternoon",
+          "name": "Local lunch & leisure",
+          "detail": "Keep time for shopping, rest and independent exploring."
+        },
+        {
+          "time": "Evening",
+          "name": "Rock Beach / Promenade",
+          "detail": "Enjoy the coast in the cooler hours."
+        }
+      ]
+    },
+    {
+      "date": "2027-01-24",
+      "label": "Sunday",
+      "title": "Auroville & coastal discoveries",
+      "items": [
+        {
+          "time": "Morning",
+          "name": "Auroville visit",
+          "detail": "Explore visitor areas and exhibitions open to the public. Matrimandir viewing requires following the official visitor process."
+        },
+        {
+          "time": "Afternoon",
+          "name": "Lunch & beach time",
+          "detail": "Enjoy a relaxed coastal afternoon, subject to sea and weather conditions."
+        },
+        {
+          "time": "Evening",
+          "name": "Group dinner",
+          "detail": "A final evening together in Pondicherry."
+        }
+      ]
+    },
+    {
+      "date": "2027-01-25",
+      "label": "Monday",
+      "title": "Breakfast & return",
+      "items": [
+        {
+          "time": "Morning",
+          "name": "Breakfast and check-out",
+          "detail": "Enjoy breakfast, pack and check out."
+        },
+        {
+          "time": "After check-out",
+          "name": "Return journey",
+          "detail": "Depart for the return journey."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "One adult is selected by default for the solo itinerary. Travellers can enquire about other occupancy options.",
+    "₹22,000 is the displayed package price per person; confirm inclusions, taxes and availability with Travlzi before payment.",
+    "This is a published itinerary and package reference, not a live booking or seat confirmation."
+  ]
+}
