@@ -25,32 +25,32 @@
           "detail": "Start early in the 32-seater group bus. Keep water and a light snack handy."
         },
         {
-          "time": "Morning",
+          "time": "8:00 AM",
           "name": "Breakfast stop en route",
           "detail": "Comfortable breakfast break on the Bengaluru–Chikkamagaluru route."
         },
         {
-          "time": "Late morning",
+          "time": "10:30 AM",
           "name": "Majarabad Fort",
           "detail": "A short heritage stop near Sakleshpur. Visit subject to road timing, weather and access; allow time for the onward drive."
         },
         {
-          "time": "Afternoon",
+          "time": "2:30 PM",
           "name": "Arrive at the resort",
           "detail": "Check in, have lunch and settle into your family room. Keep the afternoon relaxed."
         },
         {
-          "time": "Late afternoon",
+          "time": "4:30 PM",
           "name": "Nature walk",
           "detail": "Easy guided or self-guided walk around the resort grounds, depending on property conditions."
         },
         {
-          "time": "Evening",
+          "time": "6:00 PM",
           "name": "Mahatma Gandhi Park",
           "detail": "A relaxed visit if arrival timing and park hours permit."
         },
         {
-          "time": "Night",
+          "time": "8:00 PM",
           "name": "Bonfire & family dance evening",
           "detail": "Return to the resort for a hosted bonfire and music/dance time, subject to resort permission and weather."
         }
@@ -62,32 +62,32 @@
       "title": "Mountain air, waterfalls & coffee",
       "items": [
         {
-          "time": "Early morning",
+          "time": "6:30 AM",
           "name": "Mullayanagiri Peak",
           "detail": "Leave early for the viewpoint. Access depends on weather, local traffic controls and vehicle restrictions; the 32-seater may need to stop at an approved parking/transfer point."
         },
         {
-          "time": "Morning",
+          "time": "8:30 AM",
           "name": "Picnic-style breakfast",
           "detail": "Enjoy a packed breakfast at a permitted scenic spot. Keep the area clean and follow local instructions."
         },
         {
-          "time": "Late morning",
+          "time": "10:30 AM",
           "name": "Jhari Falls",
           "detail": "Visit the falls using locally permitted transport and access arrangements. Conditions and access may change with weather."
         },
         {
-          "time": "Afternoon",
+          "time": "1:30 PM",
           "name": "Return to the resort & relax",
           "detail": "Lunch, downtime and a comfortable break after the morning outing."
         },
         {
-          "time": "Late afternoon",
+          "time": "4:00 PM",
           "name": "Pool time",
           "detail": "Enjoy the resort pool during its operating hours, with children supervised by their accompanying adults."
         },
         {
-          "time": "Evening",
+          "time": "5:30 PM",
           "name": "Coffee estate & coffee-making experience",
           "detail": "Visit a nearby coffee estate and, where available, a coffee processing unit. Confirm operating hours and group access in advance."
         }
@@ -99,12 +99,12 @@
       "title": "A relaxed return",
       "items": [
         {
-          "time": "Morning",
+          "time": "8:00 AM",
           "name": "Breakfast at the resort",
           "detail": "Enjoy breakfast, pack and check out."
         },
         {
-          "time": "After breakfast",
+          "time": "10:00 AM",
           "name": "Depart for Bengaluru",
           "detail": "Board the group bus for the return journey, with suitable comfort and meal stops en route."
         }
