@@ -1,116 +1,103 @@
 {
   "slug": "pondicherry-womens-jan-2027",
-  "title": "Pondicherry Women’s Group Getaway",
+  "title": "Puducherry Women’s Group Getaway — ₹22,000 per person + taxes",
   "destination": "Puducherry",
   "origin": "Bengaluru",
   "startDate": "2027-01-22",
-  "endDate": "2027-01-25",
+  "endDate": "2027-01-24",
   "adults": 1,
   "children": 0,
   "priceVisible": true,
   "priceAmount": 22000,
-  "priceLabel": "₹22,000 per person",
+  "priceLabel": "₹22,000 per person + taxes",
   "status": "published",
   "frozen": true,
-  "summary": "Four days of White Town, seaside time, cafés, Auroville and relaxed coastal discoveries.",
+  "summary": "A relaxed 3-day Puducherry getaway with Auroville, coastal experiences, heritage walks, meal breaks and return travel planned around the day.",
   "days": [
     {
       "date": "2027-01-22",
       "label": "Friday",
-      "title": "Arrive & settle into Pondicherry",
+      "title": "Arrival, check-in & afternoon sightseeing",
       "items": [
         {
-          "time": "Morning",
-          "name": "Travel from Bengaluru",
-          "detail": "Depart Bengaluru using the confirmed group transport arrangement."
+          "time": "09:00",
+          "name": "Arrival & airport transfer buffer",
+          "detail": "Protected time for arrival and onward airport/gateway transfer. Actual arrival and transfer timing must be confirmed."
         },
         {
-          "time": "Afternoon",
-          "name": "Hotel check-in & lunch",
-          "detail": "Settle in and take a relaxed break."
+          "time": "12:00",
+          "name": "Hotel check-in & rest",
+          "detail": "Settle in, have lunch and relax. Sightseeing begins only in the afternoon."
         },
         {
-          "time": "Late afternoon",
-          "name": "White Town stroll",
-          "detail": "Explore the colourful streets and French-inspired architecture at an easy pace."
+          "time": "14:00",
+          "name": "Auroville Visitor Centre",
+          "detail": "Explore the visitor centre and learn about the Auroville community."
         },
         {
-          "time": "Evening",
-          "name": "Promenade & seaside time",
-          "detail": "Enjoy the waterfront and dinner at a local café."
+          "time": "15:55",
+          "name": "Matrimandir viewing area",
+          "detail": "Visit the designated viewing area; check current access and booking requirements in advance."
         }
       ]
     },
     {
       "date": "2027-01-23",
       "label": "Saturday",
-      "title": "Heritage streets & local flavours",
+      "title": "Beaches, gardens & the heritage quarter",
       "items": [
         {
-          "time": "Morning",
-          "name": "White Town heritage walk",
-          "detail": "Discover the neighbourhood’s architecture, boutiques and quiet lanes."
+          "time": "09:00",
+          "name": "Chunnambar Boat House",
+          "detail": "Check local boat availability and conditions for a trip towards Paradise Beach."
         },
         {
-          "time": "Late morning",
-          "name": "Café stop",
-          "detail": "Enjoy a relaxed café visit."
+          "time": "10:40",
+          "name": "Paradise Beach",
+          "detail": "Enjoy the beach if boat services and weather conditions permit. Check local access and safety guidance."
         },
         {
-          "time": "Afternoon",
-          "name": "Local lunch & leisure",
-          "detail": "Keep time for shopping, rest and independent exploring."
+          "time": "13:30",
+          "name": "Botanical Garden",
+          "detail": "Take a slower walk among the garden paths and greenery. Check current opening hours."
         },
         {
-          "time": "Evening",
-          "name": "Rock Beach / Promenade",
-          "detail": "Enjoy the coast in the cooler hours."
+          "time": "15:25",
+          "name": "Bharathi Park & French War Memorial",
+          "detail": "Take a relaxed walk through the green heart of the heritage quarter."
         }
       ]
     },
     {
       "date": "2027-01-24",
       "label": "Sunday",
-      "title": "Auroville & coastal discoveries",
+      "title": "Seafront morning & return journey",
       "items": [
         {
-          "time": "Morning",
-          "name": "Auroville visit",
-          "detail": "Explore visitor areas and exhibitions open to the public. Matrimandir viewing requires following the official visitor process."
+          "time": "09:00",
+          "name": "Promenade Beach sunrise",
+          "detail": "Enjoy an early walk along the seafront promenade. Check current local access conditions."
         },
         {
-          "time": "Afternoon",
-          "name": "Lunch & beach time",
-          "detail": "Enjoy a relaxed coastal afternoon, subject to sea and weather conditions."
+          "time": "10:55",
+          "name": "White Town / French Quarter",
+          "detail": "Explore the heritage streets and colourful colonial-era facades on foot."
         },
         {
-          "time": "Evening",
-          "name": "Group dinner",
-          "detail": "A final evening together in Pondicherry."
-        }
-      ]
-    },
-    {
-      "date": "2027-01-25",
-      "label": "Monday",
-      "title": "Breakfast & return",
-      "items": [
-        {
-          "time": "Morning",
-          "name": "Breakfast and check-out",
-          "detail": "Enjoy breakfast, pack and check out."
-        },
-        {
-          "time": "After check-out",
-          "name": "Return journey",
-          "detail": "Depart for the return journey."
+          "time": "14:00",
+          "name": "Lunch, checkout & return journey",
+          "detail": "Protected time for lunch, packing, checkout and departure for the return journey from 2 PM."
         }
       ]
     }
   ],
   "notes": [
-    "One adult is selected by default for the solo itinerary. Travellers can enquire about other occupancy options.",
-    "₹22,000 is the displayed package price per person; confirm inclusions, taxes and availability with Travlzi before payment.",
-    "This is a published itinerary and package reference, not a live booking or seat confirmation."
+    "This is a 3-day itinerary: Friday 22 January to Sunday 24 January 2027. There is no 25 January itinerary day.",
+    "Day 1 is reserved for arrival, hotel check-in and relaxation until 2 PM; sightseeing is planned only in the afternoon.",
+    "Day 3 has morning activities only, with lunch, packing, checkout and return journey from 2 PM.",
+    "₹22,000 per person + applicable taxes. Confirm inclusions, final tax amount and availability with Travlzi before payment.",
+    "Airport/gateway transfers are planning allowances, not live traffic or flight-arrival estimates. Confirm airport, terminal, route and transport before travel.",
+    "Boat services, beach access, weather, Auroville visitor access and Matrimandir viewing requirements must be reconfirmed before travel.",
+    "The itinerary and price are a package reference, not a live booking or seat confirmation."
   ]
 }
