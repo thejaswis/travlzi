@@ -946,7 +946,7 @@ exports.handler = async function handler(event) {
       bookingId,
       tripCode: body.tripCode,
       tripTitle: "Pondicherry Women's Group Trip",
-      departureLabel: "22–24 January",
+      departureLabel: "22–25 January 2027",
       fullName,
       email,
       phone,

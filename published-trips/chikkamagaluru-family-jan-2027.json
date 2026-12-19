@@ -1,0 +1,120 @@
+{
+  "slug": "chikkamagaluru-family-jan-2027",
+  "title": "Chikkamagaluru Family Adventure Getaway",
+  "destination": "Chikkamagaluru",
+  "origin": "Bengaluru",
+  "startDate": "2027-01-01",
+  "endDate": "2027-01-03",
+  "adults": 1,
+  "children": 0,
+  "priceVisible": false,
+  "priceAmount": null,
+  "priceLabel": "",
+  "status": "published",
+  "frozen": true,
+  "summary": "Three days of coffee estates, mountain views, waterfalls, family time and a New Year bonfire.",
+  "days": [
+    {
+      "date": "2027-01-01",
+      "label": "Friday · New Year’s Day",
+      "title": "The journey begins",
+      "items": [
+        {
+          "time": "5:00 AM",
+          "name": "Depart Bengaluru",
+          "detail": "Start early in the 32-seater group bus. Keep water and a light snack handy."
+        },
+        {
+          "time": "Morning",
+          "name": "Breakfast stop en route",
+          "detail": "Comfortable breakfast break on the Bengaluru–Chikkamagaluru route."
+        },
+        {
+          "time": "Late morning",
+          "name": "Majarabad Fort",
+          "detail": "A short heritage stop near Sakleshpur. Visit subject to road timing, weather and access; allow time for the onward drive."
+        },
+        {
+          "time": "Afternoon",
+          "name": "Arrive at the resort",
+          "detail": "Check in, have lunch and settle into your family room. Keep the afternoon relaxed."
+        },
+        {
+          "time": "Late afternoon",
+          "name": "Nature walk",
+          "detail": "Easy guided or self-guided walk around the resort grounds, depending on property conditions."
+        },
+        {
+          "time": "Evening",
+          "name": "Mahatma Gandhi Park",
+          "detail": "A relaxed visit if arrival timing and park hours permit."
+        },
+        {
+          "time": "Night",
+          "name": "Bonfire & family dance evening",
+          "detail": "Return to the resort for a hosted bonfire and music/dance time, subject to resort permission and weather."
+        }
+      ]
+    },
+    {
+      "date": "2027-01-02",
+      "label": "Saturday",
+      "title": "Mountain air, waterfalls & coffee",
+      "items": [
+        {
+          "time": "Early morning",
+          "name": "Mullayanagiri Peak",
+          "detail": "Leave early for the viewpoint. Access depends on weather, local traffic controls and vehicle restrictions; the 32-seater may need to stop at an approved parking/transfer point."
+        },
+        {
+          "time": "Morning",
+          "name": "Picnic-style breakfast",
+          "detail": "Enjoy a packed breakfast at a permitted scenic spot. Keep the area clean and follow local instructions."
+        },
+        {
+          "time": "Late morning",
+          "name": "Jhari Falls",
+          "detail": "Visit the falls using locally permitted transport and access arrangements. Conditions and access may change with weather."
+        },
+        {
+          "time": "Afternoon",
+          "name": "Return to the resort & relax",
+          "detail": "Lunch, downtime and a comfortable break after the morning outing."
+        },
+        {
+          "time": "Late afternoon",
+          "name": "Pool time",
+          "detail": "Enjoy the resort pool during its operating hours, with children supervised by their accompanying adults."
+        },
+        {
+          "time": "Evening",
+          "name": "Coffee estate & coffee-making experience",
+          "detail": "Visit a nearby coffee estate and, where available, a coffee processing unit. Confirm operating hours and group access in advance."
+        }
+      ]
+    },
+    {
+      "date": "2027-01-03",
+      "label": "Sunday",
+      "title": "A relaxed return",
+      "items": [
+        {
+          "time": "Morning",
+          "name": "Breakfast at the resort",
+          "detail": "Enjoy breakfast, pack and check out."
+        },
+        {
+          "time": "After breakfast",
+          "name": "Depart for Bengaluru",
+          "detail": "Board the group bus for the return journey, with suitable comfort and meal stops en route."
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "The itinerary is frozen as a planned programme, but outdoor activities may be adjusted for weather, safety, access restrictions or operational conditions.",
+    "Majarabad Fort is a detour near Sakleshpur and should be confirmed against the final route and timing.",
+    "A full-size 32-seater may not be permitted on narrow hill roads; arrange local transfer vehicles if required.",
+    "This is a family trip. Children must be accompanied and supervised by a parent or legal guardian."
+  ]
+}
