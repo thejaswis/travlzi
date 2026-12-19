@@ -20,22 +20,22 @@
       "title": "Arrival, check-in & afternoon sightseeing",
       "items": [
         {
-          "time": "09:00",
+          "time": "9:00 AM",
           "name": "Arrival & airport transfer buffer",
           "detail": "Protected time for arrival and onward airport/gateway transfer. Actual arrival and transfer timing must be confirmed."
         },
         {
-          "time": "12:00",
+          "time": "12:00 PM",
           "name": "Hotel check-in & rest",
           "detail": "Settle in, have lunch and relax. Sightseeing begins only in the afternoon."
         },
         {
-          "time": "14:00",
+          "time": "2:00 PM",
           "name": "Auroville Visitor Centre",
           "detail": "Explore the visitor centre and learn about the Auroville community."
         },
         {
-          "time": "15:55",
+          "time": "3:55 PM",
           "name": "Matrimandir viewing area",
           "detail": "Visit the designated viewing area; check current access and booking requirements in advance."
         }
@@ -47,22 +47,22 @@
       "title": "Beaches, gardens & the heritage quarter",
       "items": [
         {
-          "time": "09:00",
+          "time": "9:00 AM",
           "name": "Chunnambar Boat House",
           "detail": "Check local boat availability and conditions for a trip towards Paradise Beach."
         },
         {
-          "time": "10:40",
+          "time": "10:40 AM",
           "name": "Paradise Beach",
           "detail": "Enjoy the beach if boat services and weather conditions permit. Check local access and safety guidance."
         },
         {
-          "time": "13:30",
+          "time": "1:30 PM",
           "name": "Botanical Garden",
           "detail": "Take a slower walk among the garden paths and greenery. Check current opening hours."
         },
         {
-          "time": "15:25",
+          "time": "3:25 PM",
           "name": "Bharathi Park & French War Memorial",
           "detail": "Take a relaxed walk through the green heart of the heritage quarter."
         }
@@ -74,17 +74,17 @@
       "title": "Seafront morning & return journey",
       "items": [
         {
-          "time": "09:00",
+          "time": "9:00 AM",
           "name": "Promenade Beach sunrise",
           "detail": "Enjoy an early walk along the seafront promenade. Check current local access conditions."
         },
         {
-          "time": "10:55",
+          "time": "10:55 AM",
           "name": "White Town / French Quarter",
           "detail": "Explore the heritage streets and colourful colonial-era facades on foot."
         },
         {
-          "time": "14:00",
+          "time": "2:00 PM",
           "name": "Lunch, checkout & return journey",
           "detail": "Protected time for lunch, packing, checkout and departure for the return journey from 2 PM."
         }
