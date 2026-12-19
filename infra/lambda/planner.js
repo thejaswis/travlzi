@@ -528,17 +528,17 @@ function generateItinerary(input) {
           : Math.min(...centres.map(seed=>km(p,seed))) + p._score*0.08;
         if(value>best){best=value;next=p;}
       });
-      if(!next) {
-        next=ranked.filter(p=>!centres.includes(p))
-          .sort((a,b)=>km(a,first)-km(b,first))[0];
-      }
-      if(!next)break;centres.push(next);
+      // If no further family stop is within the local radius, leave this
+      // day without a seed rather than silently choosing a distant attraction.
+      if(!next)break;
+      centres.push(next);
     }
   }
   centres.forEach((place,index)=>{
     if(index>=dayCount)return;
     const cost=place.costKnown?place.cost:0;
-    if(canSelectFamilyPlace(place) && place._duration<=dayCapacity(index) && cost<=totalBudget) {
+    const familySeedWithinRadius=!familyFocused || km(place,centres[0])<=30;
+    if(familySeedWithinRadius && canSelectFamilyPlace(place) && place._duration<=dayCapacity(index) && cost<=totalBudget) {
       days[index].activities.push(place);assigned.add(place.id);
       if(isTempleOrShrine(place)) familyTempleCount++;
       dayWork[index]+=place._duration;daySpend[index]+=cost;
