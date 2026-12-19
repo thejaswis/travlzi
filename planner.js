@@ -2885,7 +2885,12 @@
     $("activity-dialog").close();render();save(true);
   }
   function exportTrip(){
-    toast("Download your trip PDF and exclusive pro tips for ₹299. Secure checkout is coming soon — no payment has been taken.");
+    const originalTitle=document.title;
+    const destination=state.trip?.destination||"Trip";
+    const safeDestination=String(destination).replace(/[^a-z0-9 -]/gi,"").trim().replace(/\s+/g,"-");
+    document.title="Travlzi-"+(safeDestination||"Itinerary");
+    window.addEventListener("afterprint",()=>{document.title=originalTitle;},{once:true});
+    window.print();
   }
   async function discoverOpenStreetMapPlaces(destination){
     const clean=String(destination||"").trim().replace(/[^a-zA-Z0-9 -]/g,"").slice(0,80);
