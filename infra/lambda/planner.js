@@ -481,7 +481,7 @@ function generateItinerary(input) {
   };
   const textOf = p => (p.name+" "+p.note+" "+p.category).toLowerCase();
   const familyFocused = party==="kids" || party==="parents" || party==="multigen" || style==="family";
-  const isTempleOrShrine = p => /\\b(temple|mandir|shrine|matha|ashram|peetha)\\b/.test(textOf(p));
+  const isTempleOrShrine = p => /\b(temple|mandir|shrine|matha|ashram|peetha)\b/.test(textOf(p));
   const isFamilyExperience = p => /park|garden|lake|waterfall|coffee|estate|wildlife|sanctuary|viewpoint|museum|boat|nature|picnic|toy train/.test(textOf(p));
   const score = p => {
     const t=textOf(p); let value=({Attraction:4,Culture:4,Food:3,Nature:4})[p.category]||1;
