@@ -2166,7 +2166,7 @@ window.TRAVLZI_CURATED_DESTINATIONS = {
     "name": "Chikkamagaluru",
     "lat": 13.3161,
     "lon": 75.772,
-    "familyGuidance": "Good for family trips when the mountain and waterfall days are paced carefully. Easy: town park, Coffee Museum, estate walk, lake and temples. Moderate: Mullayanagiri viewpoint, Baba Budangiri and Manikyadhara. Challenging: Jhari Falls, Hebbe Falls and Z Point because of jeep access, uneven trails, steps or exposed terrain. Conditions, age suitability and access must be checked locally.",
+    "familyGuidance": "Good for family trips when the mountain and waterfall days are paced carefully. Easy: town park, Coffee Museum, estate walk and lake; temples are optional cultural visits. Moderate: Mullayanagiri viewpoint, Baba Budangiri and Manikyadhara. Challenging: Jhari Falls, Hebbe Falls and Z Point because of jeep access, uneven trails, steps or exposed terrain. Conditions, age suitability and access must be checked locally.",
     "places": [
       [
         "Mahatma Gandhi Park",
@@ -2230,8 +2230,8 @@ window.TRAVLZI_CURATED_DESTINATIONS = {
       ],
       [
         "Seethalayanagiri",
-        "Short scenic stop and temple viewpoint on the Mullayanagiri route. Family suitability: easy.",
-        "Culture",
+        "Short scenic mountain viewpoint on the Mullayanagiri route; a quick photo and fresh-air stop. Family suitability: easy.",
+        "Nature",
         "09:30",
         0,
         13.375,
