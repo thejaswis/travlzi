@@ -791,8 +791,8 @@ exports.handler = async function handler(event) {
     const slug = String(event.pathParameters?.slug || "");
     if (!/^[a-z0-9-]{3,100}$/.test(slug) || !trip || typeof trip !== "object" || Array.isArray(trip) ||
         trip.slug !== slug || typeof trip.title !== "string" || !trip.title.trim() ||
-        typeof trip.destination !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(trip.startDate || "") ||
-        !/^\\d{4}-\\d{2}-\\d{2}$/.test(trip.endDate || "") ||
+        typeof trip.destination !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(trip.startDate || "") ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(trip.endDate || "") ||
         !Array.isArray(trip.days) || trip.days.length < 1 || trip.days.length > 31 ||
         !Number.isInteger(Number(trip.adults)) || Number(trip.adults) < 1 ||
         typeof trip.priceVisible !== "boolean" || typeof trip.frozen !== "boolean") {
