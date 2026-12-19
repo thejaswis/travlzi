@@ -1399,3 +1399,8 @@
   .transfer-option,.transfer-local{grid-template-columns:54px minmax(0,1fr);gap:6px}
   .transfer-local{grid-template-columns:1fr}
 }
+
+/* Family suitability tags supplied by curated destination guides. */
+.family-fit-pill{font-size:.58rem;font-weight:800;border-radius:99px;padding:4px 7px;white-space:nowrap;background:#eef5f0;color:#476b55}
+.family-fit-moderate{background:#fff4df;color:#8a6428}
+.family-fit-challenging{background:#fcebea;color:#9b4d45}

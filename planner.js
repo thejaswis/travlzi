@@ -2328,6 +2328,11 @@
     const category=document.createElement("span");category.className="category-pill";category.textContent=t((activity.category||"Activity").toLowerCase())||activity.category||"Activity";
     const duration=document.createElement("span");duration.className="activity-duration";duration.textContent=dayTools.format(activity.durationMinutes);
     meta.append(category,duration);
+    if(["easy","moderate","challenging"].includes(activity.familyFit)){
+      const family=document.createElement("span");family.className="family-fit-pill family-fit-"+activity.familyFit;
+      family.textContent="Family · "+({easy:"Easy",moderate:"Moderate",challenging:"Challenging"}[activity.familyFit]);
+      meta.append(family);
+    }
     if(idea){
       const suggestedDay=Number.isInteger(activity.suggestedDay)&&activity.suggestedDay>=0&&activity.suggestedDay<state.trip.days.length?activity.suggestedDay:null;
       const match=bestDayForPlace([activity.name,activity.note,activity.category,activity.time,activity.cost,activity.lat,activity.lon]);
@@ -2962,7 +2967,8 @@
       category:["Attraction","Food","Nature","Culture"].includes(place[2])?place[2]:"Attraction",
       lat:Number(place[5]),lon:Number(place[6]),
       cost:Math.max(0,Number(place[4])||0),costKnown:place[7]!==false,
-      durationMinutes:Number(place[8])||dayTools.defaultFor(place[2])
+      durationMinutes:Number(place[8])||dayTools.defaultFor(place[2]),
+      familyFit:["easy","moderate","challenging"].includes(place[9])?place[9]:"moderate"
     }));
     if(!candidates.length)throw new Error("No mapped place catalogue is available");
     const payload={
