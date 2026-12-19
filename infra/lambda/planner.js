@@ -515,16 +515,23 @@ function generateItinerary(input) {
   const totalBudget = Math.max(0,Number(input.budgetPerPerson)||0)*0.4;
   const budgetPerDay = totalBudget/dayCount;
   const centres = [];
-  // Seed each day with a different high-quality, geographically separated place.
+  // Family trips should stay around a practical local base instead of spreading
+  // each day's seed across the entire district.
   if (ranked.length) {
     const first=ranked[0]; centres.push(first);
     while(centres.length<Math.min(dayCount,ranked.length)) {
-      let next=null,best=-1;
+      let next=null,best=-Infinity;
       ranked.filter(p=>!centres.includes(p)).forEach(p=>{
-        const separation=Math.min(...centres.map(seed=>km(p,seed)));
-        const value=separation + p._score*0.08;
+        const distanceFromBase=km(p,first);
+        const value=familyFocused
+          ? (distanceFromBase<=30 ? p._score-distanceFromBase*0.35 : -Infinity)
+          : Math.min(...centres.map(seed=>km(p,seed))) + p._score*0.08;
         if(value>best){best=value;next=p;}
       });
+      if(!next) {
+        next=ranked.filter(p=>!centres.includes(p))
+          .sort((a,b)=>km(a,first)-km(b,first))[0];
+      }
       if(!next)break;centres.push(next);
     }
   }
@@ -545,9 +552,15 @@ function generateItinerary(input) {
     for(let i=0;i<dayCount;i++) {
       if(days[i].activities.length>=pace.maxStops)continue;
       const options=ranked.filter(p=>!assigned.has(p.id) && canSelectFamilyPlace(p)).map(p=>{
-        const anchor=days[i].activities[0] || centres[i];
-        return {p, distance:anchor?km(p,anchor):0};
-      }).sort((a,b)=>{
+        const anchor=centres[i] || days[i].activities[0];
+        const distance=anchor?km(p,anchor):0;
+        const current=days[i].activities.filter(a=>a.category!=="Transport");
+        const route=[...current,p];
+        let routeKm=0;
+        for(let j=1;j<route.length;j++) routeKm+=km(route[j-1],route[j]);
+        const familyDistanceOk=!familyFocused || (distance<=30 && routeKm<=90);
+        return {p,distance,familyDistanceOk};
+      }).filter(x=>x.familyDistanceOk).sort((a,b)=>{
         const aFit=a.p._score-a.distance*0.22;
         const bFit=b.p._score-b.distance*0.22;
         return bFit-aFit;
