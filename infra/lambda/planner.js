@@ -480,6 +480,9 @@ function generateItinerary(input) {
     return 6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));
   };
   const textOf = p => (p.name+" "+p.note+" "+p.category).toLowerCase();
+  const familyFocused = party==="kids" || party==="parents" || party==="multigen" || style==="family";
+  const isTempleOrShrine = p => /\\b(temple|mandir|shrine|matha|ashram|peetha)\\b/.test(textOf(p));
+  const isFamilyExperience = p => /park|garden|lake|waterfall|coffee|estate|wildlife|sanctuary|viewpoint|museum|boat|nature|picnic|toy train/.test(textOf(p));
   const score = p => {
     const t=textOf(p); let value=({Attraction:4,Culture:4,Food:3,Nature:4})[p.category]||1;
     if(style==="relaxed") value += /garden|beach|lake|viewpoint|waterfront|park/.test(t)?3:-1;
@@ -489,6 +492,8 @@ function generateItinerary(input) {
     if(style==="budget") value += p.costKnown && p.cost===0 ? 2 : -0.5;
     if(party==="kids" || party==="parents" || party==="multigen") value += p.familyFit==="easy"?4:(p.familyFit==="challenging"?-12:0);
     if(style==="family") value += p.familyFit==="easy"?3:(p.familyFit==="challenging"?-6:1);
+    if(familyFocused && isFamilyExperience(p)) value += 5;
+    if(familyFocused && isTempleOrShrine(p)) value -= 12;
     if(interests.some(x=>["foodie","food"].includes(x)) && (p.category==="Food" || /market|street food|cafe|restaurant/.test(t))) value+=5;
     if(interests.some(x=>["trekking","adventure"].includes(x)) && /trek|hike|trail|climb|adventure/.test(t)) value+=6;
     if(interests.some(x=>["culture","heritage"].includes(x)) && (p.category==="Culture" || /heritage|museum|temple|palace|fort/.test(t))) value+=5;
