@@ -2161,7 +2161,7 @@ window.TRAVLZI_CURATED_DESTINATIONS = {
         18.398
       ]
     ]
-  }
+  },
   "chikmagalur": {
     "name": "Chikkamagaluru",
     "lat": 13.3161,
