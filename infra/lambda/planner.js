@@ -751,18 +751,6 @@ exports.handler = async function handler(event) {
       budgetPerPerson: Number(payload.budgetPerPerson) || 0
     }) });
   }
-  if (route === "GET /api/published-trips/{slug}") {
-    const slug = String(event.pathParameters?.slug || "");
-    if (!/^[a-z0-9-]{3,100}$/.test(slug)) return json(400, { error: "Invalid trip link." });
-    const result = await ddb.send(new GetItemCommand({
-      TableName: tableName,
-      Key: marshall({ userId: "SYSTEM#PUBLISHED_TRIPS", recordKey: "PUBLISHED#" + slug }),
-    }));
-    if (!result.Item) return json(404, { error: "Published trip not found." });
-    const saved = unmarshall(result.Item);
-    if (saved.status !== "published" || saved.frozen !== true) return json(404, { error: "Published trip not found." });
-    return json(200, { trip: saved.data });
-  }
   if (route === "POST /api/itinerary") {
     if ((event.body || "").length > 40000) return json(413, { error: "Request body is too large" });
     let payload;
@@ -781,51 +769,6 @@ exports.handler = async function handler(event) {
 
   const user = userClaims(event);
   if (!user) return json(401, { error: "Authentication required" });
-
-  if (route === "GET /api/admin/published-trips/{slug}") {
-    if (!user.isAdmin) return json(403, { error: "Admin access required" });
-    const slug = String(event.pathParameters?.slug || "");
-    if (!/^[a-z0-9-]{3,100}$/.test(slug)) return json(400, { error: "Invalid trip link." });
-    const result = await ddb.send(new GetItemCommand({
-      TableName: tableName,
-      Key: marshall({ userId: "SYSTEM#PUBLISHED_TRIPS", recordKey: "PUBLISHED#" + slug }),
-    }));
-    if (!result.Item) return json(404, { error: "No saved admin version yet." });
-    return json(200, { trip: unmarshall(result.Item).data });
-  }
-
-  if (route === "PUT /api/admin/published-trips/{slug}") {
-    if (!user.isAdmin) return json(403, { error: "Admin access required" });
-    if ((event.body || "").length > 45000) return json(413, { error: "Published trip is too large." });
-    let body;
-    try { body = JSON.parse(event.body || "{}"); } catch { return json(400, { error: "Invalid JSON." }); }
-    const trip = body?.trip;
-    const slug = String(event.pathParameters?.slug || "");
-    if (!/^[a-z0-9-]{3,100}$/.test(slug) || !trip || typeof trip !== "object" || Array.isArray(trip) ||
-        trip.slug !== slug || typeof trip.title !== "string" || !trip.title.trim() ||
-        typeof trip.destination !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(trip.startDate || "") ||
-        !/^\d{4}-\d{2}-\d{2}$/.test(trip.endDate || "") ||
-        !Array.isArray(trip.days) || trip.days.length < 1 || trip.days.length > 31 ||
-        !Number.isInteger(Number(trip.adults)) || Number(trip.adults) < 1 ||
-        typeof trip.priceVisible !== "boolean" || typeof trip.frozen !== "boolean") {
-      return json(400, { error: "Trip details are incomplete or invalid." });
-    }
-    if (trip.priceVisible && (!Number.isFinite(Number(trip.priceAmount)) || Number(trip.priceAmount) < 0 || typeof trip.priceLabel !== "string" || !trip.priceLabel.trim())) {
-      return json(400, { error: "A visible price requires a valid amount and label." });
-    }
-    const saved = {
-      userId: "SYSTEM#PUBLISHED_TRIPS",
-      recordKey: "PUBLISHED#" + slug,
-      slug,
-      status: trip.status === "published" ? "published" : "draft",
-      frozen: trip.frozen === true,
-      data: { ...trip, slug, status: trip.status === "published" ? "published" : "draft", frozen: trip.frozen === true },
-      updatedAt: new Date().toISOString(),
-      updatedBy: user.userId,
-    };
-    await ddb.send(new PutItemCommand({ TableName: tableName, Item: marshall(saved) }));
-    return json(200, { trip: saved.data });
-  }
 
   if (route === "GET /api/admin/bookings") {
     if (!user.isAdmin) return json(403, { error: "Admin access required" });
