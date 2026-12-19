@@ -480,6 +480,10 @@ function generateItinerary(input) {
     return 6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));
   };
   const textOf = p => (p.name+" "+p.note+" "+p.category).toLowerCase();
+  const destinationKey = String(input.destination||"").toLowerCase().replace(/[^a-z]/g,"");
+  const isChikkamagaluru = /chikmagalur|chikkamagaluru/.test(destinationKey);
+  const isLongRegionalExcursion = p => /kudremukh|horanadu|sringeri|halebidu|belur|belavadi|amruthapura/.test(textOf(p));
+  const isHeritageStop = p => isTempleOrShrine(p) || (p.category==="Culture" && /temple|heritage|historic|matha|shrine|architecture/.test(textOf(p)));
   const familyFocused = party==="kids" || party==="parents" || party==="multigen" || style==="family";
   const isTempleOrShrine = p => /\b(temple|mandir|shrine|matha|ashram|peetha)\b/.test(textOf(p));
   const isFamilyExperience = p => /park|garden|lake|waterfall|coffee|estate|wildlife|sanctuary|viewpoint|museum|boat|nature|picnic|toy train/.test(textOf(p));
@@ -504,12 +508,13 @@ function generateItinerary(input) {
     return value;
   };
   const duration = p => p.durationMinutes || (p.category==="Food" ? 60 : p.category==="Nature" ? 90 : p.category==="Culture" ? 90 : 75);
-  const ranked = places.map(p=>({...p,_score:score(p),_duration:duration(p)}))
+  const eligiblePlaces = familyFocused && isChikkamagaluru ? places.filter(p=>!isLongRegionalExcursion(p)) : places;
+  const ranked = eligiblePlaces.map(p=>({...p,_score:score(p),_duration:duration(p)}))
     .sort((a,b)=>b._score-a._score || Number(a.cost||0)-Number(b.cost||0) || a.name.localeCompare(b.name));
   const dayCapacity = i => dayCount===1 ? 0 : (i===0 || i===dayCount-1 ? 210 : pace.minutes);
   const assigned = new Set();
   let familyTempleCount = 0;
-  const canSelectFamilyPlace = p => !familyFocused || !isTempleOrShrine(p) || familyTempleCount < 1;
+  const canSelectFamilyPlace = p => !familyFocused || !isHeritageStop(p) || familyTempleCount < 1;
   const dayWork = Array(dayCount).fill(0);
   const daySpend = Array(dayCount).fill(0);
   const totalBudget = Math.max(0,Number(input.budgetPerPerson)||0)*0.4;
@@ -540,7 +545,7 @@ function generateItinerary(input) {
     const familySeedWithinRadius=!familyFocused || km(place,centres[0])<=30;
     if(familySeedWithinRadius && canSelectFamilyPlace(place) && place._duration<=dayCapacity(index) && cost<=totalBudget) {
       days[index].activities.push(place);assigned.add(place.id);
-      if(isTempleOrShrine(place)) familyTempleCount++;
+      if(isHeritageStop(place)) familyTempleCount++;
       dayWork[index]+=place._duration;daySpend[index]+=cost;
     }
   });
@@ -572,7 +577,7 @@ function generateItinerary(input) {
       });
       if(!pick)continue;
       days[i].activities.push(pick.p);assigned.add(pick.p.id);
-      if(isTempleOrShrine(pick.p)) familyTempleCount++;
+      if(isHeritageStop(pick.p)) familyTempleCount++;
       dayWork[i]+=pick.p._duration+(days[i].activities.length>1?30:0);
       daySpend[i]+=pick.p.costKnown?pick.p.cost:0;progress=true;
     }
