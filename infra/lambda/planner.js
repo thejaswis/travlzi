@@ -654,7 +654,13 @@ function generateItinerary(input) {
   const suggestionPool=(familyFocused && isChikkamagaluru ? places : ranked).map(p=>({...p,_score:score(p)}))
     .filter(p=>!assigned.has(p.id))
     .sort((a,b)=>b._score-a._score || a.name.localeCompare(b.name));
-  const unused=suggestionPool.slice(0,12).map(p=>({id:p.id,name:p.name,category:p.category,note:p.note,lat:p.lat,lon:p.lon,cost:p.cost,costKnown:p.costKnown,familyFit:p.familyFit}));
+  const suggestedPlaces=suggestionPool.slice(0,12);
+  if(familyFocused && isChikkamagaluru){
+    const optionalOnly=places.filter(p=>(isHeritageStop(p)||isLongRegionalExcursion(p))&&!assigned.has(p.id));
+    const included=new Set(suggestedPlaces.map(p=>p.id));
+    optionalOnly.forEach(p=>{if(!included.has(p.id)){suggestedPlaces.push({...p,_score:score(p)});included.add(p.id);}});
+  }
+  const unused=suggestedPlaces.map(p=>({id:p.id,name:p.name,category:p.category,note:p.note,lat:p.lat,lon:p.lon,cost:p.cost,costKnown:p.costKnown,familyFit:p.familyFit}));
   return {
     summary:"A date-aware plan for "+input.destination+" with travel time, meal breaks and nearby places considered.",
     days,
