@@ -450,7 +450,8 @@ function sanitizeCandidatePlaces(raw) {
       cost: Number.isFinite(rawCost) ? Math.max(0, Math.min(100000, Math.round(rawCost))) : 0,
       costKnown: item.costKnown === true,
       durationMinutes: Number.isFinite(Number(item.durationMinutes)) && Number(item.durationMinutes) >= 15
-        ? Math.min(720, Math.round(Number(item.durationMinutes) / 15) * 15) : null
+        ? Math.min(720, Math.round(Number(item.durationMinutes) / 15) * 15) : null,
+      familyFit: ["easy", "moderate", "challenging"].includes(item.familyFit) ? item.familyFit : "moderate"
     };
   }).filter(Boolean);
 }
@@ -486,6 +487,8 @@ function generateItinerary(input) {
     if(style==="culture") value += /museum|heritage|temple|palace|fort|historic|market/.test(t)?5:0;
     if(style==="family") value += /zoo|aquarium|park|garden|beach|interactive|museum/.test(t)?4:0;
     if(style==="budget") value += p.costKnown && p.cost===0 ? 2 : -0.5;
+    if(party==="kids" || party==="parents" || party==="multigen") value += p.familyFit==="easy"?4:(p.familyFit==="challenging"?-12:0);
+    if(style==="family") value += p.familyFit==="easy"?3:(p.familyFit==="challenging"?-6:1);
     if(interests.some(x=>["foodie","food"].includes(x)) && (p.category==="Food" || /market|street food|cafe|restaurant/.test(t))) value+=5;
     if(interests.some(x=>["trekking","adventure"].includes(x)) && /trek|hike|trail|climb|adventure/.test(t)) value+=6;
     if(interests.some(x=>["culture","heritage"].includes(x)) && (p.category==="Culture" || /heritage|museum|temple|palace|fort/.test(t))) value+=5;
@@ -618,7 +621,7 @@ function generateItinerary(input) {
   const routeNotes=[];
   if(travelDay && access) routeNotes.push("Airport/gateway transfers are planning allowances, not live traffic or flight-arrival estimates. Confirm your airport, terminal, route and transport before travel.");
   if(travelDay && !access) routeNotes.push("No verified airport gateway is configured for this destination. Travlzi has not invented an airport transfer; confirm the best arrival route.");
-  const unused=ranked.filter(p=>!assigned.has(p.id)).slice(0,12).map(p=>({id:p.id,name:p.name,category:p.category,note:p.note,lat:p.lat,lon:p.lon,cost:p.cost,costKnown:p.costKnown}));
+  const unused=ranked.filter(p=>!assigned.has(p.id)).slice(0,12).map(p=>({id:p.id,name:p.name,category:p.category,note:p.note,lat:p.lat,lon:p.lon,cost:p.cost,costKnown:p.costKnown,familyFit:p.familyFit}));
   return {
     summary:"A date-aware plan for "+input.destination+" with travel time, meal breaks and nearby places considered.",
     days,
