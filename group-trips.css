@@ -51,3 +51,12 @@
 
 /* Travlzi booking enquiry */
 .pondicherry-book-now{cursor:pointer}
+
+
+/* Chikkamagaluru New Year family getaway */
+.chikkamagaluru-trip-card{border-color:#d9e7d8;background:linear-gradient(115deg,#f2f8ed,#fff 68%)}
+.chikkamagaluru-trip-card .planned-trip-poster-image{background:#e5eee0}
+.chikkamagaluru-guardian-note{padding:12px 14px;border-left:3px solid #7caa8c;background:#edf5ed;border-radius:0 9px 9px 0;color:#526963;font-size:.78rem;line-height:1.65}
+.chikkamagaluru-register-cta{padding:12px 17px;border-radius:999px;background:#17494b;color:#fff;transition:transform .2s,background .2s}
+.chikkamagaluru-register-cta:hover{background:#24665e;transform:translateY(-2px)}
+@media(prefers-reduced-motion:reduce){.chikkamagaluru-register-cta{transition:none}}
